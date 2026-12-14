@@ -1,0 +1,40 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "moonbitstack/moonir/isa"
+
+import {
+  "moonbitstack/moonir/ir",
+}
+
+// Values
+pub fn allocate_registers(@ir.Function, num_regs? : Int32) -> RegAlloc
+
+// Errors
+
+// Types and methods
+pub struct AArch64Backend {
+}
+pub fn AArch64Backend::new() -> Self
+pub impl CodegenBackend for AArch64Backend
+
+pub struct RegAlloc {
+  assigned : Map[Int32, Int32]
+  spilled : Array[Int32]
+}
+
+pub struct RiscV64Backend {
+}
+pub fn RiscV64Backend::new() -> Self
+pub impl CodegenBackend for RiscV64Backend
+
+pub struct X64Backend {
+}
+pub fn X64Backend::new() -> Self
+pub impl CodegenBackend for X64Backend
+
+// Type aliases
+
+// Traits
+pub(open) trait CodegenBackend {
+  fn target_name(Self) -> String
+  fn emit_assembly(Self, @ir.Function) -> String
+}

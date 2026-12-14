@@ -1,0 +1,62 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "moonbitstack/moonir"
+
+import {
+  "moonbitstack/moonir/ir",
+  "moonbitstack/moonir/isa",
+  "moonbitstack/moonir/pass",
+}
+
+// Values
+pub fn allocate_registers(@ir.Function, num_regs? : Int32) -> @isa.RegAlloc
+
+pub fn compute_dominators(@ir.Function) -> Array[Int32]
+
+pub fn emit_llvm_ir(@ir.Module) -> String
+
+pub fn emit_wasm(@ir.Module) -> Bytes raise @ir.Refused
+
+pub fn eval_i32(@ir.Function, ArrayView[Int32]) -> Int32 raise @ir.Refused
+
+pub fn simplify_i32_egraph(ArrayView[(Int32, Int32)]) -> Int32
+
+pub fn verify_function(@ir.Function) -> Unit raise @ir.Refused
+
+// Errors
+
+// Types and methods
+
+// Type aliases
+pub using @isa {type AArch64Backend}
+
+pub using @ir {type BasicBlock}
+
+pub type BlockId = Int32
+
+pub using @pass {type ConstFoldPass}
+
+pub using @ir {type Function}
+
+pub using @ir {type Inst}
+
+pub using @ir {type Module}
+
+pub using @pass {type PassPipeline}
+
+pub using @ir {type Refused}
+
+pub using @isa {type RegAlloc}
+
+pub using @isa {type RiscV64Backend}
+
+pub using @ir {type Type}
+
+pub type ValueId = Int32
+
+pub using @isa {type X64Backend}
+
+pub using @isa {trait CodegenBackend}
+
+pub using @pass {trait Pass}
+
+// Traits

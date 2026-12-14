@@ -1,0 +1,7 @@
+import {
+  "moonbitstack/moonir/ir",
+  "moonbitstack/moonir/isa",
+  "moonbitstack/moonir/ll",
+  "moonbitstack/moonir/pass",
+  "moonbitstack/moonir/wasm",
+}

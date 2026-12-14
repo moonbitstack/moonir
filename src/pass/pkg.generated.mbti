@@ -1,0 +1,37 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "moonbitstack/moonir/pass"
+
+import {
+  "moonbitlang/core/debug",
+  "moonbitstack/moonir/ir",
+}
+
+// Values
+pub fn compute_dominators(@ir.Function) -> Array[Int32]
+
+pub fn simplify_i32_egraph(ArrayView[(Int32, Int32)]) -> Int32
+
+// Errors
+
+// Types and methods
+#derive(Eq, Hash, @debug.Debug)
+type AlgOp
+
+pub struct ConstFoldPass {
+}
+pub fn ConstFoldPass::new() -> Self
+pub impl Pass for ConstFoldPass
+
+pub struct PassPipeline {
+  passes : Array[&Pass]
+}
+pub fn PassPipeline::new(passes? : Array[&Pass]) -> Self
+pub fn PassPipeline::run(Self, @ir.Function) -> @ir.Function
+
+// Type aliases
+
+// Traits
+pub(open) trait Pass {
+  fn name(Self) -> String
+  fn run(Self, @ir.Function) -> @ir.Function
+}

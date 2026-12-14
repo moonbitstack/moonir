@@ -1,0 +1,58 @@
+///|
+/// SSA block index stays strictly within [0, num_blocks - 1].
+pub fn law_ssa_block_index_valid(
+  idx : Int32,
+  num_blocks : Int32,
+) -> Bool where {
+  proof_require: num_blocks >= 1 && 0 <= idx && idx < num_blocks,
+  proof_ensure: res => res,
+} {
+  idx >= 0 && idx < num_blocks
+}
+
+///|
+/// Non-overlapping live intervals satisfy end_a <= start_b.
+pub fn law_live_interval_disjoint(
+  start_a : Int32,
+  end_a : Int32,
+  start_b : Int32,
+  end_b : Int32,
+) -> Bool where {
+  proof_require: start_a <= end_a && end_a <= start_b && start_b <= end_b,
+  proof_ensure: res => res,
+} {
+  end_a <= start_b
+}
+
+///|
+/// Unsigned LEB128 encoding requires at least 1 byte.
+pub fn law_leb128_min_size(
+  n_bytes : Int32,
+) -> Bool where {
+  proof_require: n_bytes >= 1,
+  proof_ensure: res => res,
+} {
+  n_bytes >= 1
+}
+
+///|
+/// Entry block (id 0) always dominates itself.
+pub fn law_entry_self_dominates(
+  entry_id : Int32,
+) -> Bool where {
+  proof_require: entry_id == 0,
+  proof_ensure: res => res,
+} {
+  entry_id == 0
+}
+
+///|
+/// Standard Wasm binary magic + version header is exactly 8 bytes.
+pub fn law_wasm_header_len(
+  hdr_len : Int32,
+) -> Bool where {
+  proof_require: hdr_len == 8,
+  proof_ensure: res => res,
+} {
+  hdr_len == 8
+}

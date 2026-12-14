@@ -1,0 +1,92 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "moonbitstack/moonir/ir"
+
+import {
+  "moonbitlang/core/debug",
+  "moonbitstack/moonstl/seq",
+}
+
+// Values
+pub fn eval_i32(Function, ArrayView[Int32]) -> Int32 raise Refused
+
+pub fn verify_function(Function) -> Unit raise Refused
+
+// Errors
+#derive(Eq, @debug.Debug)
+pub(all) suberror Refused {
+  InvalidBlock(String)
+  MissingTerminator(String)
+  InvalidOperand(String)
+  TypeMismatch(String)
+  DominanceViolation(String)
+}
+pub impl Show for Refused
+
+// Types and methods
+pub struct BasicBlock {
+  id : Int32
+  name : String
+  insts : Array[Int32]
+}
+pub fn BasicBlock::new(Int32, String) -> Self
+
+pub struct Function {
+  name : String
+  params : Array[Type]
+  ret_type : Type
+  arena : @seq.Arena[Inst]
+  blocks : Array[BasicBlock]
+  param_values : Array[Int32]
+}
+pub fn Function::add_block(Self, String) -> Int32
+pub fn Function::emit(Self, Int32, Inst) -> Int32
+pub fn Function::inst_at(Self, Int32) -> Inst
+pub fn Function::new(String, Array[Type], Type) -> Self
+pub fn Function::param(Self, Int32) -> Int32
+
+#derive(Eq, @debug.Debug)
+pub(all) enum Inst {
+  Param(index~ : Int32, ty~ : Type)
+  ConstI32(Int32)
+  ConstI64(Int64)
+  ConstF64(Double)
+  Add(Int32, Int32, Type)
+  Sub(Int32, Int32, Type)
+  Mul(Int32, Int32, Type)
+  Div(Int32, Int32, Type)
+  CmpLt(Int32, Int32, Type)
+  CmpEq(Int32, Int32, Type)
+  Alloca(Type)
+  Load(Int32, Type)
+  Store(Int32, Int32)
+  Br(Int32)
+  CondBr(Int32, Int32, Int32)
+  Ret(Int32?)
+}
+pub fn Inst::is_terminator(Self) -> Bool
+pub fn Inst::operands(Self) -> Array[Int32]
+pub fn Inst::result_type(Self) -> Type
+
+pub struct Module {
+  name : String
+  functions : Array[Function]
+}
+pub fn Module::add_function(Self, Function) -> Unit
+pub fn Module::new(String) -> Self
+
+#derive(Eq, @debug.Debug)
+pub(all) enum Type {
+  I32
+  I64
+  F32
+  F64
+  Ptr
+  Void
+}
+
+// Type aliases
+pub type BlockId = Int32
+
+pub type ValueId = Int32
+
+// Traits
