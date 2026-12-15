@@ -35,4 +35,9 @@ test "4-arch compile_module, RegAllocChecker, and TieredJit promotion" {
   @test.assert_eq(jit.is_tiered_up("add2"), false)
   @test.assert_eq(jit.call_i32("add2", [5, 6][:]), 11)
   @test.assert_eq(jit.is_tiered_up("add2"), true)
+
+  // Verify out-of-range reg is rejected
+  let oob_ra = @isa.allocate_registers(f, num_regs=8)
+  oob_ra.assigned[f.param(0)] = 99
+  @test.assert_eq(@isa.verify_regalloc(f, oob_ra, num_regs=8), false)
 }

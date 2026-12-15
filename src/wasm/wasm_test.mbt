@@ -35,3 +35,27 @@ test "emit_wasm -> decode_wasm bidirectional round-trip (Call, Select, bitwise, 
     @test.assert_eq(roundtrip, orig)
   }
 }
+
+///|
+test "decode_wasm rejects malformed, truncated, and stack-underflow binaries cleanly" {
+  let bad_magic : Result[@ir.Module, @ir.Refused] = Ok(
+    @wasm.decode_wasm(b"\x00\x00\x00\x00\x01\x00\x00\x00"[:]),
+  ) catch {
+    e => Err(e)
+  }
+  assert_true(bad_magic is Err(@ir.Refused::InvalidBlock(_)))
+
+  let short : Result[@ir.Module, @ir.Refused] = Ok(
+    @wasm.decode_wasm(b"\x00\x61\x73"[:]),
+  ) catch {
+    e => Err(e)
+  }
+  assert_true(short is Err(@ir.Refused::InvalidBlock(_)))
+
+  let trunc_sec : Result[@ir.Module, @ir.Refused] = Ok(
+    @wasm.decode_wasm(b"\x00\x61\x73\x6d\x01\x00\x00\x00\x01\x7f"[:]),
+  ) catch {
+    e => Err(e)
+  }
+  assert_true(trunc_sec is Err(@ir.Refused::InvalidBlock(_)))
+}

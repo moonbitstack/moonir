@@ -11,14 +11,84 @@ on:
   workflow_dispatch:
 
 jobs:
-  build:
+  gate-fast:
+    permissions:
+      contents: read
+    runs-on: ubuntu-26.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: install moonbit
+        run: |
+          curl -fsSL https://cli.moonbitlang.com/install/unix.sh | bash
+          echo "$HOME/.moon/bin" >> $GITHUB_PATH
+
+      - name: post install
+        run: |
+          moon version --all
+          moon update
+
+      - name: lint (fmt is clean)
+        run: moon fmt && git diff --exit-code
+
+      - name: interfaces are up to date
+        run: moon info --target all && git diff --exit-code
+
+      - name: moon check
+        run: moon check --target all --deny-warn
+
+      - name: the skills are valid
+        run: |
+          for dir in docs/skills/*/; do
+            [ -f "$dir/SKILL.md" ] || continue
+            pipx run --spec skills-ref agentskills validate "$dir"
+          done
+
+      - name: the code in the docs compiles
+        run: python3 scripts/check_snippets.py
+
+  test-linux-targets:
     permissions:
       contents: read
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-26.04, macos-26, windows-2025]
+        target: [native, wasm, wasm-gc, js]
+    runs-on: ubuntu-26.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: install moonbit
+        run: |
+          curl -fsSL https://cli.moonbitlang.com/install/unix.sh | bash
+          echo "$HOME/.moon/bin" >> $GITHUB_PATH
+
+      - name: post install
+        run: |
+          moon version --all
+          moon update
+
+      - name: moon build (${{ matrix.target }})
+        run: moon build --target ${{ matrix.target }}
+
+      - name: moon test (${{ matrix.target }})
+        run: moon test --target ${{ matrix.target }}
+
+  test-cross-os:
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-26, windows-2025]
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v7
         with:
@@ -53,52 +123,38 @@ jobs:
           moon version --all
           moon update
 
-      - name: moon check
-        run: moon check --target all --deny-warn
-
       - name: moon build
         run: moon build --target all
 
       - name: moon test (all backends)
         run: moon test --target all
 
+  formal-and-difftest:
+    permissions:
+      contents: read
+    runs-on: ubuntu-26.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: install moonbit
+        run: |
+          curl -fsSL https://cli.moonbitlang.com/install/unix.sh | bash
+          echo "$HOME/.moon/bin" >> $GITHUB_PATH
+
+      - name: post install
+        run: |
+          moon version --all
+          moon update
+
       - name: formal proof (moon prove)
-        if: runner.os == 'Linux'
         run: |
           sudo apt-get update && sudo apt-get install -y --no-install-recommends z3
           moon prove src/laws
 
-      - name: examples run
-        if: runner.os == 'Linux'
-        run: |
-          for dir in src/examples/*/; do
-            if grep -q 'kind: "executable"' "$dir/moon.pkg"; then
-              moon run "$dir" --target native > /dev/null
-            fi
-          done
-
-      - name: lint (fmt is clean)
-        run: |
-          moon fmt && git diff --exit-code
-
-      - name: interfaces are up to date
-        run: |
-          moon info --target all && git diff --exit-code
-
-      - name: the skills are valid
-        if: runner.os == 'Linux'
-        run: |
-          for dir in docs/skills/*/; do
-            [ -f "$dir/SKILL.md" ] || continue
-            pipx run --spec skills-ref agentskills validate "$dir"
-          done
-
-      - name: the code in the docs compiles
-        if: runner.os == 'Linux'
-        run: python3 scripts/check_snippets.py
-
       - name: Alive2 Z3 translation validation
-        if: runner.os == 'Linux'
         run: |
           python3 -m venv .venv-z3
           .venv-z3/bin/pip install -q z3-solver
@@ -106,5 +162,35 @@ jobs:
           rm -rf .venv-z3
 
       - name: Node V8 WebAssembly differential test
-        if: runner.os == 'Linux'
         run: node scripts/diff_v8.mjs
+
+      - name: examples run
+        run: |
+          for dir in src/examples/*/; do
+            if grep -q 'kind: "executable"' "$dir/moon.pkg"; then
+              moon run "$dir" --target native > /dev/null
+            fi
+          done
+
+  bench:
+    permissions:
+      contents: read
+    runs-on: ubuntu-26.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: install moonbit
+        run: |
+          curl -fsSL https://cli.moonbitlang.com/install/unix.sh | bash
+          echo "$HOME/.moon/bin" >> $GITHUB_PATH
+
+      - name: post install
+        run: |
+          moon version --all
+          moon update
+
+      - name: moon bench
+        run: moon bench --target native

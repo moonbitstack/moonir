@@ -58,3 +58,38 @@ test "ir recursive Call, BrArgs loop, bitwise/Select, and SourceSpan" {
   mod.add_function(sum_f)
   @test.assert_eq(@ir.eval_module_i32(mod, "sum_to", [10][:]), 55)
 }
+
+///|
+test "ir verifier negative cases and TailCall loop" {
+  // Missing terminator
+  let no_term = @ir.Function::new("no_term", [], I32)
+  let _ = no_term.emit(0, ConstI32(1))
+  let r1 : Result[Unit, @ir.Refused] = Ok(@ir.verify_function(no_term)) catch {
+    e => Err(e)
+  }
+  assert_true(r1 is Err(@ir.Refused::MissingTerminator(_)))
+
+  // Invalid branch target
+  let bad_br = @ir.Function::new("bad_br", [], Void)
+  let _ = bad_br.emit(0, Br(99))
+  let r2 : Result[Unit, @ir.Refused] = Ok(@ir.verify_function(bad_br)) catch {
+    e => Err(e)
+  }
+  assert_true(r2 is Err(@ir.Refused::InvalidBlock(_)))
+
+  // TailCall 200-iteration countdown
+  let mod = @ir.Module::new("tc")
+  let tc = @ir.Function::new("count_down", [I32, I32], I32)
+  let done_b = tc.add_block("done")
+  let next_b = tc.add_block("next")
+  let z = tc.emit(0, ConstI32(0))
+  let le = tc.emit(0, CmpLe(tc.param(0), z, I32))
+  let _ = tc.emit(0, CondBr(le, done_b, next_b))
+  let _ = tc.emit(done_b, Ret(Some(tc.param(1))))
+  let c1 = tc.emit(next_b, ConstI32(1))
+  let n1 = tc.emit(next_b, Sub(tc.param(0), c1, I32))
+  let a1 = tc.emit(next_b, Add(tc.param(1), tc.param(0), I32))
+  let _ = tc.emit(next_b, TailCall(callee="count_down", args=[n1, a1], ty=I32))
+  mod.add_function(tc)
+  @test.assert_eq(@ir.eval_module_i32(mod, "count_down", [20, 0][:]), 210)
+}

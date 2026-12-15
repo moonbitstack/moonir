@@ -50,3 +50,23 @@ for (const [a, b] of [
   assert.equal(m9Inst.exports.m9cc_calc(a, b), (a + b) * 2);
 }
 console.log("[V8 PASS] 02-m9cc emitted .wasm validated and parity-checked in V8");
+
+// 3. Run 03-m3wm and validate/execute its .wasm in V8
+const m3Out = execSync("moon run src/examples/03-m3wm --target native", {
+  cwd: ROOT,
+  encoding: "utf8",
+});
+const m3Match = m3Out.match(/WASM_M3WM_HEX=([0-9a-f]+)/);
+assert.ok(m3Match, `Expected WASM_M3WM_HEX in 03-m3wm output:\n${m3Out}`);
+const m3Bytes = hexToBytes(m3Match[1]);
+assert.equal(WebAssembly.validate(m3Bytes), true, "m3wm wasm failed WebAssembly.validate");
+const m3Inst = new WebAssembly.Instance(new WebAssembly.Module(m3Bytes));
+for (const [a, b] of [
+  [2, 5],
+  [10, 4],
+  [5, 6],
+  [-3, 7],
+]) {
+  assert.equal(m3Inst.exports.wasm_add_mul(a, b), (a + b) * 3);
+}
+console.log("[V8 PASS] 03-m3wm .wasm validated and parity-checked in V8");

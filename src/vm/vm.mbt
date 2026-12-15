@@ -561,6 +561,84 @@ pub fn DebugSession::step(self : DebugSession) -> Bool {
       self.regs[dst] = self.regs[a] * self.regs[b]
       self.pc += 1
     }
+    Div(dst~, a~, b~) => {
+      self.regs[dst] = if self.regs[b] == 0L {
+        0L
+      } else {
+        self.regs[a] / self.regs[b]
+      }
+      self.pc += 1
+    }
+    BitAnd(dst~, a~, b~) => {
+      self.regs[dst] = self.regs[a] & self.regs[b]
+      self.pc += 1
+    }
+    BitOr(dst~, a~, b~) => {
+      self.regs[dst] = self.regs[a] | self.regs[b]
+      self.pc += 1
+    }
+    BitXor(dst~, a~, b~) => {
+      self.regs[dst] = self.regs[a] ^ self.regs[b]
+      self.pc += 1
+    }
+    Shl(dst~, a~, b~) => {
+      self.regs[dst] = self.regs[a] << (self.regs[b].to_int() & 63)
+      self.pc += 1
+    }
+    Shr(dst~, a~, b~) => {
+      self.regs[dst] = self.regs[a] >> (self.regs[b].to_int() & 63)
+      self.pc += 1
+    }
+    CmpLt(dst~, a~, b~) => {
+      self.regs[dst] = if self.regs[a] < self.regs[b] { 1L } else { 0L }
+      self.pc += 1
+    }
+    CmpEq(dst~, a~, b~) => {
+      self.regs[dst] = if self.regs[a] == self.regs[b] { 1L } else { 0L }
+      self.pc += 1
+    }
+    CmpLe(dst~, a~, b~) => {
+      self.regs[dst] = if self.regs[a] <= self.regs[b] { 1L } else { 0L }
+      self.pc += 1
+    }
+    CmpGt(dst~, a~, b~) => {
+      self.regs[dst] = if self.regs[a] > self.regs[b] { 1L } else { 0L }
+      self.pc += 1
+    }
+    CmpNe(dst~, a~, b~) => {
+      self.regs[dst] = if self.regs[a] != self.regs[b] { 1L } else { 0L }
+      self.pc += 1
+    }
+    Select(dst~, cond~, a~, b~) => {
+      self.regs[dst] = if self.regs[cond] != 0L {
+        self.regs[a]
+      } else {
+        self.regs[b]
+      }
+      self.pc += 1
+    }
+    Jump(pc=target, moves~) => {
+      let tmp_vals : Array[Int64] = Array(capacity=moves.length())
+      for m in moves {
+        tmp_vals.push(self.regs[m.1])
+      }
+      for i = 0; i < moves.length(); i = i + 1 {
+        self.regs[moves[i].0] = tmp_vals[i]
+      }
+      self.pc = target
+    }
+    JumpIf(cond~, t_pc~, t_moves~, f_pc~, f_moves~) => {
+      let take_t = self.regs[cond] != 0L
+      let moves = if take_t { t_moves } else { f_moves }
+      let tmp_vals : Array[Int64] = Array(capacity=moves.length())
+      for m in moves {
+        tmp_vals.push(self.regs[m.1])
+      }
+      for i = 0; i < moves.length(); i = i + 1 {
+        self.regs[moves[i].0] = tmp_vals[i]
+      }
+      self.pc = if take_t { t_pc } else { f_pc }
+    }
     Ret(_) => {
       self.finished = true
       return false

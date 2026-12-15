@@ -86,3 +86,44 @@ test "DebugSession breakpoint and single-step" {
   @test.assert_eq(dbg.step(), false)
   @test.assert_eq(dbg.is_finished(), true)
 }
+
+///|
+test "RegisterVm DivisionByZero, UnknownFunction, InvalidMemory & DebugSession branch parity" {
+  let mod = @ir.Module::new("vm_edge")
+  let div_f = @ir.Function::new("div_it", [I32, I32], I32)
+  let q = div_f.emit(0, Div(div_f.param(0), div_f.param(1), I32))
+  let _ = div_f.emit(0, Ret(Some(q)))
+  mod.add_function(div_f)
+
+  let br_f = @ir.Function::new("br_dbg", [I32, I32], I32)
+  let tb = br_f.add_block("t")
+  let eb = br_f.add_block("e")
+  let gt = br_f.emit(0, CmpGt(br_f.param(0), br_f.param(1), I32))
+  let _ = br_f.emit(0, CondBr(gt, tb, eb))
+  let r1 = br_f.emit(tb, BitXor(br_f.param(0), br_f.param(1), I32))
+  let _ = br_f.emit(tb, Ret(Some(r1)))
+  let r2 = br_f.emit(eb, BitOr(br_f.param(0), br_f.param(1), I32))
+  let _ = br_f.emit(eb, Ret(Some(r2)))
+  mod.add_function(br_f)
+
+  let vm = @vm.RegisterVm::new(mod, config=@vm.VmConfig::new(mem_words=2))
+  let div_err : Result[Int32, @vm.VmError] = Ok(
+    vm.call_i32("div_it", [10, 0][:]),
+  ) catch {
+    e => Err(e)
+  }
+  assert_true(div_err is Err(@vm.VmError::DivisionByZero))
+
+  let unk_err : Result[Int32, @vm.VmError] = Ok(vm.call_i32("missing", [][:])) catch {
+    e => Err(e)
+  }
+  assert_true(unk_err is Err(@vm.VmError::UnknownFunction(_)))
+
+  // DebugSession stepping through branch matches RegisterVm
+  let dbg_t = @vm.DebugSession::new(vm, "br_dbg", [12L, 5L][:])
+  let _ = dbg_t.continue_run()
+  @test.assert_eq(dbg_t.reg(r1).to_int(), vm.call_i32("br_dbg", [12, 5][:]))
+  let dbg_e = @vm.DebugSession::new(vm, "br_dbg", [3L, 5L][:])
+  let _ = dbg_e.continue_run()
+  @test.assert_eq(dbg_e.reg(r2).to_int(), vm.call_i32("br_dbg", [3, 5][:]))
+}

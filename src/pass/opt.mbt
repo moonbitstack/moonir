@@ -175,6 +175,15 @@ pub impl Pass for SccpPass with fn run(_self, func) {
               }
             None => out.emit(b, inst)
           }
+        Select(c, a, b_op, _) =>
+          match consts.get(c) {
+            Some(cv) => {
+              let chosen = if cv != 0 { a } else { b_op }
+              remap[vid] = chosen
+              continue
+            }
+            None => out.emit(b, inst)
+          }
         _ => out.emit(b, inst)
       }
       remap[vid] = rewritten
@@ -239,20 +248,59 @@ fn expr_key(inst : @ir.Inst) -> String? {
 ///|
 pub impl Pass for GvnPass with fn run(_self, func) {
   let (out, remap) = new_func_shell(func)
-  let table : Map[String, Int32] = Map([])
-  for b = 0; b < func.blocks.length(); b = b + 1 {
+  let n = func.blocks.length()
+  let preds : Array[Array[Int32]] = Array::makei(n, fn(_) { [] })
+  for b = 0; b < n; b = b + 1 {
+    let blk = func.blocks[b]
+    if !blk.insts.is_empty() {
+      for t in term_targets(func.inst_at(blk.insts[blk.insts.length() - 1])) {
+        if t >= 0 && t < n {
+          preds[t].push(b)
+        }
+      }
+    }
+  }
+  // Safe immediate dominator: single predecessor (< b) or entry block 0.
+  let safe_idom : Array[Int32] = Array::make(n, 0)
+  for b = 1; b < n; b = b + 1 {
+    if preds[b].length() == 1 && preds[b][0] < b {
+      safe_idom[b] = preds[b][0]
+    } else {
+      safe_idom[b] = 0
+    }
+  }
+  let block_tables : Array[Map[String, Int32]] = Array::makei(n, fn(_) {
+    Map([])
+  })
+  for b = 0; b < n; b = b + 1 {
     for vid in func.blocks[b].insts {
       let inst = remap_inst(func.inst_at(vid), remap)
       match expr_key(inst) {
-        Some(k) =>
-          match table.get(k) {
+        Some(k) => {
+          let mut found : Int32? = None
+          let mut cur = b
+          while true {
+            match block_tables[cur].get(k) {
+              Some(existing) => {
+                found = Some(existing)
+                break
+              }
+              None => ()
+            }
+            if cur == 0 {
+              break
+            }
+            cur = safe_idom[cur]
+          }
+          match found {
             Some(existing) => remap[vid] = existing
             None => {
               let nv = out.emit(b, inst)
-              table[k] = nv
+              block_tables[b][k] = nv
               remap[vid] = nv
             }
           }
+        }
         None => remap[vid] = out.emit(b, inst)
       }
     }
@@ -329,6 +377,12 @@ pub impl Pass for EGraphOptPass with fn run(_self, func) {
           } else {
             remap[vid] = out.emit(b, inst)
           }
+        Div(a, b_op, I32) =>
+          if consts.get(b_op) == Some(1) {
+            remap[vid] = a
+          } else {
+            remap[vid] = out.emit(b, inst)
+          }
         BitXor(a, b_op, I32) =>
           if a == b_op {
             let nv = out.emit(b, ConstI32(0))
@@ -338,16 +392,28 @@ pub impl Pass for EGraphOptPass with fn run(_self, func) {
             remap[vid] = out.emit(b, inst)
           }
         BitAnd(a, b_op, I32) =>
-          if a == b_op {
+          if consts.get(b_op) == Some(0) || consts.get(a) == Some(0) {
+            let nv = out.emit(b, ConstI32(0))
+            consts[nv] = 0
+            remap[vid] = nv
+          } else if a == b_op {
             remap[vid] = a
           } else {
             remap[vid] = out.emit(b, inst)
           }
         BitOr(a, b_op, I32) =>
-          if consts.get(b_op) == Some(0) {
+          if a == b_op {
+            remap[vid] = a
+          } else if consts.get(b_op) == Some(0) {
             remap[vid] = a
           } else if consts.get(a) == Some(0) {
             remap[vid] = b_op
+          } else {
+            remap[vid] = out.emit(b, inst)
+          }
+        Shl(a, b_op, I32) | Shr(a, b_op, I32) =>
+          if consts.get(b_op) == Some(0) {
+            remap[vid] = a
           } else {
             remap[vid] = out.emit(b, inst)
           }
@@ -447,7 +513,6 @@ fn is_pure_licm(inst : @ir.Inst) -> Bool {
     | Add(_, _, _)
     | Sub(_, _, _)
     | Mul(_, _, _)
-    | Div(_, _, _)
     | BitAnd(_, _, _)
     | BitOr(_, _, _)
     | BitXor(_, _, _)

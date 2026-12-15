@@ -44,6 +44,13 @@ fn main {
     let _ = jit.call_i32("wasm_add_mul", [1, 2][:])
     let _ = jit.call_i32("wasm_add_mul", [3, 4][:])
     let r3 = jit.call_i32("wasm_add_mul", [5, 6][:])
+    let sb = StringBuilder()
+    let digits = "0123456789abcdef"
+    for b in wasm_bytes {
+      let i = b.to_int()
+      sb.write_char(digits[(i >> 4) & 0xf].to_int().unsafe_to_char())
+      sb.write_char(digits[i & 0xf].to_int().unsafe_to_char())
+    }
     println(
       "m3wm ok: vm=(" +
       r1.to_string() +
@@ -52,7 +59,9 @@ fn main {
       ") jit_r3=" +
       r3.to_string() +
       " tiered_up=" +
-      jit.is_tiered_up("wasm_add_mul").to_string(),
+      jit.is_tiered_up("wasm_add_mul").to_string() +
+      " WASM_M3WM_HEX=" +
+      sb.to_string(),
     )
   } catch {
     err => println("m3wm error: " + Show::to_string(err))

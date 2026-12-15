@@ -27,7 +27,7 @@ import {
   "moonbitstack/moonstl@0.4.0",
   "moonbitstack/moonvar@0.3.4",
   "moonbitstack/moonpsec@0.2.0",
-  "moonbitstack/moonsync@0.0.1",
+  "moonbitstack/moonsync@0.0.2",
 }
 
 source = "src"

@@ -32,6 +32,14 @@ fn ir_type_from_wasm(byte : Byte) -> @ir.Type {
 }
 
 ///|
+fn pop_val(stack : Array[@ir.ValueId]) -> @ir.ValueId raise @ir.Refused {
+  match stack.pop() {
+    Some(v) => v
+    None => raise @ir.Refused::InvalidOperand("wasm operand stack underflow")
+  }
+}
+
+///|
 fn decode_utf8_slice(b : BytesView, start : Int32, len : Int32) -> String {
   let sb = StringBuilder()
   for i in 0..<len {
@@ -131,6 +139,12 @@ pub fn decode_wasm(bytes : BytesView) -> @ir.Module raise @ir.Refused {
   let mod = @ir.Module::new("decoded_wasm")
   for i in 0..<func_type_idxs.length() {
     let tidx = func_type_idxs[i]
+    if tidx < 0 || tidx >= types.length() {
+      raise @ir.Refused::InvalidBlock("wasm type index out of bounds")
+    }
+    if i >= bodies.length() {
+      raise @ir.Refused::InvalidBlock("wasm code section count mismatch")
+    }
     let (params, ret) = types[tidx]
     let f = @ir.Function::new(func_names[i], params, ret)
     let b = bodies[i]
@@ -150,6 +164,9 @@ pub fn decode_wasm(bytes : BytesView) -> @ir.Module raise @ir.Refused {
       match op {
         b'\x20' => {
           let lidx = read_u32_leb(b, bp)
+          if lidx < 0 || lidx >= f.param_values.length() {
+            raise @ir.Refused::InvalidOperand("wasm local index out of bounds")
+          }
           stack.push(f.param(lidx))
         }
         b'\x41' => {
@@ -161,88 +178,91 @@ pub fn decode_wasm(bytes : BytesView) -> @ir.Module raise @ir.Refused {
           stack.push(f.emit(cur_blk, ConstI64(c)))
         }
         b'\x46' => {
-          let rhs = stack.pop().unwrap()
-          let lhs = stack.pop().unwrap()
+          let rhs = pop_val(stack)
+          let lhs = pop_val(stack)
           stack.push(f.emit(cur_blk, CmpEq(lhs, rhs, I32)))
         }
         b'\x47' => {
-          let rhs = stack.pop().unwrap()
-          let lhs = stack.pop().unwrap()
+          let rhs = pop_val(stack)
+          let lhs = pop_val(stack)
           stack.push(f.emit(cur_blk, CmpNe(lhs, rhs, I32)))
         }
         b'\x48' => {
-          let rhs = stack.pop().unwrap()
-          let lhs = stack.pop().unwrap()
+          let rhs = pop_val(stack)
+          let lhs = pop_val(stack)
           stack.push(f.emit(cur_blk, CmpLt(lhs, rhs, I32)))
         }
         b'\x4a' => {
-          let rhs = stack.pop().unwrap()
-          let lhs = stack.pop().unwrap()
+          let rhs = pop_val(stack)
+          let lhs = pop_val(stack)
           stack.push(f.emit(cur_blk, CmpGt(lhs, rhs, I32)))
         }
         b'\x4c' => {
-          let rhs = stack.pop().unwrap()
-          let lhs = stack.pop().unwrap()
+          let rhs = pop_val(stack)
+          let lhs = pop_val(stack)
           stack.push(f.emit(cur_blk, CmpLe(lhs, rhs, I32)))
         }
         b'\x6a' => {
-          let rhs = stack.pop().unwrap()
-          let lhs = stack.pop().unwrap()
+          let rhs = pop_val(stack)
+          let lhs = pop_val(stack)
           stack.push(f.emit(cur_blk, Add(lhs, rhs, I32)))
         }
         b'\x6b' => {
-          let rhs = stack.pop().unwrap()
-          let lhs = stack.pop().unwrap()
+          let rhs = pop_val(stack)
+          let lhs = pop_val(stack)
           stack.push(f.emit(cur_blk, Sub(lhs, rhs, I32)))
         }
         b'\x6c' => {
-          let rhs = stack.pop().unwrap()
-          let lhs = stack.pop().unwrap()
+          let rhs = pop_val(stack)
+          let lhs = pop_val(stack)
           stack.push(f.emit(cur_blk, Mul(lhs, rhs, I32)))
         }
         b'\x6d' => {
-          let rhs = stack.pop().unwrap()
-          let lhs = stack.pop().unwrap()
+          let rhs = pop_val(stack)
+          let lhs = pop_val(stack)
           stack.push(f.emit(cur_blk, Div(lhs, rhs, I32)))
         }
         b'\x71' => {
-          let rhs = stack.pop().unwrap()
-          let lhs = stack.pop().unwrap()
+          let rhs = pop_val(stack)
+          let lhs = pop_val(stack)
           stack.push(f.emit(cur_blk, BitAnd(lhs, rhs, I32)))
         }
         b'\x72' => {
-          let rhs = stack.pop().unwrap()
-          let lhs = stack.pop().unwrap()
+          let rhs = pop_val(stack)
+          let lhs = pop_val(stack)
           stack.push(f.emit(cur_blk, BitOr(lhs, rhs, I32)))
         }
         b'\x73' => {
-          let rhs = stack.pop().unwrap()
-          let lhs = stack.pop().unwrap()
+          let rhs = pop_val(stack)
+          let lhs = pop_val(stack)
           stack.push(f.emit(cur_blk, BitXor(lhs, rhs, I32)))
         }
         b'\x74' => {
-          let rhs = stack.pop().unwrap()
-          let lhs = stack.pop().unwrap()
+          let rhs = pop_val(stack)
+          let lhs = pop_val(stack)
           stack.push(f.emit(cur_blk, Shl(lhs, rhs, I32)))
         }
         b'\x75' => {
-          let rhs = stack.pop().unwrap()
-          let lhs = stack.pop().unwrap()
+          let rhs = pop_val(stack)
+          let lhs = pop_val(stack)
           stack.push(f.emit(cur_blk, Shr(lhs, rhs, I32)))
         }
         b'\x1b' => {
-          let cond = stack.pop().unwrap()
-          let v2 = stack.pop().unwrap()
-          let v1 = stack.pop().unwrap()
+          let cond = pop_val(stack)
+          let v2 = pop_val(stack)
+          let v1 = pop_val(stack)
           stack.push(f.emit(cur_blk, Select(cond, v1, v2, I32)))
         }
         b'\x10' => {
           let target_idx = read_u32_leb(b, bp)
+          if target_idx < 0 || target_idx >= func_names.length() {
+            raise @ir.Refused::InvalidOperand("wasm call index out of bounds")
+          }
           let target_name = func_names[target_idx]
           let (tparams, tret) = types[func_type_idxs[target_idx]]
           let rev_args : Array[@ir.ValueId] = []
           for _ in 0..<tparams.length() {
-            rev_args.push(stack.pop().unwrap())
+            rev_args.push(pop_val(stack))
           }
           let args : Array[@ir.ValueId] = []
           let mut k = rev_args.length() - 1
@@ -253,9 +273,12 @@ pub fn decode_wasm(bytes : BytesView) -> @ir.Module raise @ir.Refused {
           stack.push(f.emit(cur_blk, Call(callee=target_name, args~, ty=tret)))
         }
         b'\x04' => {
+          if bp.val >= b.length() {
+            raise @ir.Refused::InvalidBlock("truncated wasm if blocktype")
+          }
           let _bt = b[bp.val]
           bp.val += 1
-          let cond = stack.pop().unwrap()
+          let cond = pop_val(stack)
           let then_b = f.add_block("if_then")
           let else_b = f.add_block("if_else")
           let join_b = f.add_block("if_join")
@@ -266,7 +289,7 @@ pub fn decode_wasm(bytes : BytesView) -> @ir.Module raise @ir.Refused {
         b'\x05' =>
           match if_state {
             Some((then_b, else_b, join_b, _, _)) => {
-              let tv = stack.pop().unwrap()
+              let tv = pop_val(stack)
               let _ = f.emit(then_b, BrArgs(join_b, [tv]))
               if_state = Some((then_b, else_b, join_b, tv, true))
               cur_blk = else_b
@@ -276,7 +299,7 @@ pub fn decode_wasm(bytes : BytesView) -> @ir.Module raise @ir.Refused {
         b'\x0b' =>
           match if_state {
             Some((_, else_b, join_b, _, true)) => {
-              let ev = stack.pop().unwrap()
+              let ev = pop_val(stack)
               let _ = f.emit(else_b, BrArgs(join_b, [ev]))
               let joined = f.emit(
                 join_b,
@@ -291,7 +314,7 @@ pub fn decode_wasm(bytes : BytesView) -> @ir.Module raise @ir.Refused {
                 if ret == @ir.Type::Void {
                   let _ = f.emit(cur_blk, Ret(None))
                 } else {
-                  let rv = stack.pop().unwrap()
+                  let rv = pop_val(stack)
                   let _ = f.emit(cur_blk, Ret(Some(rv)))
                 }
               }
@@ -300,7 +323,7 @@ pub fn decode_wasm(bytes : BytesView) -> @ir.Module raise @ir.Refused {
           if ret == @ir.Type::Void {
             let _ = f.emit(cur_blk, Ret(None))
           } else {
-            let rv = stack.pop().unwrap()
+            let rv = pop_val(stack)
             let _ = f.emit(cur_blk, Ret(Some(rv)))
           }
         _ => ()

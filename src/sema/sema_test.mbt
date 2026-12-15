@@ -99,3 +99,66 @@ test "DatalogDb fixpoint and QueryDb incremental invalidation" {
   let (v3, hit3) = qdb.query("ast", fn() { 20 })
   @test.assert_eq((v3, hit3), (20, false))
 }
+
+///|
+test "ScopeGraph shadowing/cyclic imports, cyclic DatalogDb, and Lattice laws" {
+  let sg = @sema.ScopeGraph::new()
+  let parent = sg.new_scope()
+  let child = sg.new_scope(parent=Some(parent))
+  let _ = sg.bind(parent, "x", @sema.SymbolKind::Var, ty_id=1)
+  let _ = sg.bind(child, "x", @sema.SymbolKind::Var, ty_id=2)
+  @test.assert_eq(sg.resolve(child, "x").map(fn(s) { s.ty_id }), Some(2))
+
+  let imp_a = sg.new_scope()
+  let imp_b = sg.new_scope()
+  sg.add_import(imp_a, imp_b)
+  sg.add_import(imp_b, imp_a)
+  @test.assert_eq(sg.resolve(imp_a, "missing"), None)
+
+  // Cyclic DatalogDb converges cleanly
+  let db = @sema.DatalogDb::new()
+  let _ = db.add_fact("edge", "a", "b")
+  let _ = db.add_fact("edge", "b", "a")
+  db.add_copy_rule("reach", "edge")
+  db.add_transitive_rule("reach", "reach", "edge")
+  let _ = db.run_fixpoint()
+  @test.assert_eq(db.has_fact("reach", "a", "a"), true)
+  @test.assert_eq(db.has_fact("reach", "b", "b"), true)
+
+  // Lattice idempotence & commutativity
+  let c5 = @sema.ConstDomain::Const(5L)
+  let c9 = @sema.ConstDomain::Const(9L)
+  @test.assert_eq(@sema.Lattice::equals(@sema.Lattice::join(c5, c5), c5), true)
+  test_eq_lattice_comm(c5, c9)
+  let iv1 = @sema.IntervalDomain::Range(lo=1L, hi=3L)
+  let iv2 = @sema.IntervalDomain::Range(lo=5L, hi=8L)
+  @test.assert_eq(
+    @sema.Lattice::equals(@sema.Lattice::join(iv1, iv1), iv1),
+    true,
+  )
+  test_eq_lattice_comm(iv1, iv2)
+  let kb1 = @sema.KnownBitsDomain::from_const(0x0FUL)
+  let kb2 = @sema.KnownBitsDomain::from_const(0xF0UL)
+  @test.assert_eq(
+    @sema.Lattice::equals(@sema.Lattice::join(kb1, kb1), kb1),
+    true,
+  )
+  test_eq_lattice_comm(kb1, kb2)
+  @test.assert_eq(
+    @sema.Lattice::equals(
+      @sema.Lattice::join(
+        @sema.TaintDomain::Untainted,
+        @sema.TaintDomain::Tainted,
+      ),
+      @sema.TaintDomain::Tainted,
+    ),
+    true,
+  )
+}
+
+///|
+fn[D : @sema.Lattice] test_eq_lattice_comm(a : D, b : D) -> Unit raise {
+  let ab = @sema.Lattice::join(a, b)
+  let ba = @sema.Lattice::join(b, a)
+  @test.assert_eq(@sema.Lattice::equals(ab, ba), true)
+}
