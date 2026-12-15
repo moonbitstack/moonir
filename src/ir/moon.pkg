@@ -1,4 +1,9 @@
 import {
   "moonbitlang/core/debug",
+  "moonbitstack/moonpsec" @psec,
   "moonbitstack/moonstl/seq",
 }
+
+import {
+  "moonbitlang/core/test",
+} for "test"

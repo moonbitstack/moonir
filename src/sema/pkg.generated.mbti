@@ -1,0 +1,140 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "moonbitstack/moonir/sema"
+
+import {
+  "moonbitlang/core/debug",
+}
+
+// Values
+pub fn check_exhaustive(ArrayView[String], ArrayView[String], Bool) -> Array[String]
+
+pub fn[D : Lattice] solve_dataflow(Array[Array[Int32]], Array[D], (Int32, D) -> D, max_iters? : Int32) -> Array[D]
+
+// Errors
+#derive(Eq, @debug.Debug)
+pub(all) suberror SemaError {
+  DuplicateSymbol(String)
+  UnresolvedSymbol(String)
+  TypeMismatch(String)
+  OccursCheck(String)
+}
+pub impl Show for SemaError
+
+// Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) enum ConstDomain {
+  Bottom
+  Const(Int64)
+  Top
+}
+pub fn ConstDomain::eval_add(Self, Self) -> Self
+pub fn ConstDomain::eval_mul(Self, Self) -> Self
+pub impl Lattice for ConstDomain
+
+pub struct DatalogDb {
+  // private fields
+}
+pub fn DatalogDb::add_copy_rule(Self, String, String) -> Unit
+pub fn DatalogDb::add_fact(Self, String, String, String) -> Bool
+pub fn DatalogDb::add_transitive_rule(Self, String, String, String) -> Unit
+pub fn DatalogDb::facts(Self, String) -> Array[(String, String)]
+pub fn DatalogDb::has_fact(Self, String, String, String) -> Bool
+pub fn DatalogDb::new() -> Self
+pub fn DatalogDb::run_fixpoint(Self) -> Int32
+
+#derive(Eq, @debug.Debug)
+pub(all) enum IntervalDomain {
+  Bottom
+  Range(lo~ : Int64, hi~ : Int64)
+  Top
+}
+pub fn IntervalDomain::add(Self, Self) -> Self
+pub fn IntervalDomain::contains(Self, Int64) -> Bool
+pub fn IntervalDomain::widen(Self, Self) -> Self
+pub impl Lattice for IntervalDomain
+
+#derive(Eq, @debug.Debug)
+pub(all) struct KnownBitsDomain {
+  known_zeros : UInt64
+  known_ones : UInt64
+  bottom : Bool
+}
+pub fn KnownBitsDomain::bit_and(Self, Self) -> Self
+pub fn KnownBitsDomain::bit_or(Self, Self) -> Self
+pub fn KnownBitsDomain::bottom() -> Self
+pub fn KnownBitsDomain::from_const(UInt64) -> Self
+pub fn KnownBitsDomain::is_bit_known(Self, Int32) -> Bool
+pub impl Lattice for KnownBitsDomain
+
+pub struct QueryDb[V] {
+  // private fields
+}
+pub fn[V] QueryDb::new() -> Self[V]
+pub fn[V] QueryDb::query(Self[V], String, () -> V) -> (V, Bool)
+pub fn[V] QueryDb::revision(Self[V]) -> Int64
+pub fn[V] QueryDb::set_input(Self[V], String, String) -> Unit
+
+pub struct ScopeGraph {
+  // private fields
+}
+pub fn ScopeGraph::add_import(Self, Int32, Int32) -> Unit
+pub fn ScopeGraph::bind(Self, Int32, String, SymbolKind, ty_id? : Int32) -> Int32 raise SemaError
+pub fn ScopeGraph::new() -> Self
+pub fn ScopeGraph::new_scope(Self, parent? : Int32?) -> Int32
+pub fn ScopeGraph::resolve(Self, Int32, String) -> Symbol?
+
+#derive(Eq, @debug.Debug)
+pub(all) enum SemaType {
+  TInt
+  TInt64
+  TFloat
+  TBool
+  TUnit
+  TPtr(SemaType)
+  TFunc(Array[SemaType], SemaType)
+  TRecord(Array[(String, SemaType)])
+  TVar(Int32)
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Symbol {
+  id : Int32
+  name : String
+  kind : SymbolKind
+  ty_id : Int32
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum SymbolKind {
+  Var
+  Param
+  Func
+  TypeDef
+  Module
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum TaintDomain {
+  Untainted
+  Tainted
+}
+pub impl Lattice for TaintDomain
+
+pub struct Unifier {
+  // private fields
+}
+pub fn Unifier::fresh_var(Self) -> SemaType
+pub fn Unifier::new() -> Self
+pub fn Unifier::resolve(Self, SemaType) -> SemaType
+pub fn Unifier::rollback(Self, Int32) -> Unit
+pub fn Unifier::snapshot(Self) -> Int32
+pub fn Unifier::unify(Self, SemaType, SemaType) -> Unit raise SemaError
+
+// Type aliases
+
+// Traits
+pub(open) trait Lattice {
+  fn join(Self, Self) -> Self
+  fn equals(Self, Self) -> Bool
+  fn is_bottom(Self) -> Bool
+}

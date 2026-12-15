@@ -20,8 +20,8 @@ pub fn compute_dominators(func : @ir.Function) -> Array[Int32] {
     if blk.insts.length() > 0 {
       let last = func.inst_at(blk.insts[blk.insts.length() - 1])
       match last {
-        Br(t) => if t >= 0 && t < n { preds[t].push(b) }
-        CondBr(_, t1, t2) => {
+        Br(t) | BrArgs(t, _) => if t >= 0 && t < n { preds[t].push(b) }
+        CondBr(_, t1, t2) | CondBrArgs(_, t1, _, t2, _) => {
           if t1 >= 0 && t1 < n {
             preds[t1].push(b)
           }

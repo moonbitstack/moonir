@@ -1,0 +1,10 @@
+import {
+  "moonbitstack/moonir/ir",
+  "moonbitstack/moonir/pass",
+  "moonbitstack/moonir/wasm",
+  "moonbitstack/moonir/vm",
+  "moonbitstack/moonir/isa",
+  "moonbitstack/moonsync/fiber",
+}
+
+pkgtype(kind: "executable")

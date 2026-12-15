@@ -3,11 +3,14 @@ package "moonbitstack/moonir/ir"
 
 import {
   "moonbitlang/core/debug",
+  "moonbitstack/moonpsec",
   "moonbitstack/moonstl/seq",
 }
 
 // Values
 pub fn eval_i32(Function, ArrayView[Int32]) -> Int32 raise Refused
+
+pub fn eval_module_i32(Module, String, ArrayView[Int32], max_steps? : Int32) -> Int32 raise Refused
 
 pub fn verify_function(Function) -> Unit raise Refused
 
@@ -30,6 +33,12 @@ pub struct BasicBlock {
 }
 pub fn BasicBlock::new(Int32, String) -> Self
 
+pub(all) struct ExternFunc {
+  name : String
+  params : Array[Type]
+  ret_type : Type
+}
+
 pub struct Function {
   name : String
   params : Array[Type]
@@ -37,12 +46,22 @@ pub struct Function {
   arena : @seq.Arena[Inst]
   blocks : Array[BasicBlock]
   param_values : Array[Int32]
+  spans : Map[Int32, SourceSpan]
 }
 pub fn Function::add_block(Self, String) -> Int32
 pub fn Function::emit(Self, Int32, Inst) -> Int32
 pub fn Function::inst_at(Self, Int32) -> Inst
 pub fn Function::new(String, Array[Type], Type) -> Self
 pub fn Function::param(Self, Int32) -> Int32
+pub fn Function::set_span(Self, Int32, SourceSpan) -> Unit
+pub fn Function::span_of(Self, Int32) -> SourceSpan?
+
+pub(all) struct GlobalData {
+  name : String
+  section : String
+  bytes : Bytes
+  mutable : Bool
+}
 
 #derive(Eq, @debug.Debug)
 pub(all) enum Inst {
@@ -54,13 +73,28 @@ pub(all) enum Inst {
   Sub(Int32, Int32, Type)
   Mul(Int32, Int32, Type)
   Div(Int32, Int32, Type)
+  BitAnd(Int32, Int32, Type)
+  BitOr(Int32, Int32, Type)
+  BitXor(Int32, Int32, Type)
+  Shl(Int32, Int32, Type)
+  Shr(Int32, Int32, Type)
   CmpLt(Int32, Int32, Type)
   CmpEq(Int32, Int32, Type)
+  CmpLe(Int32, Int32, Type)
+  CmpGt(Int32, Int32, Type)
+  CmpNe(Int32, Int32, Type)
+  Select(Int32, Int32, Int32, Type)
+  BlockParam(block~ : Int32, index~ : Int32, ty~ : Type)
+  Call(callee~ : String, args~ : Array[Int32], ty~ : Type)
+  TailCall(callee~ : String, args~ : Array[Int32], ty~ : Type)
+  GlobalAddr(name~ : String)
   Alloca(Type)
   Load(Int32, Type)
   Store(Int32, Int32)
   Br(Int32)
+  BrArgs(Int32, Array[Int32])
   CondBr(Int32, Int32, Int32)
+  CondBrArgs(Int32, Int32, Array[Int32], Int32, Array[Int32])
   Ret(Int32?)
 }
 pub fn Inst::is_terminator(Self) -> Bool
@@ -70,9 +104,23 @@ pub fn Inst::result_type(Self) -> Type
 pub struct Module {
   name : String
   functions : Array[Function]
+  externs : Array[ExternFunc]
+  globals : Array[GlobalData]
 }
+pub fn Module::add_extern(Self, ExternFunc) -> Unit
 pub fn Module::add_function(Self, Function) -> Unit
+pub fn Module::add_global(Self, GlobalData) -> Unit
+pub fn Module::find_function(Self, String) -> Function?
 pub fn Module::new(String) -> Self
+
+#derive(Eq, @debug.Debug)
+pub(all) struct SourceSpan {
+  file : String
+  start : Int32
+  end : Int32
+}
+pub fn SourceSpan::from_psec(@moonpsec.Span, file? : String) -> Self
+pub fn SourceSpan::new(String, Int32, Int32) -> Self
 
 #derive(Eq, @debug.Debug)
 pub(all) enum Type {
@@ -81,6 +129,8 @@ pub(all) enum Type {
   F32
   F64
   Ptr
+  V128
+  Struct(Array[Type])
   Void
 }
 

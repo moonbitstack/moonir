@@ -5,22 +5,48 @@ import {
   "moonbitstack/moonir/ir",
   "moonbitstack/moonir/isa",
   "moonbitstack/moonir/pass",
+  "moonbitstack/moonir/sema",
+  "moonbitstack/moonir/vm",
 }
 
 // Values
 pub fn allocate_registers(@ir.Function, num_regs? : Int32) -> @isa.RegAlloc
 
+pub fn check_exhaustive(ArrayView[String], ArrayView[String], Bool) -> Array[String]
+
+pub fn compile_module(&@isa.CodegenBackend, @ir.Module) -> @isa.CompiledModule
+
 pub fn compute_dominators(@ir.Function) -> Array[Int32]
 
+pub fn decode_wasm(BytesView) -> @ir.Module raise @ir.Refused
+
+pub fn emit_coff64(@isa.CompiledModule) -> Bytes
+
+pub fn emit_dwarf_line(ArrayView[(Int32, Int32)]) -> Bytes
+
+pub fn emit_elf64(@isa.CompiledModule) -> Bytes
+
 pub fn emit_llvm_ir(@ir.Module) -> String
+
+pub fn emit_macho64(@isa.CompiledModule) -> Bytes
 
 pub fn emit_wasm(@ir.Module) -> Bytes raise @ir.Refused
 
 pub fn eval_i32(@ir.Function, ArrayView[Int32]) -> Int32 raise @ir.Refused
 
+pub fn eval_module_i32(@ir.Module, String, ArrayView[Int32], max_steps? : Int32) -> Int32 raise @ir.Refused
+
+pub fn inline_small_functions(@ir.Module, max_insts? : Int32) -> @ir.Module
+
 pub fn simplify_i32_egraph(ArrayView[(Int32, Int32)]) -> Int32
 
+pub fn[D : @sema.Lattice] solve_dataflow(Array[Array[Int32]], Array[D], (Int32, D) -> D, max_iters? : Int32) -> Array[D]
+
+pub fn validate_llvm_ir(String) -> Bool
+
 pub fn verify_function(@ir.Function) -> Unit raise @ir.Refused
+
+pub fn verify_regalloc(@ir.Function, @isa.RegAlloc, num_regs? : Int32) -> Bool
 
 // Errors
 
@@ -33,29 +59,95 @@ pub using @ir {type BasicBlock}
 
 pub type BlockId = Int32
 
+pub using @isa {type CompiledModule}
+
+pub using @sema {type ConstDomain}
+
 pub using @pass {type ConstFoldPass}
+
+pub using @sema {type DatalogDb}
+
+pub using @pass {type DcePass}
+
+pub using @vm {type DebugSession}
+
+pub using @vm {type DefaultHostEnv}
+
+pub using @pass {type EGraphOptPass}
+
+pub using @ir {type ExternFunc}
 
 pub using @ir {type Function}
 
+pub using @ir {type GlobalData}
+
+pub using @pass {type GvnPass}
+
 pub using @ir {type Inst}
+
+pub using @sema {type IntervalDomain}
+
+pub using @sema {type KnownBitsDomain}
+
+pub using @pass {type LicmPass}
+
+pub using @isa {type LoongArch64Backend}
+
+pub using @pass {type Mem2RegPass}
 
 pub using @ir {type Module}
 
 pub using @pass {type PassPipeline}
 
+pub using @sema {type QueryDb}
+
 pub using @ir {type Refused}
 
 pub using @isa {type RegAlloc}
 
+pub using @vm {type RegisterVm}
+
+pub using @isa {type Reloc}
+
 pub using @isa {type RiscV64Backend}
+
+pub using @pass {type SccpPass}
+
+pub using @sema {type ScopeGraph}
+
+pub using @sema {type SemaError}
+
+pub using @sema {type SemaType}
+
+pub using @ir {type SourceSpan}
+
+pub using @sema {type Symbol}
+
+pub using @isa {type SymbolDef}
+
+pub using @sema {type SymbolKind}
+
+pub using @sema {type TaintDomain}
+
+pub using @isa {type TieredJit}
 
 pub using @ir {type Type}
 
+pub using @sema {type Unifier}
+
 pub type ValueId = Int32
+
+pub using @vm {type VmConfig}
+
+pub using @vm {type VmError}
 
 pub using @isa {type X64Backend}
 
 pub using @isa {trait CodegenBackend}
+
+pub using @vm {trait HostEnv}
+
+pub using @sema {trait Lattice}
 
 pub using @pass {trait Pass}
 

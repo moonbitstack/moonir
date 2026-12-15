@@ -3,10 +3,15 @@ package "moonbitstack/moonir/isa"
 
 import {
   "moonbitstack/moonir/ir",
+  "moonbitstack/moonir/vm",
 }
 
 // Values
 pub fn allocate_registers(@ir.Function, num_regs? : Int32) -> RegAlloc
+
+pub fn compile_module(&CodegenBackend, @ir.Module) -> CompiledModule
+
+pub fn verify_regalloc(@ir.Function, RegAlloc, num_regs? : Int32) -> Bool
 
 // Errors
 
@@ -16,15 +21,49 @@ pub struct AArch64Backend {
 pub fn AArch64Backend::new() -> Self
 pub impl CodegenBackend for AArch64Backend
 
+pub(all) struct CompiledModule {
+  target : String
+  symbols : Array[SymbolDef]
+  code : Bytes
+  relocs : Array[Reloc]
+  line_table : Array[(Int32, Int32)]
+}
+
+pub struct LoongArch64Backend {
+  dummy : Unit
+}
+pub fn LoongArch64Backend::new() -> Self
+pub impl CodegenBackend for LoongArch64Backend
+
 pub struct RegAlloc {
   assigned : Map[Int32, Int32]
   spilled : Array[Int32]
+}
+
+pub(all) struct Reloc {
+  offset : Int32
+  symbol : String
+  kind : String
 }
 
 pub struct RiscV64Backend {
 }
 pub fn RiscV64Backend::new() -> Self
 pub impl CodegenBackend for RiscV64Backend
+
+pub(all) struct SymbolDef {
+  name : String
+  offset : Int32
+  size : Int32
+}
+
+pub struct TieredJit {
+  // private fields
+}
+pub fn TieredJit::call_i32(Self, String, ArrayView[Int32]) -> Int32 raise @vm.VmError
+pub fn TieredJit::compiled_of(Self, String) -> CompiledModule?
+pub fn TieredJit::is_tiered_up(Self, String) -> Bool
+pub fn TieredJit::new(@ir.Module, &CodegenBackend, tier_threshold? : Int32) -> Self raise @vm.VmError
 
 pub struct X64Backend {
 }

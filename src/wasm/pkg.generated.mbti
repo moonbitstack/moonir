@@ -6,6 +6,8 @@ import {
 }
 
 // Values
+pub fn decode_wasm(BytesView) -> @ir.Module raise @ir.Refused
+
 pub fn emit_wasm(@ir.Module) -> Bytes raise @ir.Refused
 
 // Errors

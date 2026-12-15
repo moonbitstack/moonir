@@ -56,3 +56,38 @@ pub fn law_wasm_header_len(
 } {
   hdr_len == 8
 }
+
+///|
+/// Register allocation index stays strictly within [0, num_regs - 1].
+pub fn law_regalloc_bounds(
+  reg : Int32,
+  num_regs : Int32,
+) -> Bool where {
+  proof_require: num_regs >= 1 && 0 <= reg && reg < num_regs,
+  proof_ensure: res => res,
+} {
+  0 <= reg && reg < num_regs
+}
+
+///|
+/// ELF64 header size is always 64 bytes.
+pub fn law_elf64_header_size(
+  hdr : Int32,
+) -> Bool where {
+  proof_require: hdr == 64,
+  proof_ensure: res => res,
+} {
+  hdr == 64
+}
+
+///|
+/// Fuel metering strictly decreases on each VM step without underflowing.
+pub fn law_fuel_monotone_decrement(
+  fuel : Int32,
+) -> Bool where {
+  proof_require: fuel >= 1,
+  proof_ensure: res => res,
+} {
+  let next = fuel - 1
+  next < fuel && next >= 0
+}

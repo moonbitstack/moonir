@@ -1,0 +1,64 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "moonbitstack/moonir/vm"
+
+import {
+  "moonbitlang/core/debug",
+  "moonbitstack/moonir/ir",
+}
+
+// Values
+
+// Errors
+#derive(Eq, @debug.Debug)
+pub(all) suberror VmError {
+  OutOfFuel
+  DivisionByZero
+  InvalidMemory(String)
+  UnknownFunction(String)
+  HostFault(String)
+  Trap(String)
+}
+pub impl Show for VmError
+
+// Types and methods
+pub struct DebugSession {
+  // private fields
+}
+pub fn DebugSession::add_breakpoint(Self, Int32) -> Unit
+pub fn DebugSession::continue_run(Self) -> Int32
+pub fn DebugSession::is_finished(Self) -> Bool
+pub fn DebugSession::new(RegisterVm, String, ArrayView[Int64]) -> Self raise VmError
+pub fn DebugSession::pc(Self) -> Int32
+pub fn DebugSession::reg(Self, Int32) -> Int64
+pub fn DebugSession::step(Self) -> Bool
+
+pub struct DefaultHostEnv {
+  // private fields
+}
+pub fn DefaultHostEnv::new() -> Self
+pub fn DefaultHostEnv::register(Self, String, (ArrayView[Int64]) -> Int64 raise VmError) -> Unit
+pub fn DefaultHostEnv::safepoint_hits(Self) -> Int32
+pub impl HostEnv for DefaultHostEnv
+
+pub struct RegisterVm {
+  // private fields
+}
+pub fn RegisterVm::call_i32(Self, String, ArrayView[Int32], host? : &HostEnv) -> Int32 raise VmError
+pub fn RegisterVm::call_i64(Self, String, ArrayView[Int64], host? : &HostEnv) -> Int64 raise VmError
+pub fn RegisterVm::new(@ir.Module, config? : VmConfig) -> Self raise VmError
+pub fn RegisterVm::remaining_fuel(Self) -> Int64
+
+pub struct VmConfig {
+  fuel : Int64
+  safepoint_interval : Int32
+  mem_words : Int32
+}
+pub fn VmConfig::new(fuel? : Int64, safepoint_interval? : Int32, mem_words? : Int32) -> Self
+
+// Type aliases
+
+// Traits
+pub(open) trait HostEnv {
+  fn call_host(Self, String, ArrayView[Int64]) -> Int64 raise VmError
+  fn on_safepoint(Self, Int32) -> Unit
+}

@@ -22,6 +22,28 @@ pub impl Show for Refused with fn output(self, logger) {
 }
 
 ///|
+/// Unified source location spine bridging `@moonpsec.Span` into `moonir`.
+#derive(Eq, @debug.Debug)
+pub(all) struct SourceSpan {
+  file : String
+  start : Int32
+  end : Int32
+}
+
+///|
+pub fn SourceSpan::new(file : String, start : Int32, end : Int32) -> SourceSpan {
+  { file, start, end, }
+}
+
+///|
+pub fn SourceSpan::from_psec(
+  span : @psec.Span,
+  file~ : String = "",
+) -> SourceSpan {
+  { file, start: span.start, end: span.end, }
+}
+
+///|
 #derive(Eq, @debug.Debug)
 pub(all) enum Type {
   I32
@@ -29,6 +51,8 @@ pub(all) enum Type {
   F32
   F64
   Ptr
+  V128
+  Struct(Array[Type])
   Void
 }
 
@@ -49,35 +73,74 @@ pub(all) enum Inst {
   Sub(ValueId, ValueId, Type)
   Mul(ValueId, ValueId, Type)
   Div(ValueId, ValueId, Type)
+  BitAnd(ValueId, ValueId, Type)
+  BitOr(ValueId, ValueId, Type)
+  BitXor(ValueId, ValueId, Type)
+  Shl(ValueId, ValueId, Type)
+  Shr(ValueId, ValueId, Type)
   CmpLt(ValueId, ValueId, Type)
   CmpEq(ValueId, ValueId, Type)
+  CmpLe(ValueId, ValueId, Type)
+  CmpGt(ValueId, ValueId, Type)
+  CmpNe(ValueId, ValueId, Type)
+  Select(ValueId, ValueId, ValueId, Type)
+  BlockParam(block~ : BlockId, index~ : Int32, ty~ : Type)
+  Call(callee~ : String, args~ : Array[ValueId], ty~ : Type)
+  TailCall(callee~ : String, args~ : Array[ValueId], ty~ : Type)
+  GlobalAddr(name~ : String)
   Alloca(Type)
   Load(ValueId, Type)
   Store(ValueId, ValueId)
   Br(BlockId)
+  BrArgs(BlockId, Array[ValueId])
   CondBr(ValueId, BlockId, BlockId)
+  CondBrArgs(ValueId, BlockId, Array[ValueId], BlockId, Array[ValueId])
   Ret(ValueId?)
 }
 
 ///|
 pub fn Inst::result_type(self : Inst) -> Type {
   match self {
-    Param(ty~, ..) => ty
+    Param(ty~, ..) | BlockParam(ty~, ..) => ty
     ConstI32(_) => I32
     ConstI64(_) => I64
     ConstF64(_) => F64
-    Add(_, _, ty) | Sub(_, _, ty) | Mul(_, _, ty) | Div(_, _, ty) => ty
-    CmpLt(_, _, _) | CmpEq(_, _, _) => I32
-    Alloca(_) => Ptr
+    Add(_, _, ty)
+    | Sub(_, _, ty)
+    | Mul(_, _, ty)
+    | Div(_, _, ty)
+    | BitAnd(_, _, ty)
+    | BitOr(_, _, ty)
+    | BitXor(_, _, ty)
+    | Shl(_, _, ty)
+    | Shr(_, _, ty)
+    | Select(_, _, _, ty) => ty
+    CmpLt(_, _, _)
+    | CmpEq(_, _, _)
+    | CmpLe(_, _, _)
+    | CmpGt(_, _, _)
+    | CmpNe(_, _, _) => I32
+    Call(ty~, ..) | TailCall(ty~, ..) => ty
+    Alloca(_) | GlobalAddr(..) => Ptr
     Load(_, ty) => ty
-    Store(_, _) | Br(_) | CondBr(_, _, _) | Ret(_) => Void
+    Store(_, _)
+    | Br(_)
+    | BrArgs(_, _)
+    | CondBr(_, _, _)
+    | CondBrArgs(_, _, _, _, _)
+    | Ret(_) => Void
   }
 }
 
 ///|
 pub fn Inst::is_terminator(self : Inst) -> Bool {
   match self {
-    Br(_) | CondBr(_, _, _) | Ret(_) => true
+    Br(_)
+    | BrArgs(_, _)
+    | CondBr(_, _, _)
+    | CondBrArgs(_, _, _, _, _)
+    | TailCall(..)
+    | Ret(_) => true
     _ => false
   }
 }
@@ -89,9 +152,30 @@ pub fn Inst::operands(self : Inst) -> Array[ValueId] {
     | Sub(a, b, _)
     | Mul(a, b, _)
     | Div(a, b, _)
+    | BitAnd(a, b, _)
+    | BitOr(a, b, _)
+    | BitXor(a, b, _)
+    | Shl(a, b, _)
+    | Shr(a, b, _)
     | CmpLt(a, b, _)
     | CmpEq(a, b, _)
+    | CmpLe(a, b, _)
+    | CmpGt(a, b, _)
+    | CmpNe(a, b, _)
     | Store(a, b) => [a, b]
+    Select(c, a, b, _) => [c, a, b]
+    Call(args~, ..) | TailCall(args~, ..) => args.copy()
+    BrArgs(_, args) => args.copy()
+    CondBrArgs(c, _, a1, _, a2) => {
+      let out : Array[ValueId] = [c]
+      for x in a1 {
+        out.push(x)
+      }
+      for x in a2 {
+        out.push(x)
+      }
+      out
+    }
     Load(a, _) | CondBr(a, _, _) => [a]
     Ret(Some(a)) => [a]
     _ => []
@@ -118,6 +202,7 @@ pub struct Function {
   arena : @seq.Arena[Inst]
   blocks : Array[BasicBlock]
   param_values : Array[ValueId]
+  spans : Map[ValueId, SourceSpan]
 }
 
 ///|
@@ -133,7 +218,29 @@ pub fn Function::new(
     param_values.push(id.index)
   }
   let entry = BasicBlock::new(0, "entry")
-  { name, params, ret_type, arena, blocks: [entry], param_values, }
+  {
+    name,
+    params,
+    ret_type,
+    arena,
+    blocks: [entry],
+    param_values,
+    spans: Map([]),
+  }
+}
+
+///|
+pub fn Function::set_span(
+  self : Function,
+  vid : ValueId,
+  span : SourceSpan,
+) -> Unit {
+  self.spans[vid] = span
+}
+
+///|
+pub fn Function::span_of(self : Function, vid : ValueId) -> SourceSpan? {
+  self.spans.get(vid)
 }
 
 ///|
@@ -161,19 +268,58 @@ pub fn Function::param(self : Function, index : Int32) -> ValueId {
 }
 
 ///|
+
+///|
+pub(all) struct ExternFunc {
+  name : String
+  params : Array[Type]
+  ret_type : Type
+}
+
+///|
+pub(all) struct GlobalData {
+  name : String
+  section : String
+  bytes : Bytes
+  mutable : Bool
+}
+
+///|
 pub struct Module {
   name : String
   functions : Array[Function]
+  externs : Array[ExternFunc]
+  globals : Array[GlobalData]
 }
 
 ///|
 pub fn Module::new(name : String) -> Module {
-  { name, functions: [], }
+  { name, functions: [], externs: [], globals: [], }
 }
 
 ///|
 pub fn Module::add_function(self : Module, func : Function) -> Unit {
   self.functions.push(func)
+}
+
+///|
+pub fn Module::add_extern(self : Module, ext : ExternFunc) -> Unit {
+  self.externs.push(ext)
+}
+
+///|
+pub fn Module::add_global(self : Module, g : GlobalData) -> Unit {
+  self.globals.push(g)
+}
+
+///|
+pub fn Module::find_function(self : Module, name : String) -> Function? {
+  for f in self.functions {
+    if f.name == name {
+      return Some(f)
+    }
+  }
+  None
 }
 
 ///|
@@ -207,11 +353,11 @@ pub fn verify_function(func : Function) -> Unit raise Refused {
         raise Refused::InvalidBlock("terminator in middle of block \{blk.name}")
       }
       match inst {
-        Br(t) =>
+        Br(t) | BrArgs(t, _) =>
           if t < 0 || t >= n_blocks {
             raise Refused::InvalidBlock("branch target \{t} out of bounds")
           }
-        CondBr(_, t1, t2) =>
+        CondBr(_, t1, t2) | CondBrArgs(_, t1, _, t2, _) =>
           if t1 < 0 || t1 >= n_blocks || t2 < 0 || t2 >= n_blocks {
             raise Refused::InvalidBlock("cond branch target out of bounds")
           }
@@ -270,6 +416,7 @@ pub fn eval_i32(
 ) -> Int32 raise Refused {
   verify_function(func)
   let vals : Map[ValueId, Int32] = Map([])
+  let mem : Array[Int32] = []
   for i = 0; i < func.param_values.length(); i = i + 1 {
     vals[func.param_values[i]] = if i < args.length() { args[i] } else { 0 }
   }
@@ -307,6 +454,61 @@ pub fn eval_i32(
           } else {
             0
           }
+        CmpLe(a, b, _) =>
+          vals[vid] = if vals.get(a).unwrap_or(0) <= vals.get(b).unwrap_or(0) {
+            1
+          } else {
+            0
+          }
+        CmpGt(a, b, _) =>
+          vals[vid] = if vals.get(a).unwrap_or(0) > vals.get(b).unwrap_or(0) {
+            1
+          } else {
+            0
+          }
+        CmpNe(a, b, _) =>
+          vals[vid] = if vals.get(a).unwrap_or(0) != vals.get(b).unwrap_or(0) {
+            1
+          } else {
+            0
+          }
+        BitAnd(a, b, _) =>
+          vals[vid] = vals.get(a).unwrap_or(0) & vals.get(b).unwrap_or(0)
+        BitOr(a, b, _) =>
+          vals[vid] = vals.get(a).unwrap_or(0) | vals.get(b).unwrap_or(0)
+        BitXor(a, b, _) =>
+          vals[vid] = vals.get(a).unwrap_or(0) ^ vals.get(b).unwrap_or(0)
+        Shl(a, b, _) =>
+          vals[vid] = vals.get(a).unwrap_or(0) <<
+            (vals.get(b).unwrap_or(0) & 31)
+        Shr(a, b, _) =>
+          vals[vid] = vals.get(a).unwrap_or(0) >>
+            (vals.get(b).unwrap_or(0) & 31)
+        Select(c, a, b, _) =>
+          vals[vid] = if vals.get(c).unwrap_or(0) != 0 {
+            vals.get(a).unwrap_or(0)
+          } else {
+            vals.get(b).unwrap_or(0)
+          }
+        Alloca(_) => {
+          let addr = mem.length()
+          mem.push(0)
+          vals[vid] = addr
+        }
+        Load(ptr, _) => {
+          let addr = vals.get(ptr).unwrap_or(0)
+          vals[vid] = if addr >= 0 && addr < mem.length() {
+            mem[addr]
+          } else {
+            0
+          }
+        }
+        Store(ptr, v) => {
+          let addr = vals.get(ptr).unwrap_or(0)
+          if addr >= 0 && addr < mem.length() {
+            mem[addr] = vals.get(v).unwrap_or(0)
+          }
+        }
         Br(t) => {
           cur_blk = t
           break

@@ -1,0 +1,23 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "moonbitstack/moonir/obj"
+
+import {
+  "moonbitstack/moonir/isa",
+}
+
+// Values
+pub fn emit_coff64(@isa.CompiledModule) -> Bytes
+
+pub fn emit_dwarf_line(ArrayView[(Int32, Int32)]) -> Bytes
+
+pub fn emit_elf64(@isa.CompiledModule) -> Bytes
+
+pub fn emit_macho64(@isa.CompiledModule) -> Bytes
+
+// Errors
+
+// Types and methods
+
+// Type aliases
+
+// Traits

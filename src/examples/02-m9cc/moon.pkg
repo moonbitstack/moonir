@@ -1,0 +1,12 @@
+import {
+  "moonbitstack/moonpsec" @psec,
+  "moonbitstack/moonir/ir",
+  "moonbitstack/moonir/sema",
+  "moonbitstack/moonir/pass",
+  "moonbitstack/moonir/wasm",
+  "moonbitstack/moonir/ll",
+  "moonbitstack/moonir/isa",
+  "moonbitstack/moonir/obj",
+}
+
+pkgtype(kind: "executable")

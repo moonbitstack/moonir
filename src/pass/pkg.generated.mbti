@@ -9,6 +9,8 @@ import {
 // Values
 pub fn compute_dominators(@ir.Function) -> Array[Int32]
 
+pub fn inline_small_functions(@ir.Module, max_insts? : Int32) -> @ir.Module
+
 pub fn simplify_i32_egraph(ArrayView[(Int32, Int32)]) -> Int32
 
 // Errors
@@ -22,11 +24,51 @@ pub struct ConstFoldPass {
 pub fn ConstFoldPass::new() -> Self
 pub impl Pass for ConstFoldPass
 
+pub struct DcePass {
+  dummy : Unit
+}
+pub fn DcePass::new() -> Self
+pub impl Pass for DcePass
+
+pub struct EGraphOptPass {
+  dummy : Unit
+}
+pub fn EGraphOptPass::new() -> Self
+pub impl Pass for EGraphOptPass
+
+pub struct GvnPass {
+  dummy : Unit
+}
+pub fn GvnPass::new() -> Self
+pub impl Pass for GvnPass
+
+pub struct LicmPass {
+  dummy : Unit
+}
+pub fn LicmPass::new() -> Self
+pub impl Pass for LicmPass
+
+pub struct Mem2RegPass {
+  dummy : Unit
+}
+pub fn Mem2RegPass::new() -> Self
+pub impl Pass for Mem2RegPass
+
 pub struct PassPipeline {
   passes : Array[&Pass]
 }
 pub fn PassPipeline::new(passes? : Array[&Pass]) -> Self
+pub fn PassPipeline::o0() -> Self
+pub fn PassPipeline::o1() -> Self
+pub fn PassPipeline::o2() -> Self
+pub fn PassPipeline::o3() -> Self
 pub fn PassPipeline::run(Self, @ir.Function) -> @ir.Function
+
+pub struct SccpPass {
+  dummy : Unit
+}
+pub fn SccpPass::new() -> Self
+pub impl Pass for SccpPass
 
 // Type aliases
 

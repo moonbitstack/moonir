@@ -8,6 +8,8 @@ import {
 // Values
 pub fn emit_llvm_ir(@ir.Module) -> String
 
+pub fn validate_llvm_ir(String) -> Bool
+
 // Errors
 
 // Types and methods

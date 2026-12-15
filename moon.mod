@@ -1,6 +1,6 @@
 name = "moonbitstack/moonir"
 
-version = "0.0.1"
+version = "0.1.0"
 
 readme = "README.md"
 
@@ -24,8 +24,10 @@ description = "Portable SSA compiler intermediate representation, e-graph optimi
 import {
   "moonbitstack/moongraph@0.3.1",
   "moonbitstack/moonnum@0.4.1",
-  "moonbitstack/moonstl@0.3.1",
-  "moonbitstack/moonvar@0.3.3",
+  "moonbitstack/moonstl@0.4.0",
+  "moonbitstack/moonvar@0.3.4",
+  "moonbitstack/moonpsec@0.2.0",
+  "moonbitstack/moonsync@0.0.1",
 }
 
 source = "src"

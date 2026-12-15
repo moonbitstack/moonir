@@ -96,3 +96,15 @@ jobs:
       - name: the code in the docs compiles
         if: runner.os == 'Linux'
         run: python3 scripts/check_snippets.py
+
+      - name: Alive2 Z3 translation validation
+        if: runner.os == 'Linux'
+        run: |
+          python3 -m venv .venv-z3
+          .venv-z3/bin/pip install -q z3-solver
+          .venv-z3/bin/python scripts/verify_alive2.py
+          rm -rf .venv-z3
+
+      - name: Node V8 WebAssembly differential test
+        if: runner.os == 'Linux'
+        run: node scripts/diff_v8.mjs

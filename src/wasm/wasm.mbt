@@ -12,7 +12,8 @@ fn wasm_val_type(ty : @ir.Type) -> Byte {
     I64 => b'\x7e'
     F32 => b'\x7d'
     F64 => b'\x7c'
-    Ptr | Void => b'\x7f'
+    V128 => b'\x7b'
+    Ptr | Struct(_) | Void => b'\x7f'
   }
 }
 
@@ -21,6 +22,7 @@ fn emit_expr_for(
   func : @ir.Function,
   vid : @ir.ValueId,
   body : @buffer.Buffer,
+  func_indices : Map[String, Int32],
 ) -> Unit {
   match func.inst_at(vid) {
     Param(index~, ..) => {
@@ -32,34 +34,92 @@ fn emit_expr_for(
       @leb128.write_signed(body, c.to_int64())
     }
     Add(a, b, _) => {
-      emit_expr_for(func, a, body)
-      emit_expr_for(func, b, body)
+      emit_expr_for(func, a, body, func_indices)
+      emit_expr_for(func, b, body, func_indices)
       body.write_byte(b'\x6a')
     }
     Sub(a, b, _) => {
-      emit_expr_for(func, a, body)
-      emit_expr_for(func, b, body)
+      emit_expr_for(func, a, body, func_indices)
+      emit_expr_for(func, b, body, func_indices)
       body.write_byte(b'\x6b')
     }
     Mul(a, b, _) => {
-      emit_expr_for(func, a, body)
-      emit_expr_for(func, b, body)
+      emit_expr_for(func, a, body, func_indices)
+      emit_expr_for(func, b, body, func_indices)
       body.write_byte(b'\x6c')
     }
     Div(a, b, _) => {
-      emit_expr_for(func, a, body)
-      emit_expr_for(func, b, body)
+      emit_expr_for(func, a, body, func_indices)
+      emit_expr_for(func, b, body, func_indices)
       body.write_byte(b'\x6d')
     }
+    BitAnd(a, b, _) => {
+      emit_expr_for(func, a, body, func_indices)
+      emit_expr_for(func, b, body, func_indices)
+      body.write_byte(b'\x71')
+    }
+    BitOr(a, b, _) => {
+      emit_expr_for(func, a, body, func_indices)
+      emit_expr_for(func, b, body, func_indices)
+      body.write_byte(b'\x72')
+    }
+    BitXor(a, b, _) => {
+      emit_expr_for(func, a, body, func_indices)
+      emit_expr_for(func, b, body, func_indices)
+      body.write_byte(b'\x73')
+    }
+    Shl(a, b, _) => {
+      emit_expr_for(func, a, body, func_indices)
+      emit_expr_for(func, b, body, func_indices)
+      body.write_byte(b'\x74')
+    }
+    Shr(a, b, _) => {
+      emit_expr_for(func, a, body, func_indices)
+      emit_expr_for(func, b, body, func_indices)
+      body.write_byte(b'\x75')
+    }
     CmpLt(a, b, _) => {
-      emit_expr_for(func, a, body)
-      emit_expr_for(func, b, body)
+      emit_expr_for(func, a, body, func_indices)
+      emit_expr_for(func, b, body, func_indices)
       body.write_byte(b'\x48')
     }
     CmpEq(a, b, _) => {
-      emit_expr_for(func, a, body)
-      emit_expr_for(func, b, body)
+      emit_expr_for(func, a, body, func_indices)
+      emit_expr_for(func, b, body, func_indices)
       body.write_byte(b'\x46')
+    }
+    CmpNe(a, b, _) => {
+      emit_expr_for(func, a, body, func_indices)
+      emit_expr_for(func, b, body, func_indices)
+      body.write_byte(b'\x47')
+    }
+    CmpGt(a, b, _) => {
+      emit_expr_for(func, a, body, func_indices)
+      emit_expr_for(func, b, body, func_indices)
+      body.write_byte(b'\x4a')
+    }
+    CmpLe(a, b, _) => {
+      emit_expr_for(func, a, body, func_indices)
+      emit_expr_for(func, b, body, func_indices)
+      body.write_byte(b'\x4c')
+    }
+    Select(c, a, b, _) => {
+      emit_expr_for(func, a, body, func_indices)
+      emit_expr_for(func, b, body, func_indices)
+      emit_expr_for(func, c, body, func_indices)
+      body.write_byte(b'\x1b')
+    }
+    Call(callee~, args~, ..) => {
+      for a in args {
+        emit_expr_for(func, a, body, func_indices)
+      }
+      match func_indices.get(callee) {
+        Some(fidx) => {
+          body.write_byte(b'\x10')
+          @leb128.write(body, fidx.to_uint64())
+        }
+        None => ()
+      }
     }
     _ => ()
   }
@@ -110,6 +170,10 @@ pub fn emit_wasm(mod : @ir.Module) -> Bytes raise @ir.Refused {
   }
   write_section(out, b'\x07', exp_buf.to_bytes())
   // Section 10: Code
+  let func_indices : Map[String, Int32] = Map([])
+  for i = 0; i < mod.functions.length(); i = i + 1 {
+    func_indices[mod.functions[i].name] = i
+  }
   let code_buf = Buffer()
   @leb128.write(code_buf, mod.functions.length().to_uint64())
   for f in mod.functions {
@@ -118,7 +182,26 @@ pub fn emit_wasm(mod : @ir.Module) -> Bytes raise @ir.Refused {
     let entry = f.blocks[0]
     let last_vid = entry.insts[entry.insts.length() - 1]
     match f.inst_at(last_vid) {
-      Ret(Some(rv)) => emit_expr_for(f, rv, body)
+      Ret(Some(rv)) => emit_expr_for(f, rv, body, func_indices)
+      CondBr(cond, tb, eb) => {
+        emit_expr_for(f, cond, body, func_indices)
+        body.write_byte(b'\x04') // if
+        body.write_byte(wasm_val_type(f.ret_type))
+        let tblk = f.blocks[tb]
+        let tlast = tblk.insts[tblk.insts.length() - 1]
+        match f.inst_at(tlast) {
+          Ret(Some(rv)) => emit_expr_for(f, rv, body, func_indices)
+          _ => ()
+        }
+        body.write_byte(b'\x05') // else
+        let eblk = f.blocks[eb]
+        let elast = eblk.insts[eblk.insts.length() - 1]
+        match f.inst_at(elast) {
+          Ret(Some(rv)) => emit_expr_for(f, rv, body, func_indices)
+          _ => ()
+        }
+        body.write_byte(b'\x0b') // end if
+      }
       _ => ()
     }
     body.write_byte(b'\x0b') // end

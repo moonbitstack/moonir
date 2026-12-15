@@ -1,0 +1,44 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "moonbitstack/moonir/drivers/llvm"
+
+import {
+  "moonbitstack/moonir/ir",
+}
+
+// Values
+
+// Errors
+
+// Types and methods
+pub struct LlvmBuilder {
+  // private fields
+}
+pub fn LlvmBuilder::build_const_i32(Self, Int32) -> Int32
+pub fn LlvmBuilder::build_icmp_eq(Self, Int32, Int32) -> Int32
+pub fn LlvmBuilder::build_icmp_lt(Self, Int32, Int32) -> Int32
+pub fn LlvmBuilder::build_int_add(Self, Int32, Int32) -> Int32
+pub fn LlvmBuilder::build_int_mul(Self, Int32, Int32) -> Int32
+pub fn LlvmBuilder::build_int_sdiv(Self, Int32, Int32) -> Int32
+pub fn LlvmBuilder::build_int_sub(Self, Int32, Int32) -> Int32
+pub fn LlvmBuilder::build_ret(Self, Int32?) -> Int32
+pub fn LlvmBuilder::position_at_end(Self, Int32) -> Unit
+
+pub struct LlvmContext {
+  // private fields
+}
+pub fn LlvmContext::create() -> Self
+pub fn LlvmContext::create_builder(Self, @ir.Function, block? : Int32) -> LlvmBuilder
+pub fn LlvmContext::create_module(Self, String) -> LlvmModule
+pub fn LlvmContext::from_moonir(Self, @ir.Module) -> LlvmModule
+pub fn LlvmContext::module_count(Self) -> Int32
+
+pub struct LlvmModule {
+  // private fields
+}
+pub fn LlvmModule::add_function(Self, String, Array[@ir.Type], @ir.Type) -> @ir.Function
+pub fn LlvmModule::print_to_string(Self) -> String
+pub fn LlvmModule::verify(Self) -> Bool
+
+// Type aliases
+
+// Traits

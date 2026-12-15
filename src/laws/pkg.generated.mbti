@@ -2,11 +2,17 @@
 package "moonbitstack/moonir/laws"
 
 // Values
+pub fn law_elf64_header_size(Int32) -> Bool
+
 pub fn law_entry_self_dominates(Int32) -> Bool
+
+pub fn law_fuel_monotone_decrement(Int32) -> Bool
 
 pub fn law_leb128_min_size(Int32) -> Bool
 
 pub fn law_live_interval_disjoint(Int32, Int32, Int32, Int32) -> Bool
+
+pub fn law_regalloc_bounds(Int32, Int32) -> Bool
 
 pub fn law_ssa_block_index_valid(Int32, Int32) -> Bool
 

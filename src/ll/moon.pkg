@@ -1,3 +1,7 @@
 import {
   "moonbitstack/moonir/ir",
 }
+
+import {
+  "moonbitlang/core/test",
+} for "test"

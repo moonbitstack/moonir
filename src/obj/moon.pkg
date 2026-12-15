@@ -1,0 +1,8 @@
+import {
+  "moonbitlang/core/buffer",
+  "moonbitstack/moonir/isa",
+}
+
+import {
+  "moonbitlang/core/test",
+} for "test"

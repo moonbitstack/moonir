@@ -2,6 +2,13 @@ import {
   "moonbitstack/moonir/ir",
   "moonbitstack/moonir/isa",
   "moonbitstack/moonir/ll",
+  "moonbitstack/moonir/obj",
   "moonbitstack/moonir/pass",
+  "moonbitstack/moonir/sema",
+  "moonbitstack/moonir/vm",
   "moonbitstack/moonir/wasm",
 }
+
+import {
+  "moonbitlang/core/bench",
+} for "test"
