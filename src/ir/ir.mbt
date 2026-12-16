@@ -258,6 +258,7 @@ pub fn Function::emit(self : Function, block : BlockId, inst : Inst) -> ValueId 
 }
 
 ///|
+#alias("_[_]")
 pub fn Function::inst_at(self : Function, id : ValueId) -> Inst {
   self.arena.at(@seq.ArenaId::{ index: id, })
 }

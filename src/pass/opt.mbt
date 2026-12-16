@@ -733,3 +733,102 @@ pub fn PassPipeline::o3() -> PassPipeline {
     DcePass::new(),
   ])
 }
+
+///|
+/// Declarative pass pipeline configuration resolved via `@moonknob`.
+#derive(Eq, @debug.Debug)
+pub(all) struct PassConfig {
+  mem2reg : Bool
+  const_fold : Bool
+  sccp : Bool
+  gvn : Bool
+  egraph : Bool
+  licm : Bool
+  dce : Bool
+}
+
+///|
+pub fn PassConfig::default() -> PassConfig {
+  {
+    mem2reg: true,
+    const_fold: true,
+    sccp: true,
+    gvn: true,
+    egraph: true,
+    licm: true,
+    dce: true,
+  }
+}
+
+///|
+#callsite(autofill(loc))
+pub fn PassConfig::resolve(
+  config~ : PassConfig = PassConfig::default(),
+  mem2reg? : Bool,
+  const_fold? : Bool,
+  sccp? : Bool,
+  gvn? : Bool,
+  egraph? : Bool,
+  licm? : Bool,
+  dce? : Bool,
+  wins~ : @moonknob.Wins = Extra,
+  clash~ : @moonknob.OnClash[PassConfig] = Ignore,
+  loc~ : SourceLoc,
+) -> PassConfig {
+  let names : Array[String] = []
+  let pick = fn(name : String, base_v : Bool, over : Bool?) -> Bool {
+    match over {
+      Some(v) => {
+        names.push(name)
+        match wins {
+          Extra => v
+          Base => base_v
+        }
+      }
+      None => base_v
+    }
+  }
+  let merged : PassConfig = {
+    mem2reg: pick("mem2reg", config.mem2reg, mem2reg),
+    const_fold: pick("const_fold", config.const_fold, const_fold),
+    sccp: pick("sccp", config.sccp, sccp),
+    gvn: pick("gvn", config.gvn, gvn),
+    egraph: pick("egraph", config.egraph, egraph),
+    licm: pick("licm", config.licm, licm),
+    dce: pick("dce", config.dce, dce),
+  }
+  clash.settle(
+    config,
+    merged,
+    names,
+    "PassConfig::resolve: config and arguments",
+    loc~,
+  )
+}
+
+///|
+pub fn PassPipeline::from_config(cfg : PassConfig) -> PassPipeline {
+  let passes : Array[&Pass] = []
+  if cfg.mem2reg {
+    passes.push(Mem2RegPass::new())
+  }
+  if cfg.const_fold {
+    passes.push(ConstFoldPass::new())
+  }
+  if cfg.sccp {
+    passes.push(SccpPass::new())
+  }
+  if cfg.gvn {
+    passes.push(GvnPass::new())
+  }
+  if cfg.egraph {
+    passes.push(EGraphOptPass::new())
+  }
+  if cfg.licm {
+    passes.push(LicmPass::new())
+  }
+  if cfg.dce {
+    passes.push(DcePass::new())
+  }
+  PassPipeline::new(passes~)
+}

@@ -28,6 +28,7 @@ pub using @pass {
   type GvnPass,
   type LicmPass,
   type Mem2RegPass,
+  type PassConfig,
   type PassPipeline,
   type SccpPass,
 }

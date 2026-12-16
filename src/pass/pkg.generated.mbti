@@ -4,6 +4,7 @@ package "moonbitstack/moonir/pass"
 import {
   "moonbitlang/core/debug",
   "moonbitstack/moonir/ir",
+  "moonbitstack/moonknob",
 }
 
 // Values
@@ -54,9 +55,24 @@ pub struct Mem2RegPass {
 pub fn Mem2RegPass::new() -> Self
 pub impl Pass for Mem2RegPass
 
+#derive(Eq, @debug.Debug)
+pub(all) struct PassConfig {
+  mem2reg : Bool
+  const_fold : Bool
+  sccp : Bool
+  gvn : Bool
+  egraph : Bool
+  licm : Bool
+  dce : Bool
+}
+pub fn PassConfig::default() -> Self
+#callsite(autofill(loc))
+pub fn PassConfig::resolve(config? : Self, mem2reg? : Bool, const_fold? : Bool, sccp? : Bool, gvn? : Bool, egraph? : Bool, licm? : Bool, dce? : Bool, wins? : @moonknob.Wins, clash? : @moonknob.OnClash[Self], loc~ : SourceLoc) -> Self
+
 pub struct PassPipeline {
   passes : Array[&Pass]
 }
+pub fn PassPipeline::from_config(PassConfig) -> Self
 pub fn PassPipeline::new(passes? : Array[&Pass]) -> Self
 pub fn PassPipeline::o0() -> Self
 pub fn PassPipeline::o1() -> Self

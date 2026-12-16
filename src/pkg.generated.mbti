@@ -97,6 +97,8 @@ pub using @pass {type Mem2RegPass}
 
 pub using @ir {type Module}
 
+pub using @pass {type PassConfig}
+
 pub using @pass {type PassPipeline}
 
 pub using @sema {type QueryDb}

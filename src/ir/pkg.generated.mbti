@@ -50,6 +50,7 @@ pub struct Function {
 }
 pub fn Function::add_block(Self, String) -> Int32
 pub fn Function::emit(Self, Int32, Inst) -> Int32
+#alias("_[_]")
 pub fn Function::inst_at(Self, Int32) -> Inst
 pub fn Function::new(String, Array[Type], Type) -> Self
 pub fn Function::param(Self, Int32) -> Int32
