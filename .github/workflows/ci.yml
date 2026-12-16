@@ -194,3 +194,26 @@ jobs:
 
       - name: moon bench
         run: moon bench --target native
+
+  conformance:
+    permissions:
+      contents: read
+    runs-on: ubuntu-26.04
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: install moon
+        run: |
+          curl -fsSL https://cli.moonbitlang.com/install/unix.sh | bash
+          echo "$HOME/.moon/bin" >> $GITHUB_PATH
+      - name: install z3
+        run: sudo apt-get update && sudo apt-get install -y z3
+      - name: formal proof (moon prove)
+        run: moon update && moon prove src/laws
+      - name: Alive2 translation validation and Wasm ref
+        run: |
+          python3 -m venv "$RUNNER_TEMP/moonir-formal"
+          "$RUNNER_TEMP/moonir-formal/bin/python" -m pip install --quiet z3-solver
+          "$RUNNER_TEMP/moonir-formal/bin/python" scripts/verify_alive2.py
+          python3 scripts/verify_ir_ref.py
