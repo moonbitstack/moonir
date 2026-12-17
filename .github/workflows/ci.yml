@@ -47,8 +47,17 @@ jobs:
             pipx run --spec skills-ref agentskills validate "$dir"
           done
 
+      - name: the generated reference is up to date
+        run: |
+          python3 scripts/gen_api.py --check
+          python3 scripts/gen_api.py
+          git -c core.autocrlf=false diff --exit-code docs/api.html
+
       - name: the code in the docs compiles
         run: python3 scripts/check_snippets.py
+
+      - name: site checks
+        run: python3 scripts/check_site.py
 
   test-linux-targets:
     permissions:
