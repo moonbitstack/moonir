@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>API reference — moonir</title>
+<meta name="description" content="Complete public API reference for moonir: every exported type, function, method, trait and value across all eleven packages, generated from the compiler interface files and doc comments.">
+<meta name="theme-color" content="#f2ebd9" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#14110d" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cg transform='rotate(-10 32 32)'%3E%3Cpath d='M32 32C27 17 8 17 8 32C8 47 27 47 32 32C37 17 56 17 56 32C56 47 37 47 32 32' fill='none' stroke='%23C64526' stroke-width='8' stroke-linecap='round'/%3E%3Ccircle cx='32' cy='32' r='3' fill='%23D9A441'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,400;0,500;0,600;1,400&family=Instrument+Serif:ital@0;1&display=swap">
+<script src="assets/theme.js"></script>
+<link rel="stylesheet" href="assets/site.css">
+<script src="assets/site.js" defer></script>
+</head>
+<body>
+<header class="deck-head">
+  <div class="head-ticker">
+    <span class="tick-left">Moonbitstack / Compiler Listing Deck / Job 08 &mdash; Moonir</span>
+    <span class="tick-right">Card Catalog &middot; Generated Reference</span>
+  </div>
+  <div class="head-main">
+    <a class="brand" href="./index.html" aria-label="moonir home">
+      <img class="brand-logo" src="assets/logo.svg" alt="" width="46" height="46">
+      <span class="brand-text"><span class="brand-word">moon<b>ir</b></span><span class="brand-sub">SSA &middot; Pass &middot; Emit</span></span>
+    </a>
+    <nav class="deck-nav" aria-label="Site">
+      <a class="nav-key" href="./index.html">Home</a>
+      <a class="nav-key" href="./guide.html">Guide</a>
+      <a class="nav-key is-current" href="./api.html" aria-current="page">API</a>
+      <a class="nav-key" href="./workbench.html">Workbench</a>
+      <a class="nav-key" href="https://github.com/moonbitstack/moonir">GitHub</a>
+    </nav>
+    <div class="deck-console">
+      <div class="lamps" role="group" aria-label="Theme">
+        <button class="lamp" type="button" data-theme-set="system" aria-pressed="true">Sys</button>
+        <button class="lamp" type="button" data-theme-set="light" aria-pressed="false">Light</button>
+        <button class="lamp" type="button" data-theme-set="dark" aria-pressed="false">Dark</button>
+        <button class="lamp" type="button" data-theme-set="scheduled" aria-pressed="false">Shift</button>
+      </div>
+      <label class="tz-field"><span>Shift TZ</span><input type="text" data-tz id="tz-zones-input" list="tz-zones" spellcheck="false" autocomplete="off" placeholder="UTC"></label>
+      <datalist id="tz-zones">
+        <option value="UTC"></option>
+        <option value="Asia/Shanghai"></option>
+        <option value="Asia/Tokyo"></option>
+        <option value="Europe/London"></option>
+        <option value="Europe/Berlin"></option>
+        <option value="America/New_York"></option>
+        <option value="America/Los_Angeles"></option>
+        <option value="Australia/Sydney"></option>
+      </datalist>
+    </div>
+  </div>
+  <div class="tractor-strip" aria-hidden="true"></div>
+</header>
+
+<main class="page-main">
+  <div class="wrap">
+    <header class="api-head">
+      <p class="kicker">Card catalog &middot; Every public declaration</p>
+      <h1>API <em>reference</em>.</h1>
+      <p class="lede">Generated from the <code>pkg.generated.mbti</code> interface files that the compiler certifies, together with the doc comments in each package. Every exported function, type, method, trait and alias is listed once, grouped by package.</p>
+      <div class="api-tools">
+        <div class="punch-field">
+          <label for="api-filter">Find</label>
+          <input id="api-filter" type="search" placeholder="Filter types, functions, packages&hellip;" spellcheck="false" autocomplete="off" aria-label="Filter API entries">
+        </div>
+        <div class="api-count"><b id="api-total"><!-- api-count --></b> public entries &middot; <span id="api-shown"><!-- api-count --></span> shown</div>
+      </div>
+    </header>
+    <div class="api-layout">
+      <aside class="api-nav" aria-label="Package register">
+        <p class="api-nav-title">Package register</p>
+        <!-- api-nav -->
+      </aside>
+      <div class="api-main" id="api-main">
+        <!-- api-body -->
+        <div class="api-empty" id="api-empty">No public entry matches that filter.</div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<footer class="site-foot">
+  <div class="foot-tractor" aria-hidden="true"></div>
+  <div class="wrap">
+    <div class="foot-main">
+      <div class="foot-brand">
+        <img src="assets/logo.svg" alt="" width="38" height="38">
+        <div>
+          <strong>moonir</strong>
+          <p>A portable SSA compiler core for MoonBit: typed IR, optimising passes, register machine, and emitters for Wasm, LLVM IR and native objects.</p>
+        </div>
+      </div>
+      <div class="foot-links">
+        <a href="./index.html">Home</a>
+        <a href="./guide.html">Guide</a>
+        <a href="./api.html">API reference</a>
+        <a href="./workbench.html">Workbench</a>
+        <a href="https://mooncakes.io/docs/moonbitstack/moonir">Mooncakes</a>
+        <a href="https://github.com/moonbitstack/moonir">GitHub repository</a>
+      </div>
+    </div>
+    <div class="foot-stamp"><span>End of listing</span><span>Sheet 04 of 04 &middot; moonir</span></div>
+  </div>
+</footer>
+<script type="module" src="assets/api.js"></script>
+</body>
+</html>

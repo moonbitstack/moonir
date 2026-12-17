@@ -1,0 +1,1261 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>API reference — moonir</title>
+<meta name="description" content="Complete public API reference for moonir: every exported type, function, method, trait and value across all eleven packages, generated from the compiler interface files and doc comments.">
+<meta name="theme-color" content="#f2ebd9" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#14110d" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cg transform='rotate(-10 32 32)'%3E%3Cpath d='M32 32C27 17 8 17 8 32C8 47 27 47 32 32C37 17 56 17 56 32C56 47 37 47 32 32' fill='none' stroke='%23C64526' stroke-width='8' stroke-linecap='round'/%3E%3Ccircle cx='32' cy='32' r='3' fill='%23D9A441'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,400;0,500;0,600;1,400&family=Instrument+Serif:ital@0;1&display=swap">
+<script src="assets/theme.js"></script>
+<link rel="stylesheet" href="assets/site.css">
+<script src="assets/site.js" defer></script>
+</head>
+<body>
+<header class="deck-head">
+  <div class="head-ticker">
+    <span class="tick-left">Moonbitstack / Compiler Listing Deck / Job 08 &mdash; Moonir</span>
+    <span class="tick-right">Card Catalog &middot; Generated Reference</span>
+  </div>
+  <div class="head-main">
+    <a class="brand" href="./index.html" aria-label="moonir home">
+      <img class="brand-logo" src="assets/logo.svg" alt="" width="46" height="46">
+      <span class="brand-text"><span class="brand-word">moon<b>ir</b></span><span class="brand-sub">SSA &middot; Pass &middot; Emit</span></span>
+    </a>
+    <nav class="deck-nav" aria-label="Site">
+      <a class="nav-key" href="./index.html">Home</a>
+      <a class="nav-key" href="./guide.html">Guide</a>
+      <a class="nav-key is-current" href="./api.html" aria-current="page">API</a>
+      <a class="nav-key" href="./workbench.html">Workbench</a>
+      <a class="nav-key" href="https://github.com/moonbitstack/moonir">GitHub</a>
+    </nav>
+    <div class="deck-console">
+      <div class="lamps" role="group" aria-label="Theme">
+        <button class="lamp" type="button" data-theme-set="system" aria-pressed="true">Sys</button>
+        <button class="lamp" type="button" data-theme-set="light" aria-pressed="false">Light</button>
+        <button class="lamp" type="button" data-theme-set="dark" aria-pressed="false">Dark</button>
+        <button class="lamp" type="button" data-theme-set="scheduled" aria-pressed="false">Shift</button>
+      </div>
+      <label class="tz-field"><span>Shift TZ</span><input type="text" data-tz id="tz-zones-input" list="tz-zones" spellcheck="false" autocomplete="off" placeholder="UTC"></label>
+      <datalist id="tz-zones">
+        <option value="UTC"></option>
+        <option value="Asia/Shanghai"></option>
+        <option value="Asia/Tokyo"></option>
+        <option value="Europe/London"></option>
+        <option value="Europe/Berlin"></option>
+        <option value="America/New_York"></option>
+        <option value="America/Los_Angeles"></option>
+        <option value="Australia/Sydney"></option>
+      </datalist>
+    </div>
+  </div>
+  <div class="tractor-strip" aria-hidden="true"></div>
+</header>
+
+<main class="page-main">
+  <div class="wrap">
+    <header class="api-head">
+      <p class="kicker">Card catalog &middot; Every public declaration</p>
+      <h1>API <em>reference</em>.</h1>
+      <p class="lede">Generated from the <code>pkg.generated.mbti</code> interface files that the compiler certifies, together with the doc comments in each package. Every exported function, type, method, trait and alias is listed once, grouped by package.</p>
+      <div class="api-tools">
+        <div class="punch-field">
+          <label for="api-filter">Find</label>
+          <input id="api-filter" type="search" placeholder="Filter types, functions, packages&hellip;" spellcheck="false" autocomplete="off" aria-label="Filter API entries">
+        </div>
+        <div class="api-count"><b id="api-total">255</b> public entries &middot; <span id="api-shown">255</span> shown</div>
+      </div>
+    </header>
+    <div class="api-layout">
+      <aside class="api-nav" aria-label="Package register">
+        <p class="api-nav-title">Package register</p>
+        <div class="api-band-link"><a class="api-band-title" href="#pkg-moonir">moonir</a>
+</div>
+<div class="api-band-link"><a class="api-band-title" href="#pkg-ir">ir</a>
+<ul>
+<li><a href="#eval_i32">eval_i32</a></li>
+<li><a href="#eval_module_i32">eval_module_i32</a></li>
+<li><a href="#verify_function">verify_function</a></li>
+<li><a href="#Refused">Refused</a></li>
+<li><a href="#BasicBlock">BasicBlock</a></li>
+<li><a href="#BasicBlock-new">BasicBlock::new</a></li>
+<li><a href="#ExternFunc">ExternFunc</a></li>
+<li><a href="#Function">Function</a></li>
+<li><a href="#Function-add_block">Function::add_block</a></li>
+<li><a href="#Function-emit">Function::emit</a></li>
+<li><a href="#Function-inst_at">Function::inst_at</a></li>
+<li><a href="#Function-new">Function::new</a></li>
+<li><a href="#Function-param">Function::param</a></li>
+<li><a href="#Function-set_span">Function::set_span</a></li>
+<li><a href="#Function-span_of">Function::span_of</a></li>
+<li><a href="#GlobalData">GlobalData</a></li>
+<li><a href="#Inst">Inst</a></li>
+<li><a href="#Inst-is_terminator">Inst::is_terminator</a></li>
+<li><a href="#Inst-operands">Inst::operands</a></li>
+<li><a href="#Inst-result_type">Inst::result_type</a></li>
+<li><a href="#Module">Module</a></li>
+<li><a href="#Module-add_extern">Module::add_extern</a></li>
+<li><a href="#Module-add_function">Module::add_function</a></li>
+<li><a href="#Module-add_global">Module::add_global</a></li>
+<li><a href="#Module-find_function">Module::find_function</a></li>
+<li><a href="#Module-new">Module::new</a></li>
+<li><a href="#SourceSpan">SourceSpan</a></li>
+<li><a href="#SourceSpan-from_psec">SourceSpan::from_psec</a></li>
+<li><a href="#SourceSpan-new">SourceSpan::new</a></li>
+<li><a href="#Type">Type</a></li>
+<li><a href="#BlockId">BlockId</a></li>
+<li><a href="#ValueId">ValueId</a></li>
+</ul>
+</div>
+<div class="api-band-link"><a class="api-band-title" href="#pkg-sema">sema</a>
+<ul>
+<li><a href="#check_exhaustive">check_exhaustive</a></li>
+<li><a href="#solve_dataflow">solve_dataflow</a></li>
+<li><a href="#SemaError">SemaError</a></li>
+<li><a href="#ConstDomain">ConstDomain</a></li>
+<li><a href="#ConstDomain-eval_add">ConstDomain::eval_add</a></li>
+<li><a href="#ConstDomain-eval_mul">ConstDomain::eval_mul</a></li>
+<li><a href="#DatalogDb">DatalogDb</a></li>
+<li><a href="#DatalogDb-add_copy_rule">DatalogDb::add_copy_rule</a></li>
+<li><a href="#DatalogDb-add_fact">DatalogDb::add_fact</a></li>
+<li><a href="#DatalogDb-add_transitive_rule">DatalogDb::add_transitive_rule</a></li>
+<li><a href="#DatalogDb-facts">DatalogDb::facts</a></li>
+<li><a href="#DatalogDb-has_fact">DatalogDb::has_fact</a></li>
+<li><a href="#DatalogDb-new">DatalogDb::new</a></li>
+<li><a href="#DatalogDb-run_fixpoint">DatalogDb::run_fixpoint</a></li>
+<li><a href="#IntervalDomain">IntervalDomain</a></li>
+<li><a href="#IntervalDomain-add">IntervalDomain::add</a></li>
+<li><a href="#IntervalDomain-contains">IntervalDomain::contains</a></li>
+<li><a href="#IntervalDomain-widen">IntervalDomain::widen</a></li>
+<li><a href="#KnownBitsDomain">KnownBitsDomain</a></li>
+<li><a href="#KnownBitsDomain-bit_and">KnownBitsDomain::bit_and</a></li>
+<li><a href="#KnownBitsDomain-bit_or">KnownBitsDomain::bit_or</a></li>
+<li><a href="#KnownBitsDomain-bottom">KnownBitsDomain::bottom</a></li>
+<li><a href="#KnownBitsDomain-from_const">KnownBitsDomain::from_const</a></li>
+<li><a href="#KnownBitsDomain-is_bit_known">KnownBitsDomain::is_bit_known</a></li>
+<li><a href="#QueryDb">QueryDb</a></li>
+<li><a href="#QueryDb-new">QueryDb::new</a></li>
+<li><a href="#QueryDb-query">QueryDb::query</a></li>
+<li><a href="#QueryDb-revision">QueryDb::revision</a></li>
+<li><a href="#QueryDb-set_input">QueryDb::set_input</a></li>
+<li><a href="#ScopeGraph">ScopeGraph</a></li>
+<li><a href="#ScopeGraph-add_import">ScopeGraph::add_import</a></li>
+<li><a href="#ScopeGraph-bind">ScopeGraph::bind</a></li>
+<li><a href="#ScopeGraph-new">ScopeGraph::new</a></li>
+<li><a href="#ScopeGraph-new_scope">ScopeGraph::new_scope</a></li>
+<li><a href="#ScopeGraph-resolve">ScopeGraph::resolve</a></li>
+<li><a href="#SemaType">SemaType</a></li>
+<li><a href="#Symbol">Symbol</a></li>
+<li><a href="#SymbolKind">SymbolKind</a></li>
+<li><a href="#TaintDomain">TaintDomain</a></li>
+<li><a href="#Unifier">Unifier</a></li>
+<li><a href="#Unifier-fresh_var">Unifier::fresh_var</a></li>
+<li><a href="#Unifier-new">Unifier::new</a></li>
+<li><a href="#Unifier-resolve">Unifier::resolve</a></li>
+<li><a href="#Unifier-rollback">Unifier::rollback</a></li>
+<li><a href="#Unifier-snapshot">Unifier::snapshot</a></li>
+<li><a href="#Unifier-unify">Unifier::unify</a></li>
+<li><a href="#Lattice">Lattice</a></li>
+</ul>
+</div>
+<div class="api-band-link"><a class="api-band-title" href="#pkg-pass">pass</a>
+<ul>
+<li><a href="#compute_dominators">compute_dominators</a></li>
+<li><a href="#inline_small_functions">inline_small_functions</a></li>
+<li><a href="#simplify_i32_egraph">simplify_i32_egraph</a></li>
+<li><a href="#ConstFoldPass">ConstFoldPass</a></li>
+<li><a href="#ConstFoldPass-new">ConstFoldPass::new</a></li>
+<li><a href="#DcePass">DcePass</a></li>
+<li><a href="#DcePass-new">DcePass::new</a></li>
+<li><a href="#EGraphOptPass">EGraphOptPass</a></li>
+<li><a href="#EGraphOptPass-new">EGraphOptPass::new</a></li>
+<li><a href="#GvnPass">GvnPass</a></li>
+<li><a href="#GvnPass-new">GvnPass::new</a></li>
+<li><a href="#LicmPass">LicmPass</a></li>
+<li><a href="#LicmPass-new">LicmPass::new</a></li>
+<li><a href="#Mem2RegPass">Mem2RegPass</a></li>
+<li><a href="#Mem2RegPass-new">Mem2RegPass::new</a></li>
+<li><a href="#PassConfig">PassConfig</a></li>
+<li><a href="#PassConfig-default">PassConfig::default</a></li>
+<li><a href="#PassConfig-resolve">PassConfig::resolve</a></li>
+<li><a href="#PassPipeline">PassPipeline</a></li>
+<li><a href="#PassPipeline-from_config">PassPipeline::from_config</a></li>
+<li><a href="#PassPipeline-new">PassPipeline::new</a></li>
+<li><a href="#PassPipeline-o0">PassPipeline::o0</a></li>
+<li><a href="#PassPipeline-o1">PassPipeline::o1</a></li>
+<li><a href="#PassPipeline-o2">PassPipeline::o2</a></li>
+<li><a href="#PassPipeline-o3">PassPipeline::o3</a></li>
+<li><a href="#PassPipeline-run">PassPipeline::run</a></li>
+<li><a href="#SccpPass">SccpPass</a></li>
+<li><a href="#SccpPass-new">SccpPass::new</a></li>
+<li><a href="#Pass">Pass</a></li>
+</ul>
+</div>
+<div class="api-band-link"><a class="api-band-title" href="#pkg-vm">vm</a>
+<ul>
+<li><a href="#VmError">VmError</a></li>
+<li><a href="#DebugSession">DebugSession</a></li>
+<li><a href="#DebugSession-add_breakpoint">DebugSession::add_breakpoint</a></li>
+<li><a href="#DebugSession-continue_run">DebugSession::continue_run</a></li>
+<li><a href="#DebugSession-is_finished">DebugSession::is_finished</a></li>
+<li><a href="#DebugSession-new">DebugSession::new</a></li>
+<li><a href="#DebugSession-pc">DebugSession::pc</a></li>
+<li><a href="#DebugSession-reg">DebugSession::reg</a></li>
+<li><a href="#DebugSession-step">DebugSession::step</a></li>
+<li><a href="#DefaultHostEnv">DefaultHostEnv</a></li>
+<li><a href="#DefaultHostEnv-new">DefaultHostEnv::new</a></li>
+<li><a href="#DefaultHostEnv-register">DefaultHostEnv::register</a></li>
+<li><a href="#DefaultHostEnv-safepoint_hits">DefaultHostEnv::safepoint_hits</a></li>
+<li><a href="#RegisterVm">RegisterVm</a></li>
+<li><a href="#RegisterVm-call_i32">RegisterVm::call_i32</a></li>
+<li><a href="#RegisterVm-call_i64">RegisterVm::call_i64</a></li>
+<li><a href="#RegisterVm-new">RegisterVm::new</a></li>
+<li><a href="#RegisterVm-remaining_fuel">RegisterVm::remaining_fuel</a></li>
+<li><a href="#VmConfig">VmConfig</a></li>
+<li><a href="#VmConfig-new">VmConfig::new</a></li>
+<li><a href="#HostEnv">HostEnv</a></li>
+</ul>
+</div>
+<div class="api-band-link"><a class="api-band-title" href="#pkg-wasm">wasm</a>
+<ul>
+<li><a href="#decode_wasm">decode_wasm</a></li>
+<li><a href="#emit_wasm">emit_wasm</a></li>
+</ul>
+</div>
+<div class="api-band-link"><a class="api-band-title" href="#pkg-ll">ll</a>
+<ul>
+<li><a href="#emit_llvm_ir">emit_llvm_ir</a></li>
+<li><a href="#validate_llvm_ir">validate_llvm_ir</a></li>
+</ul>
+</div>
+<div class="api-band-link"><a class="api-band-title" href="#pkg-isa">isa</a>
+<ul>
+<li><a href="#allocate_registers">allocate_registers</a></li>
+<li><a href="#compile_module">compile_module</a></li>
+<li><a href="#verify_regalloc">verify_regalloc</a></li>
+<li><a href="#AArch64Backend">AArch64Backend</a></li>
+<li><a href="#AArch64Backend-new">AArch64Backend::new</a></li>
+<li><a href="#CompiledModule">CompiledModule</a></li>
+<li><a href="#LoongArch64Backend">LoongArch64Backend</a></li>
+<li><a href="#LoongArch64Backend-new">LoongArch64Backend::new</a></li>
+<li><a href="#RegAlloc">RegAlloc</a></li>
+<li><a href="#Reloc">Reloc</a></li>
+<li><a href="#RiscV64Backend">RiscV64Backend</a></li>
+<li><a href="#RiscV64Backend-new">RiscV64Backend::new</a></li>
+<li><a href="#SymbolDef">SymbolDef</a></li>
+<li><a href="#TieredJit">TieredJit</a></li>
+<li><a href="#TieredJit-call_i32">TieredJit::call_i32</a></li>
+<li><a href="#TieredJit-compiled_of">TieredJit::compiled_of</a></li>
+<li><a href="#TieredJit-is_tiered_up">TieredJit::is_tiered_up</a></li>
+<li><a href="#TieredJit-new">TieredJit::new</a></li>
+<li><a href="#X64Backend">X64Backend</a></li>
+<li><a href="#X64Backend-new">X64Backend::new</a></li>
+<li><a href="#CodegenBackend">CodegenBackend</a></li>
+</ul>
+</div>
+<div class="api-band-link"><a class="api-band-title" href="#pkg-obj">obj</a>
+<ul>
+<li><a href="#emit_coff64">emit_coff64</a></li>
+<li><a href="#emit_dwarf_line">emit_dwarf_line</a></li>
+<li><a href="#emit_elf64">emit_elf64</a></li>
+<li><a href="#emit_macho64">emit_macho64</a></li>
+</ul>
+</div>
+<div class="api-band-link"><a class="api-band-title" href="#pkg-drivers-llvm">drivers/llvm</a>
+<ul>
+<li><a href="#LlvmBuilder">LlvmBuilder</a></li>
+<li><a href="#LlvmBuilder-build_const_i32">LlvmBuilder::build_const_i32</a></li>
+<li><a href="#LlvmBuilder-build_icmp_eq">LlvmBuilder::build_icmp_eq</a></li>
+<li><a href="#LlvmBuilder-build_icmp_lt">LlvmBuilder::build_icmp_lt</a></li>
+<li><a href="#LlvmBuilder-build_int_add">LlvmBuilder::build_int_add</a></li>
+<li><a href="#LlvmBuilder-build_int_mul">LlvmBuilder::build_int_mul</a></li>
+<li><a href="#LlvmBuilder-build_int_sdiv">LlvmBuilder::build_int_sdiv</a></li>
+<li><a href="#LlvmBuilder-build_int_sub">LlvmBuilder::build_int_sub</a></li>
+<li><a href="#LlvmBuilder-build_ret">LlvmBuilder::build_ret</a></li>
+<li><a href="#LlvmBuilder-position_at_end">LlvmBuilder::position_at_end</a></li>
+<li><a href="#LlvmContext">LlvmContext</a></li>
+<li><a href="#LlvmContext-create">LlvmContext::create</a></li>
+<li><a href="#LlvmContext-create_builder">LlvmContext::create_builder</a></li>
+<li><a href="#LlvmContext-create_module">LlvmContext::create_module</a></li>
+<li><a href="#LlvmContext-from_moonir">LlvmContext::from_moonir</a></li>
+<li><a href="#LlvmContext-module_count">LlvmContext::module_count</a></li>
+<li><a href="#LlvmModule">LlvmModule</a></li>
+<li><a href="#LlvmModule-add_function">LlvmModule::add_function</a></li>
+<li><a href="#LlvmModule-print_to_string">LlvmModule::print_to_string</a></li>
+<li><a href="#LlvmModule-verify">LlvmModule::verify</a></li>
+</ul>
+</div>
+<div class="api-band-link"><a class="api-band-title" href="#pkg-laws">laws</a>
+<ul>
+<li><a href="#law_elf64_header_size">law_elf64_header_size</a></li>
+<li><a href="#law_entry_self_dominates">law_entry_self_dominates</a></li>
+<li><a href="#law_fuel_monotone_decrement">law_fuel_monotone_decrement</a></li>
+<li><a href="#law_leb128_min_size">law_leb128_min_size</a></li>
+<li><a href="#law_live_interval_disjoint">law_live_interval_disjoint</a></li>
+<li><a href="#law_regalloc_bounds">law_regalloc_bounds</a></li>
+<li><a href="#law_ssa_block_index_valid">law_ssa_block_index_valid</a></li>
+<li><a href="#law_wasm_header_len">law_wasm_header_len</a></li>
+</ul>
+</div>
+      </aside>
+      <div class="api-main" id="api-main">
+        <section class="api-band" id="pkg-moonir" data-pkg="moonir">
+<header class="api-band-head"><span class="band-index">01</span><div><h2>moonir</h2></div><p class="band-path">moonbitstack/moonir</p><p>Facade package. Re-exports the shared IR, pass, VM and emitter surface under one import and adds the top-level aliases.</p></header>
+<p class="subhead">Re-exported types and traits</p>
+<div class="api-reexports">
+<a class="api-reexport" href="#allocate_registers">allocate_registers <small>from @isa</small></a>
+<a class="api-reexport" href="#check_exhaustive">check_exhaustive <small>from @sema</small></a>
+<a class="api-reexport" href="#compile_module">compile_module <small>from @isa</small></a>
+<a class="api-reexport" href="#compute_dominators">compute_dominators <small>from @pass</small></a>
+<a class="api-reexport" href="#decode_wasm">decode_wasm <small>from @wasm</small></a>
+<a class="api-reexport" href="#emit_coff64">emit_coff64 <small>from @obj</small></a>
+<a class="api-reexport" href="#emit_dwarf_line">emit_dwarf_line <small>from @obj</small></a>
+<a class="api-reexport" href="#emit_elf64">emit_elf64 <small>from @obj</small></a>
+<a class="api-reexport" href="#emit_llvm_ir">emit_llvm_ir <small>from @ll</small></a>
+<a class="api-reexport" href="#emit_macho64">emit_macho64 <small>from @obj</small></a>
+<a class="api-reexport" href="#emit_wasm">emit_wasm <small>from @wasm</small></a>
+<a class="api-reexport" href="#eval_i32">eval_i32 <small>from @ir</small></a>
+<a class="api-reexport" href="#eval_module_i32">eval_module_i32 <small>from @ir</small></a>
+<a class="api-reexport" href="#inline_small_functions">inline_small_functions <small>from @pass</small></a>
+<a class="api-reexport" href="#simplify_i32_egraph">simplify_i32_egraph <small>from @pass</small></a>
+<a class="api-reexport" href="#solve_dataflow">solve_dataflow <small>from @sema</small></a>
+<a class="api-reexport" href="#validate_llvm_ir">validate_llvm_ir <small>from @ll</small></a>
+<a class="api-reexport" href="#verify_function">verify_function <small>from @ir</small></a>
+<a class="api-reexport" href="#verify_regalloc">verify_regalloc <small>from @isa</small></a>
+<a class="api-reexport" href="#BlockId">BlockId <small>from @ir</small></a>
+<a class="api-reexport" href="#ValueId">ValueId <small>from @ir</small></a>
+<a class="api-reexport" href="#AArch64Backend">AArch64Backend <small>from @isa</small></a>
+<a class="api-reexport" href="#BasicBlock">BasicBlock <small>from @ir</small></a>
+<a class="api-reexport" href="#CompiledModule">CompiledModule <small>from @isa</small></a>
+<a class="api-reexport" href="#ConstDomain">ConstDomain <small>from @sema</small></a>
+<a class="api-reexport" href="#ConstFoldPass">ConstFoldPass <small>from @pass</small></a>
+<a class="api-reexport" href="#DatalogDb">DatalogDb <small>from @sema</small></a>
+<a class="api-reexport" href="#DcePass">DcePass <small>from @pass</small></a>
+<a class="api-reexport" href="#DebugSession">DebugSession <small>from @vm</small></a>
+<a class="api-reexport" href="#DefaultHostEnv">DefaultHostEnv <small>from @vm</small></a>
+<a class="api-reexport" href="#EGraphOptPass">EGraphOptPass <small>from @pass</small></a>
+<a class="api-reexport" href="#ExternFunc">ExternFunc <small>from @ir</small></a>
+<a class="api-reexport" href="#Function">Function <small>from @ir</small></a>
+<a class="api-reexport" href="#GlobalData">GlobalData <small>from @ir</small></a>
+<a class="api-reexport" href="#GvnPass">GvnPass <small>from @pass</small></a>
+<a class="api-reexport" href="#Inst">Inst <small>from @ir</small></a>
+<a class="api-reexport" href="#IntervalDomain">IntervalDomain <small>from @sema</small></a>
+<a class="api-reexport" href="#KnownBitsDomain">KnownBitsDomain <small>from @sema</small></a>
+<a class="api-reexport" href="#LicmPass">LicmPass <small>from @pass</small></a>
+<a class="api-reexport" href="#LoongArch64Backend">LoongArch64Backend <small>from @isa</small></a>
+<a class="api-reexport" href="#Mem2RegPass">Mem2RegPass <small>from @pass</small></a>
+<a class="api-reexport" href="#Module">Module <small>from @ir</small></a>
+<a class="api-reexport" href="#PassConfig">PassConfig <small>from @pass</small></a>
+<a class="api-reexport" href="#PassPipeline">PassPipeline <small>from @pass</small></a>
+<a class="api-reexport" href="#QueryDb">QueryDb <small>from @sema</small></a>
+<a class="api-reexport" href="#Refused">Refused <small>from @ir</small></a>
+<a class="api-reexport" href="#RegAlloc">RegAlloc <small>from @isa</small></a>
+<a class="api-reexport" href="#RegisterVm">RegisterVm <small>from @vm</small></a>
+<a class="api-reexport" href="#Reloc">Reloc <small>from @isa</small></a>
+<a class="api-reexport" href="#RiscV64Backend">RiscV64Backend <small>from @isa</small></a>
+<a class="api-reexport" href="#SccpPass">SccpPass <small>from @pass</small></a>
+<a class="api-reexport" href="#ScopeGraph">ScopeGraph <small>from @sema</small></a>
+<a class="api-reexport" href="#SemaError">SemaError <small>from @sema</small></a>
+<a class="api-reexport" href="#SemaType">SemaType <small>from @sema</small></a>
+<a class="api-reexport" href="#SourceSpan">SourceSpan <small>from @ir</small></a>
+<a class="api-reexport" href="#Symbol">Symbol <small>from @sema</small></a>
+<a class="api-reexport" href="#SymbolDef">SymbolDef <small>from @isa</small></a>
+<a class="api-reexport" href="#SymbolKind">SymbolKind <small>from @sema</small></a>
+<a class="api-reexport" href="#TaintDomain">TaintDomain <small>from @sema</small></a>
+<a class="api-reexport" href="#TieredJit">TieredJit <small>from @isa</small></a>
+<a class="api-reexport" href="#Type">Type <small>from @ir</small></a>
+<a class="api-reexport" href="#Unifier">Unifier <small>from @sema</small></a>
+<a class="api-reexport" href="#VmConfig">VmConfig <small>from @vm</small></a>
+<a class="api-reexport" href="#VmError">VmError <small>from @vm</small></a>
+<a class="api-reexport" href="#X64Backend">X64Backend <small>from @isa</small></a>
+<a class="api-reexport" href="#CodegenBackend">CodegenBackend <small>from @isa</small></a>
+<a class="api-reexport" href="#HostEnv">HostEnv <small>from @vm</small></a>
+<a class="api-reexport" href="#Lattice">Lattice <small>from @sema</small></a>
+<a class="api-reexport" href="#Pass">Pass <small>from @pass</small></a>
+</div>
+</section>
+<section class="api-band" id="pkg-ir" data-pkg="ir">
+<header class="api-band-head"><span class="band-index">02</span><div><h2>ir</h2></div><p class="band-path">moonbitstack/moonir/ir</p><p>Arena-backed typed SSA control-flow graph: functions, basic blocks, block parameters, externs, globals, the verifier and the reference interpreter.</p></header>
+<article class="api-entry api-fn" id="eval_i32" data-pkg-entry="eval_i32">
+<header class="api-entry-head"><span class="api-kind">fn</span><h3 class="api-name">eval_i32</h3><a class="api-permalink" href="#eval_i32" aria-label="Permalink to eval_i32">#eval_i32</a></header>
+<pre class="api-sig"><code>pub fn eval_i32(Function, ArrayView[Int32]) -&gt; Int32 raise Refused</code></pre>
+<p>Portable SSA interpreter for i32 functions (reference execution baseline).</p>
+</article>
+<article class="api-entry api-fn" id="eval_module_i32" data-pkg-entry="eval_module_i32">
+<header class="api-entry-head"><span class="api-kind">fn</span><h3 class="api-name">eval_module_i32</h3><a class="api-permalink" href="#eval_module_i32" aria-label="Permalink to eval_module_i32">#eval_module_i32</a></header>
+<pre class="api-sig"><code>pub fn eval_module_i32(Module, String, ArrayView[Int32], max_steps? : Int32) -&gt; Int32 raise Refused</code></pre>
+<p>Interprets <code>entry</code> in <code>mod</code> with full support for recursive <code>Call</code>/<code>TailCall</code>, <code>BrArgs</code>/<code>CondBrArgs</code>/<code>BlockParam</code>, <code>Alloca</code>/<code>Load</code>/<code>Store</code>, <code>Select</code>, and bitwise/comparison instructions.</p>
+</article>
+<article class="api-entry api-fn" id="verify_function" data-pkg-entry="verify_function">
+<header class="api-entry-head"><span class="api-kind">fn</span><h3 class="api-name">verify_function</h3><a class="api-permalink" href="#verify_function" aria-label="Permalink to verify_function">#verify_function</a></header>
+<pre class="api-sig"><code>pub fn verify_function(Function) -&gt; Unit raise Refused</code></pre>
+<p>Verify SSA well-formedness: block terminators, defined-before-use dominance, and operand types.</p>
+</article>
+<article class="api-entry api-suberror" id="Refused" data-pkg-entry="Refused">
+<header class="api-entry-head"><span class="api-kind">suberror</span><h3 class="api-name">Refused</h3><a class="api-permalink" href="#Refused" aria-label="Permalink to Refused">#Refused</a></header>
+<pre class="api-sig"><code>pub(all) suberror Refused {</code></pre>
+<ul class="api-members"><li><code>InvalidBlock(String)</code></li><li><code>MissingTerminator(String)</code></li><li><code>InvalidOperand(String)</code></li><li><code>TypeMismatch(String)</code></li><li><code>DominanceViolation(String)</code></li></ul>
+</article>
+<article class="api-entry api-struct" id="BasicBlock" data-pkg-entry="BasicBlock">
+<header class="api-entry-head"><span class="api-kind">struct</span><h3 class="api-name">BasicBlock</h3><a class="api-permalink" href="#BasicBlock" aria-label="Permalink to BasicBlock">#BasicBlock</a></header>
+<pre class="api-sig"><code>pub struct BasicBlock {</code></pre>
+<ul class="api-members"><li><code>id : Int32</code></li><li><code>name : String</code></li><li><code>insts : Array[Int32]</code></li></ul>
+</article>
+<article class="api-entry api-method" id="BasicBlock-new" data-pkg-entry="BasicBlock-new">
+<header class="api-entry-head"><span class="api-kind">method</span><h3 class="api-name">BasicBlock::new</h3><a class="api-permalink" href="#BasicBlock-new" aria-label="Permalink to BasicBlock::new">#BasicBlock-new</a></header>
+<pre class="api-sig"><code>pub fn BasicBlock::new(Int32, String) -&gt; Self</code></pre>
+</article>
+<article class="api-entry api-struct" id="ExternFunc" data-pkg-entry="ExternFunc">
+<header class="api-entry-head"><span class="api-kind">struct</span><h3 class="api-name">ExternFunc</h3><a class="api-permalink" href="#ExternFunc" aria-label="Permalink to ExternFunc">#ExternFunc</a></header>
+<pre class="api-sig"><code>pub(all) struct ExternFunc {</code></pre>
+<ul class="api-members"><li><code>name : String</code></li><li><code>params : Array[Type]</code></li><li><code>ret_type : Type</code></li></ul>
+</article>
+<article class="api-entry api-struct" id="Function" data-pkg-entry="Function">
+<header class="api-entry-head"><span class="api-kind">struct</span><h3 class="api-name">Function</h3><a class="api-permalink" href="#Function" aria-label="Permalink to Function">#Function</a></header>
+<pre class="api-sig"><code>pub struct Function {</code></pre>
+<ul class="api-members"><li><code>name : String</code></li><li><code>params : Array[Type]</code></li><li><code>ret_type : Type</code></li><li><code>arena : @seq.Arena[Inst]</code></li><li><code>blocks : Array[BasicBlock]</code></li><li><code>param_values : Array[Int32]</code></li><li><code>spans : Map[Int32, SourceSpan]</code></li></ul>
+</article>
+<article class="api-entry api-method" id="Function-add_block" data-pkg-entry="Function-add_block">
+<header class="api-entry-head"><span class="api-kind">method</span><h3 class="api-name">Function::add_block</h3><a class="api-permalink" href="#Function-add_block" aria-label="Permalink to Function::add_block">#Function-add_block</a></header>
+<pre class="api-sig"><code>pub fn Function::add_block(Self, String) -&gt; Int32</code></pre>
+</article>
+<article class="api-entry api-method" id="Function-emit" data-pkg-entry="Function-emit">
+<header class="api-entry-head"><span class="api-kind">method</span><h3 class="api-name">Function::emit</h3><a class="api-permalink" href="#Function-emit" aria-label="Permalink to Function::emit">#Function-emit</a></header>
+<pre class="api-sig"><code>pub fn Function::emit(Self, Int32, Inst) -&gt; Int32</code></pre>
+</article>
+<article class="api-entry api-method" id="Function-inst_at" data-pkg-entry="Function-inst_at">
+<header class="api-entry-head"><span class="api-kind">method</span><h3 class="api-name">Function::inst_at</h3><a class="api-permalink" href="#Function-inst_at" aria-label="Permalink to Function::inst_at">#Function-inst_at</a></header>
+<pre class="api-sig"><code>pub fn Function::inst_at(Self, Int32) -&gt; Inst</code></pre>
+</article>
+<article class="api-entry api-method" id="Function-new" data-pkg-entry="Function-new">
+<header class="api-entry-head"><span class="api-kind">method</span><h3 class="api-name">Function::new</h3><a class="api-permalink" href="#Function-new" aria-label="Permalink to Function::new">#Function-new</a></header>
+<pre class="api-sig"><code>pub fn Function::new(String, Array[Type], Type) -&gt; Self</code></pre>
+</article>
+<article class="api-entry api-method" id="Function-param" data-pkg-entry="Function-param">
+<header class="api-entry-head"><span class="api-kind">method</span><h3 class="api-name">Function::param</h3><a class="api-permalink" href="#Function-param" aria-label="Permalink to Function::param">#Function-param</a></header>
+<pre class="api-sig"><code>pub fn Function::param(Self, Int32) -&gt; Int32</code></pre>
+</article>
+<article class="api-entry api-method" id="Function-set_span" data-pkg-entry="Function-set_span">
+<header class="api-entry-head"><span class="api-kind">method</span><h3 class="api-name">Function::set_span</h3><a class="api-permalink" href="#Function-set_span" aria-label="Permalink to Function::set_span">#Function-set_span</a></header>
+<pre class="api-sig"><code>pub fn Function::set_span(Self, Int32, SourceSpan) -&gt; Unit</code></pre>
+</article>
+<article class="api-entry api-method" id="Function-span_of" data-pkg-entry="Function-span_of">
+<header class="api-entry-head"><span class="api-kind">method</span><h3 class="api-name">Function::span_of</h3><a class="api-permalink" href="#Function-span_of" aria-label="Permalink to Function::span_of">#Function-span_of</a></header>
+<pre class="api-sig"><code>pub fn Function::span_of(Self, Int32) -&gt; SourceSpan?</code></pre>
+</article>
+<article class="api-entry api-struct" id="GlobalData" data-pkg-entry="GlobalData">
+<header class="api-entry-head"><span class="api-kind">struct</span><h3 class="api-name">GlobalData</h3><a class="api-permalink" href="#GlobalData" aria-label="Permalink to GlobalData">#GlobalData</a></header>
+<pre class="api-sig"><code>pub(all) struct GlobalData {</code></pre>
+<ul class="api-members"><li><code>name : String</code></li><li><code>section : String</code></li><li><code>bytes : Bytes</code></li><li><code>mutable : Bool</code></li></ul>
+</article>
+<article class="api-entry api-enum" id="Inst" data-pkg-entry="Inst">
+<header class="api-entry-head"><span class="api-kind">enum</span><h3 class="api-name">Inst</h3><a class="api-permalink" href="#Inst" aria-label="Permalink to Inst">#Inst</a></header>
+<pre class="api-sig"><code>pub(all) enum Inst {</code></pre>
+<ul class="api-members"><li><code>Param(index~ : Int32, ty~ : Type)</code></li><li><code>ConstI32(Int32)</code></li><li><code>ConstI64(Int64)</code></li><li><code>ConstF64(Double)</code></li><li><code>Add(Int32, Int32, Type)</code></li><li><code>Sub(Int32, Int32, Type)</code></li><li><code>Mul(Int32, Int32, Type)</code></li><li><code>Div(Int32, Int32, Type)</code></li><li><code>BitAnd(Int32, Int32, Type)</code></li><li><code>BitOr(Int32, Int32, Type)</code></li><li><code>BitXor(Int32, Int32, Type)</code></li><li><code>Shl(Int32, Int32, Type)</code></li><li><code>Shr(Int32, Int32, Type)</code></li><li><code>CmpLt(Int32, Int32, Type)</code></li><li><code>CmpEq(Int32, Int32, Type)</code></li><li><code>CmpLe(Int32, Int32, Type)</code></li><li><code>CmpGt(Int32, Int32, Type)</code></li><li><code>CmpNe(Int32, Int32, Type)</code></li><li><code>Select(Int32, Int32, Int32, Type)</code></li><li><code>BlockParam(block~ : Int32, index~ : Int32, ty~ : Type)</code></li><li><code>Call(callee~ : String, args~ : Array[Int32], ty~ : Type)</code></li><li><code>TailCall(callee~ : String, args~ : Array[Int32], ty~ : Type)</code></li><li><code>GlobalAddr(name~ : String)</code></li><li><code>Alloca(Type)</code></li><li><code>Load(Int32, Type)</code></li><li><code>Store(Int32, Int32)</code></li><li><code>Br(Int32)</code></li><li><code>BrArgs(Int32, Array[Int32])</code></li><li><code>CondBr(Int32, Int32, Int32)</code></li><li><code>CondBrArgs(Int32, Int32, Array[Int32], Int32, Array[Int32])</code></li><li><code>Ret(Int32?)</code></li></ul>
+</article>
+<article class="api-entry api-method" id="Inst-is_terminator" data-pkg-entry="Inst-is_terminator">
+<header class="api-entry-head"><span class="api-kind">method</span><h3 class="api-name">Inst::is_terminator</h3><a class="api-permalink" href="#Inst-is_terminator" aria-label="Permalink to Inst::is_terminator">#Inst-is_terminator</a></header>
+<pre class="api-sig"><code>pub fn Inst::is_terminator(Self) -&gt; Bool</code></pre>
+</article>
+<article class="api-entry api-method" id="Inst-operands" data-pkg-entry="Inst-operands">
+<header class="api-entry-head"><span class="api-kind">method</span><h3 class="api-name">Inst::operands</h3><a class="api-permalink" href="#Inst-operands" aria-label="Permalink to Inst::operands">#Inst-operands</a></header>
+<pre class="api-sig"><code>pub fn Inst::operands(Self) -&gt; Array[Int32]</code></pre>
+</article>
+<article class="api-entry api-method" id="Inst-result_type" data-pkg-entry="Inst-result_type">
+<header class="api-entry-head"><span class="api-kind">method</span><h3 class="api-name">Inst::result_type</h3><a class="api-permalink" href="#Inst-result_type" aria-label="Permalink to Inst::result_type">#Inst-result_type</a></header>
+<pre class="api-sig"><code>pub fn Inst::result_type(Self) -&gt; Type</code></pre>
+</article>
+<article class="api-entry api-struct" id="Module" data-pkg-entry="Module">
+<header class="api-entry-head"><span class="api-kind">struct</span><h3 class="api-name">Module</h3><a class="api-permalink" href="#Module" aria-label="Permalink to Module">#Module</a></header>
+<pre class="api-sig"><code>pub struct Module {</code></pre>
+<ul class="api-members"><li><code>name : String</code></li><li><code>functions : Array[Function]</code></li><li><code>externs : Array[ExternFunc]</code></li><li><code>globals : Array[GlobalData]</code></li></ul>
+</article>
+<article class="api-entry api-method" id="Module-add_extern" data-pkg-entry="Module-add_extern">
+<header class="api-entry-head"><span class="api-kind">method</span><h3 class="api-name">Module::add_extern</h3><a class="api-permalink" href="#Module-add_extern" aria-label="Permalink to Module::add_extern">#Module-add_extern</a></header>
+<pre class="api-sig"><code>pub fn Module::add_extern(Self, ExternFunc) -&gt; Unit</code></pre>
+</article>
+<article class="api-entry api-method" id="Module-add_function" data-pkg-entry="Module-add_function">
+<header class="api-entry-head"><span class="api-kind">method</span><h3 class="api-name">Module::add_function</h3><a class="api-permalink" href="#Module-add_function" aria-label="Permalink to Module::add_function">#Module-add_function</a></header>
+<pre class="api-sig"><code>pub fn Module::add_function(Self, Function) -&gt; Unit</code></pre>
+</article>
+<article class="api-entry api-method" id="Module-add_global" data-pkg-entry="Module-add_global">
+<header class="api-entry-head"><span class="api-kind">method</span><h3 class="api-name">Module::add_global</h3><a class="api-permalink" href="#Module-add_global" aria-label="Permalink to Module::add_global">#Module-add_global</a></header>
+<pre class="api-sig"><code>pub fn Module::add_global(Self, GlobalData) -&gt; Unit</code></pre>
+</article>
+<article class="api-entry api-method" id="Module-find_function" data-pkg-entry="Module-find_function">
+<header class="api-entry-head"><span class="api-kind">method</span><h3 class="api-name">Module::find_function</h3><a class="api-permalink" href="#Module-find_function" aria-label="Permalink to Module::find_function">#Module-find_function</a></header>
+<pre class="api-sig"><code>pub fn Module::find_function(Self, String) -&gt; Function?</code></pre>
+</article>
+<article class="api-entry api-method" id="Module-new" data-pkg-entry="Module-new">
+<header class="api-entry-head"><span class="api-kind">method</span><h3 class="api-name">Module::new</h3><a class="api-permalink" href="#Module-new" aria-label="Permalink to Module::new">#Module-new</a></header>
+<pre class="api-sig"><code>pub fn Module::new(String) -&gt; Self</code></pre>
+</article>
+<article class="api-entry api-struct" id="SourceSpan" data-pkg-entry="SourceSpan">
+<header class="api-entry-head"><span class="api-kind">struct</span><h3 class="api-name">SourceSpan</h3><a class="api-permalink" href="#SourceSpan" aria-label="Permalink to SourceSpan">#SourceSpan</a></header>
+<pre class="api-sig"><code>pub(all) struct SourceSpan {</code></pre>
+<ul class="api-members"><li><code>file : String</code></li><li><code>start : Int32</code></li><li><code>end : Int32</code></li></ul>
+</article>
+<article class="api-entry api-method" id="SourceSpan-from_psec" data-pkg-entry="SourceSpan-from_psec">
+<header class="api-entry-head"><span class="api-kind">method</span><h3 class="api-name">SourceSpan::from_psec</h3><a class="api-permalink" href="#SourceSpan-from_psec" aria-label="Permalink to SourceSpan::from_psec">#SourceSpan-from_psec</a></header>
+<pre class="api-sig"><code>pub fn SourceSpan::from_psec(@moonpsec.Span, file? : String) -&gt; Self</code></pre>
+</article>
+<article class="api-entry api-method" id="SourceSpan-new" data-pkg-entry="SourceSpan-new">
+<header class="api-entry-head"><span class="api-kind">method</span><h3 class="api-name">SourceSpan::new</h3><a class="api-permalink" href="#SourceSpan-new" aria-label="Permalink to SourceSpan::new">#SourceSpan-new</a></header>
+<pre class="api-sig"><code>pub fn SourceSpan::new(String, Int32, Int32) -&gt; Self</code></pre>
+</article>
+<article class="api-entry api-enum" id="Type" data-pkg-entry="Type">
+<header class="api-entry-head"><span class="api-kind">enum</span><h3 class="api-name">Type</h3><a class="api-permalink" href="#Type" aria-label="Permalink to Type">#Type</a></header>
+<pre class="api-sig"><code>pub(all) enum Type {</code></pre>
+<ul class="api-members"><li><code>I32</code></li><li><code>I64</code></li><li><code>F32</code></li><li><code>F64</code></li><li><code>Ptr</code></li><li><code>V128</code></li><li><code>Struct(Array[Type])</code></li><li><code>Void</code></li></ul>
+</article>
+<article class="api-entry api-type" id="BlockId" data-pkg-entry="BlockId">
+<header class="api-entry-head"><span class="api-kind">type</span><h3 class="api-name">BlockId</h3><a class="api-permalink" href="#BlockId" aria-label="Permalink to BlockId">#BlockId</a></header>
+<pre class="api-sig"><code>pub type BlockId = Int32</code></pre>
+</article>
+<article class="api-entry api-type" id="ValueId" data-pkg-entry="ValueId">
+<header class="api-entry-head"><span class="api-kind">type</span><h3 class="api-name">ValueId</h3><a class="api-permalink" href="#ValueId" aria-label="Permalink to ValueId">#ValueId</a></header>
+<pre class="api-sig"><code>pub type ValueId = Int32</code></pre>
+</article>
+</section>
+<section class="api-band" id="pkg-sema" data-pkg="sema">
+<header class="api-band-head"><span class="band-index">03</span><div><h2>sema</h2></div><p class="band-path">moonbitstack/moonir/sema</p><p>Semantic analysis base: scope graphs, Hindley-Milner unification with rollback, Kildall dataflow lattices, a Datalog engine and incremental queries.</p></header>
+<article class="api-entry api-fn" id="check_exhaustive" data-pkg-entry="check_exhaustive">
+<header class="api-entry-head"><span class="api-kind">fn</span><h3 class="api-name">check_exhaustive</h3><a class="api-permalink" href="#check_exhaustive" aria-label="Permalink to check_exhaustive">#check_exhaustive</a></header>
+<pre class="api-sig"><code>pub fn check_exhaustive(ArrayView[String], ArrayView[String], Bool) -&gt; Array[String]</code></pre>
+<p>Maranget-style pattern exhaustiveness check returning uncovered constructor witnesses.</p>
+</article>
+<article class="api-entry api-fn" id="solve_dataflow" data-pkg-entry="solve_dataflow">
+<header class="api-entry-head"><span class="api-kind">fn</span><h3 class="api-name">solve_dataflow</h3><a class="api-permalink" href="#solve_dataflow" aria-label="Permalink to solve_dataflow">#solve_dataflow</a></header>
+<pre class="api-sig"><code>pub fn[D : Lattice] solve_dataflow(Array[Array[Int32]], Array[D], (Int32, D) -&gt; D, max_iters? : Int32) -&gt; Array[D]</code></pre>
+<p>Kildall worklist monotone dataflow fixpoint solver over CFG adjacency lists.</p>
+</article>
+<article class="api-entry api-suberror" id="SemaError" data-pkg-entry="SemaError">
+<header class="api-entry-head"><span class="api-kind">suberror</span><h3 class="api-name">SemaError</h3><a class="api-permalink" href="#SemaError" aria-label="Permalink to SemaError">#SemaError</a></header>
+<pre class="api-sig"><code>pub(all) suberror SemaError {</code></pre>
+<ul class="api-members"><li><code>DuplicateSymbol(String)</code></li><li><code>UnresolvedSymbol(String)</code></li><li><code>TypeMismatch(String)</code></li><li><code>OccursCheck(String)</code></li></ul>
+</article>
+<article class="api-entry api-enum" id="ConstDomain" data-pkg-entry="ConstDomain">
+<header class="api-entry-head"><span class="api-kind">enum</span><h3 class="api-name">ConstDomain</h3><a class="api-permalink" href="#ConstDomain" aria-label="Permalink to ConstDomain">#ConstDomain</a></header>
+<pre class="api-sig"><code>pub(all) enum ConstDomain {</code></pre>
+<ul class="api-members"><li><code>Bottom</code></li><li><code>Const(Int64)</code></li><li><code>Top</code></li></ul>
+</article>
+<article class="api-entry api-method" id="ConstDomain-eval_add" data-pkg-entry="ConstDomain-eval_add">
+<header class="api-entry-head"><span class="api-kind">method</span><h3 class="api-name">ConstDomain::eval_add</h3><a class="api-permalink" href="#ConstDomain-eval_add" aria-label="Permalink to ConstDomain::eval_add">#ConstDomain-eval_add</a></header>
+<pre class="api-sig"><code>pub fn ConstDomain::eval_add(Self, Self) -&gt; Self</code></pre>
+</article>
+<article class="api-entry api-method" id="ConstDomain-eval_mul" data-pkg-entry="ConstDomain-eval_mul">
+<header class="api-entry-head"><span class="api-kind">method</span><h3 class="api-name">ConstDomain::eval_mul</h3><a class="api-permalink" href="#ConstDomain-eval_mul" aria-label="Permalink to ConstDomain::eval_mul">#ConstDomain-eval_mul</a></header>
+<pre class="api-sig"><code>pub fn ConstDomain::eval_mul(Self, Self) -&gt; Self</code></pre>
+</article>
+<article class="api-entry api-struct" id="DatalogDb" data-pkg-entry="DatalogDb">
+<header class="api-entry-head"><span class="api-kind">struct</span><h3 class="api-name">DatalogDb</h3><a class="api-permalink" href="#DatalogDb" aria-label="Permalink to DatalogDb">#DatalogDb</a></header>
+<pre class="api-sig"><code>pub struct DatalogDb {</code></pre>
+<p class="api-note">Opaque handle; its fields are private. Construct it through the methods listed in this section.</p>
+</article>
+<article class="api-entry api-method" id="DatalogDb-add_copy_rule" data-pkg-entry="DatalogDb-add_copy_rule">
+<header class="api-entry-head"><span class="api-kind">method</span><h3 class="api-name">DatalogDb::add_copy_rule</h3><a class="api-permalink" href="#DatalogDb-add_copy_rule" aria-label="Permalink to DatalogDb::add_copy_rule">#DatalogDb-add_copy_rule</a></header>
+<pre class="api-sig"><code>pub fn DatalogDb::add_copy_rule(Self, String, String) -&gt; Unit</code></pre>
+</article>
+<article class="api-entry api-method" id="DatalogDb-add_fact" data-pkg-entry="DatalogDb-add_fact">
+<header class="api-entry-head"><span class="api-kind">method</span><h3 class="api-name">DatalogDb::add_fact</h3><a class="api-permalink" href="#DatalogDb-add_fact" aria-label="Permalink to DatalogDb::add_fact">#DatalogDb-add_fact</a></header>
+<pre class="api-sig"><code>pub fn DatalogDb::add_fact(Self, String, String, String) -&gt; Bool</code></pre>
+</article>
+<article class="api-entry api-method" id="DatalogDb-add_transitive_rule" data-pkg-entry="DatalogDb-add_transitive_rule">
+<header class="api-entry-head"><span class="api-kind">method</span><h3 class="api-name">DatalogDb::add_transitive_rule</h3><a class="api-permalink" href="#DatalogDb-add_transitive_rule" aria-label="Permalink to DatalogDb::add_transitive_rule">#DatalogDb-add_transitive_rule</a></header>
+<pre class="api-sig"><code>pub fn DatalogDb::add_transitive_rule(Self, String, String, String) -&gt; Unit</code></pre>
+</article>
+<article class="api-entry api-method" id="DatalogDb-facts" data-pkg-entry="DatalogDb-facts">
+<header class="api-entry-head"><span class="api-kind">method</span><h3 class="api-name">DatalogDb::facts</h3><a class="api-permalink" href="#DatalogDb-facts" aria-label="Permalink to DatalogDb::facts">#DatalogDb-facts</a></header>
+<pre class="api-sig"><code>pub fn DatalogDb::facts(Self, String) -&gt; Array[(String, String)]</code></pre>
+</article>
+<article class="api-entry api-method" id="DatalogDb-has_fact" data-pkg-entry="DatalogDb-has_fact">
+<header class="api-entry-head"><span class="api-kind">method</span><h3 class="api-name">DatalogDb::has_fact</h3><a class="api-permalink" href="#DatalogDb-has_fact" aria-label="Permalink to DatalogDb::has_fact">#DatalogDb-has_fact</a></header>
+<pre class="api-sig"><code>pub fn DatalogDb::has_fact(Self, String, String, String) -&gt; Bool</code></pre>
+</article>
+<article class="api-entry api-method" id="DatalogDb-new" data-pkg-entry="DatalogDb-new">
+<header class="api-entry-head"><span class="api-kind">method</span><h3 class="api-name">DatalogDb::new</h3><a class="api-permalink" href="#DatalogDb-new" aria-label="Permalink to DatalogDb::new">#DatalogDb-new</a></header>
+<pre class="api-sig"><code>pub fn DatalogDb::new() -&gt; Self</code></pre>
+</article>
+<article class="api-entry api-method" id="DatalogDb-run_fixpoint" data-pkg-entry="DatalogDb-run_fixpoint">
+<header class="api-entry-head"><span class="api-kind">method</span><h3 class="api-name">DatalogDb::run_fixpoint</h3><a class="api-permalink" href="#DatalogDb-run_fixpoint" aria-label="Permalink to DatalogDb::run_fixpoint">#DatalogDb-run_fixpoint</a></header>
+<pre class="api-sig"><code>pub fn DatalogDb::run_fixpoint(Self) -&gt; Int32</code></pre>
+</article>
+<article class="api-entry api-enum" id="IntervalDomain" data-pkg-entry="IntervalDomain">
+<header class="api-entry-head"><span class="api-kind">enum</span><h3 class="api-name">IntervalDomain</h3><a class="api-permalink" href="#IntervalDomain" aria-label="Permalink to IntervalDomain">#IntervalDomain</a></header>
+<pre class="api-sig"><code>pub(all) enum IntervalDomain {</code></pre>
+<ul class="api-members"><li><code>Bottom</code></li><li><code>Range(lo~ : Int64, hi~ : Int64)</code></li><li><code>Top</code></li></ul>
+</article>
+<article class="api-entry api-method" id="IntervalDomain-add" data-pkg-entry="IntervalDomain-add">
+<header class="api-entry-head"><span class="api-kind">method</span><h3 class="api-name">IntervalDomain::add</h3><a class="api-permalink" href="#IntervalDomain-add" aria-label="Permalink to IntervalDomain::add">#IntervalDomain-add</a></header>
+<pre class="api-sig"><code>pub fn IntervalDomain::add(Self, Self) -&gt; Self</code></pre>
+</article>
+<article class="api-entry api-method" id="IntervalDomain-contains" data-pkg-entry="IntervalDomain-contains">
+<header class="api-entry-head"><span class="api-kind">method</span><h3 class="api-name">IntervalDomain::contains</h3><a class="api-permalink" href="#IntervalDomain-contains" aria-label="Permalink to IntervalDomain::contains">#IntervalDomain-contains</a></header>
+<pre class="api-sig"><code>pub fn IntervalDomain::contains(Self, Int64) -&gt; Bool</code></pre>
+</article>
+<article class="api-entry api-method" id="IntervalDomain-widen" data-pkg-entry="IntervalDomain-widen">
+<header class="api-entry-head"><span class="api-kind">method</span><h3 class="api-name">IntervalDomain::widen</h3><a class="api-permalink" href="#IntervalDomain-widen" aria-label="Permalink to IntervalDomain::widen">#IntervalDomain-widen</a></header>
+<pre class="api-sig"><code>pub fn IntervalDomain::widen(Self, Self) -&gt; Self</code></pre>
+</article>
+<article class="api-entry api-struct" id="KnownBitsDomain" data-pkg-entry="KnownBitsDomain">
+<header class="api-entry-head"><span class="api-kind">struct</span><h3 class="api-name">KnownBitsDomain</h3><a class="api-permalink" href="#KnownBitsDomain" aria-label="Permalink to KnownBitsDomain">#KnownBitsDomain</a></header>
+<pre class="api-sig"><code>pub(all) struct KnownBitsDomain {</code></pre>
+<ul class="api-members"><li><code>known_zeros : UInt64</code></li><li><code>known_ones : UInt64</code></li><li><code>bottom : Bool</code></li></ul>
+</article>
+<article class="api-entry api-method" id="KnownBitsDomain-bit_and" data-pkg-entry="KnownBitsDomain-bit_and">
+<header class="api-entry-head"><span class="api-kind">method</span><h3 class="api-name">KnownBitsDomain::bit_and</h3><a class="api-permalink" href="#KnownBitsDomain-bit_and" aria-label="Permalink to KnownBitsDomain::bit_and">#KnownBitsDomain-bit_and</a></header>
+<pre class="api-sig"><code>pub fn KnownBitsDomain::bit_and(Self, Self) -&gt; Self</code></pre>
+</article>
+<article class="api-entry api-method" id="KnownBitsDomain-bit_or" data-pkg-entry="KnownBitsDomain-bit_or">
+<header class="api-entry-head"><span class="api-kind">method</span><h3 class="api-name">KnownBitsDomain::bit_or</h3><a class="api-permalink" href="#KnownBitsDomain-bit_or" aria-label="Permalink to KnownBitsDomain::bit_or">#KnownBitsDomain-bit_or</a></header>
+<pre class="api-sig"><code>pub fn KnownBitsDomain::bit_or(Self, Self) -&gt; Self</code></pre>
+</article>
+<article class="api-entry api-method" id="KnownBitsDomain-bottom" data-pkg-entry="KnownBitsDomain-bottom">
+<header class="api-entry-head"><span class="api-kind">method</span><h3 class="api-name">KnownBitsDomain::bottom</h3><a class="api-permalink" href="#KnownBitsDomain-bottom" aria-label="Permalink to KnownBitsDomain::bottom">#KnownBitsDomain-bottom</a></header>
+<pre class="api-sig"><code>pub fn KnownBitsDomain::bottom() -&gt; Self</code></pre>
+</article>
+<article class="api-entry api-method" id="KnownBitsDomain-from_const" data-pkg-entry="KnownBitsDomain-from_const">
+<header class="api-entry-head"><span class="api-kind">method</span><h3 class="api-name">KnownBitsDomain::from_const</h3><a class="api-permalink" href="#KnownBitsDomain-from_const" aria-label="Permalink to KnownBitsDomain::from_const">#KnownBitsDomain-from_const</a></header>
+<pre class="api-sig"><code>pub fn KnownBitsDomain::from_const(UInt64) -&gt; Self</code></pre>
+</article>
+<article class="api-entry api-method" id="KnownBitsDomain-is_bit_known" data-pkg-entry="KnownBitsDomain-is_bit_known">
+<header class="api-entry-head"><span class="api-kind">method</span><h3 class="api-name">KnownBitsDomain::is_bit_known</h3><a class="api-permalink" href="#KnownBitsDomain-is_bit_known" aria-label="Permalink to KnownBitsDomain::is_bit_known">#KnownBitsDomain-is_bit_known</a></header>
+<pre class="api-sig"><code>pub fn KnownBitsDomain::is_bit_known(Self, Int32) -&gt; Bool</code></pre>
+</article>
+<article class="api-entry api-struct" id="QueryDb" data-pkg-entry="QueryDb">
+<header class="api-entry-head"><span class="api-kind">struct</span><h3 class="api-name">QueryDb</h3><a class="api-permalink" href="#QueryDb" aria-label="Permalink to QueryDb">#QueryDb</a></header>
+<pre class="api-sig"><code>pub struct QueryDb[V] {</code></pre>
+<p class="api-note">Opaque handle; its fields are private. Construct it through the methods listed in this section.</p>
+</article>
+<article class="api-entry api-method" id="QueryDb-new" data-pkg-entry="QueryDb-new">
+<header class="api-entry-head"><span class="api-kind">method</span><h3 class="api-name">QueryDb::new</h3><a class="api-permalink" href="#QueryDb-new" aria-label="Permalink to QueryDb::new">#QueryDb-new</a></header>
+<pre class="api-sig"><code>pub fn[V] QueryDb::new() -&gt; Self[V]</code></pre>
+</article>
+<article class="api-entry api-method" id="QueryDb-query" data-pkg-entry="QueryDb-query">
+<header class="api-entry-head"><span class="api-kind">method</span><h3 class="api-name">QueryDb::query</h3><a class="api-permalink" href="#QueryDb-query" aria-label="Permalink to QueryDb::query">#QueryDb-query</a></header>
+<pre class="api-sig"><code>pub fn[V] QueryDb::query(Self[V], String, () -&gt; V) -&gt; (V, Bool)</code></pre>
+<p>Returns <code>(value, cache_hit)</code>. Recomputes only when input revision advances.</p>
+</article>
+<article class="api-entry api-method" id="QueryDb-revision" data-pkg-entry="QueryDb-revision">
+<header class="api-entry-head"><span class="api-kind">method</span><h3 class="api-name">QueryDb::revision</h3><a class="api-permalink" href="#QueryDb-revision" aria-label="Permalink to QueryDb::revision">#QueryDb-revision</a></header>
+<pre class="api-sig"><code>pub fn[V] QueryDb::revision(Self[V]) -&gt; Int64</code></pre>
+</article>
+<article class="api-entry api-method" id="QueryDb-set_input" data-pkg-entry="QueryDb-set_input">
+<header class="api-entry-head"><span class="api-kind">method</span><h3 class="api-name">QueryDb::set_input</h3><a class="api-permalink" href="#QueryDb-set_input" aria-label="Permalink to QueryDb::set_input">#QueryDb-set_input</a></header>
+<pre class="api-sig"><code>pub fn[V] QueryDb::set_input(Self[V], String, String) -&gt; Unit</code></pre>
+</article>
+<article class="api-entry api-struct" id="ScopeGraph" data-pkg-entry="ScopeGraph">
+<header class="api-entry-head"><span class="api-kind">struct</span><h3 class="api-name">ScopeGraph</h3><a class="api-permalink" href="#ScopeGraph" aria-label="Permalink to ScopeGraph">#ScopeGraph</a></header>
+<pre class="api-sig"><code>pub struct ScopeGraph {</code></pre>
+<p class="api-note">Opaque handle; its fields are private. Construct it through the methods listed in this section.</p>
+</article>
+<article class="api-entry api-method" id="ScopeGraph-add_import" data-pkg-entry="ScopeGraph-add_import">
+<header class="api-entry-head"><span class="api-kind">method</span><h3 class="api-name">ScopeGraph::add_import</h3><a class="api-permalink" href="#ScopeGraph-add_import" aria-label="Permalink to ScopeGraph::add_import">#ScopeGraph-add_import</a></header>
+<pre class="api-sig"><code>pub fn ScopeGraph::add_import(Self, Int32, Int32) -&gt; Unit</code></pre>
+</article>
+<article class="api-entry api-method" id="ScopeGraph-bind" data-pkg-entry="ScopeGraph-bind">
+<header class="api-entry-head"><span class="api-kind">method</span><h3 class="api-name">ScopeGraph::bind</h3><a class="api-permalink" href="#ScopeGraph-bind" aria-label="Permalink to ScopeGraph::bind">#ScopeGraph-bind</a></header>
+<pre class="api-sig"><code>pub fn ScopeGraph::bind(Self, Int32, String, SymbolKind, ty_id? : Int32) -&gt; Int32 raise SemaError</code></pre>
+</article>
+<article class="api-entry api-method" id="ScopeGraph-new" data-pkg-entry="ScopeGraph-new">
+<header class="api-entry-head"><span class="api-kind">method</span><h3 class="api-name">ScopeGraph::new</h3><a class="api-permalink" href="#ScopeGraph-new" aria-label="Permalink to ScopeGraph::new">#ScopeGraph-new</a></header>
+<pre class="api-sig"><code>pub fn ScopeGraph::new() -&gt; Self</code></pre>
+</article>
+<article class="api-entry api-method" id="ScopeGraph-new_scope" data-pkg-entry="ScopeGraph-new_scope">
+<header class="api-entry-head"><span class="api-kind">method</span><h3 class="api-name">ScopeGraph::new_scope</h3><a class="api-permalink" href="#ScopeGraph-new_scope" aria-label="Permalink to ScopeGraph::new_scope">#ScopeGraph-new_scope</a></header>
+<pre class="api-sig"><code>pub fn ScopeGraph::new_scope(Self, parent? : Int32?) -&gt; Int32</code></pre>
+</article>
+<article class="api-entry api-method" id="ScopeGraph-resolve" data-pkg-entry="ScopeGraph-resolve">
+<header class="api-entry-head"><span class="api-kind">method</span><h3 class="api-name">ScopeGraph::resolve</h3><a class="api-permalink" href="#ScopeGraph-resolve" aria-label="Permalink to ScopeGraph::resolve">#ScopeGraph-resolve</a></header>
+<pre class="api-sig"><code>pub fn ScopeGraph::resolve(Self, Int32, String) -&gt; Symbol?</code></pre>
+</article>
+<article class="api-entry api-enum" id="SemaType" data-pkg-entry="SemaType">
+<header class="api-entry-head"><span class="api-kind">enum</span><h3 class="api-name">SemaType</h3><a class="api-permalink" href="#SemaType" aria-label="Permalink to SemaType">#SemaType</a></header>
+<pre class="api-sig"><code>pub(all) enum SemaType {</code></pre>
+<ul class="api-members"><li><code>TInt</code></li><li><code>TInt64</code></li><li><code>TFloat</code></li><li><code>TBool</code></li><li><code>TUnit</code></li><li><code>TPtr(SemaType)</code></li><li><code>TFunc(Array[SemaType], SemaType)</code></li><li><code>TRecord(Array[(String, SemaType)])</code></li><li><code>TVar(Int32)</code></li></ul>
+</article>
+<article class="api-entry api-struct" id="Symbol" data-pkg-entry="Symbol">
+<header class="api-entry-head"><span class="api-kind">struct</span><h3 class="api-name">Symbol</h3><a class="api-permalink" href="#Symbol" aria-label="Permalink to Symbol">#Symbol</a></header>
+<pre class="api-sig"><code>pub(all) struct Symbol {</code></pre>
+<ul class="api-members"><li><code>id : Int32</code></li><li><code>name : String</code></li><li><code>kind : SymbolKind</code></li><li><code>ty_id : Int32</code></li></ul>
+</article>
+<article class="api-entry api-enum" id="SymbolKind" data-pkg-entry="SymbolKind">
+<header class="api-entry-head"><span class="api-kind">enum</span><h3 class="api-name">SymbolKind</h3><a class="api-permalink" href="#SymbolKind" aria-label="Permalink to SymbolKind">#SymbolKind</a></header>
+<pre class="api-sig"><code>pub(all) enum SymbolKind {</code></pre>
+<ul class="api-members"><li><code>Var</code></li><li><code>Param</code></li><li><code>Func</code></li><li><code>TypeDef</code></li><li><code>Module</code></li></ul>
+</article>
+<article class="api-entry api-enum" id="TaintDomain" data-pkg-entry="TaintDomain">
+<header class="api-entry-head"><span class="api-kind">enum</span><h3 class="api-name">TaintDomain</h3><a class="api-permalink" href="#TaintDomain" aria-label="Permalink to TaintDomain">#TaintDomain</a></header>
+<pre class="api-sig"><code>pub(all) enum TaintDomain {</code></pre>
+<ul class="api-members"><li><code>Untainted</code></li><li><code>Tainted</code></li></ul>
+</article>
+<article class="api-entry api-struct" id="Unifier" data-pkg-entry="Unifier">
+<header class="api-entry-head"><span class="api-kind">struct</span><h3 class="api-name">Unifier</h3><a class="api-permalink" href="#Unifier" aria-label="Permalink to Unifier">#Unifier</a></header>
+<pre class="api-sig"><code>pub struct Unifier {</code></pre>
+<p class="api-note">Opaque handle; its fields are private. Construct it through the methods listed in this section.</p>
+</article>
+<article class="api-entry api-method" id="Unifier-fresh_var" data-pkg-entry="Unifier-fresh_var">
+<header class="api-entry-head"><span class="api-kind">method</span><h3 class="api-name">Unifier::fresh_var</h3><a class="api-permalink" href="#Unifier-fresh_var" aria-label="Permalink to Unifier::fresh_var">#Unifier-fresh_var</a></header>
+<pre class="api-sig"><code>pub fn Unifier::fresh_var(Self) -&gt; SemaType</code></pre>
+</article>
+<article class="api-entry api-method" id="Unifier-new" data-pkg-entry="Unifier-new">
+<header class="api-entry-head"><span class="api-kind">method</span><h3 class="api-name">Unifier::new</h3><a class="api-permalink" href="#Unifier-new" aria-label="Permalink to Unifier::new">#Unifier-new</a></header>
+<pre class="api-sig"><code>pub fn Unifier::new() -&gt; Self</code></pre>
+</article>
+<article class="api-entry api-method" id="Unifier-resolve" data-pkg-entry="Unifier-resolve">
+<header class="api-entry-head"><span class="api-kind">method</span><h3 class="api-name">Unifier::resolve</h3><a class="api-permalink" href="#Unifier-resolve" aria-label="Permalink to Unifier::resolve">#Unifier-resolve</a></header>
+<pre class="api-sig"><code>pub fn Unifier::resolve(Self, SemaType) -&gt; SemaType</code></pre>
+</article>
+<article class="api-entry api-method" id="Unifier-rollback" data-pkg-entry="Unifier-rollback">
+<header class="api-entry-head"><span class="api-kind">method</span><h3 class="api-name">Unifier::rollback</h3><a class="api-permalink" href="#Unifier-rollback" aria-label="Permalink to Unifier::rollback">#Unifier-rollback</a></header>
+<pre class="api-sig"><code>pub fn Unifier::rollback(Self, Int32) -&gt; Unit</code></pre>
+</article>
+<article class="api-entry api-method" id="Unifier-snapshot" data-pkg-entry="Unifier-snapshot">
+<header class="api-entry-head"><span class="api-kind">method</span><h3 class="api-name">Unifier::snapshot</h3><a class="api-permalink" href="#Unifier-snapshot" aria-label="Permalink to Unifier::snapshot">#Unifier-snapshot</a></header>
+<pre class="api-sig"><code>pub fn Unifier::snapshot(Self) -&gt; Int32</code></pre>
+</article>
+<article class="api-entry api-method" id="Unifier-unify" data-pkg-entry="Unifier-unify">
+<header class="api-entry-head"><span class="api-kind">method</span><h3 class="api-name">Unifier::unify</h3><a class="api-permalink" href="#Unifier-unify" aria-label="Permalink to Unifier::unify">#Unifier-unify</a></header>
+<pre class="api-sig"><code>pub fn Unifier::unify(Self, SemaType, SemaType) -&gt; Unit raise SemaError</code></pre>
+</article>
+<article class="api-entry api-trait" id="Lattice" data-pkg-entry="Lattice">
+<header class="api-entry-head"><span class="api-kind">trait</span><h3 class="api-name">Lattice</h3><a class="api-permalink" href="#Lattice" aria-label="Permalink to Lattice">#Lattice</a></header>
+<pre class="api-sig"><code>pub(open) trait Lattice {</code></pre>
+<ul class="api-members"><li><code>fn join(Self, Self) -&gt; Self</code></li><li><code>fn equals(Self, Self) -&gt; Bool</code></li><li><code>fn is_bottom(Self) -&gt; Bool</code></li></ul>
+</article>
+</section>
+<section class="api-band" id="pkg-pass" data-pkg="pass">
+<header class="api-band-head"><span class="band-index">04</span><div><h2>pass</h2></div><p class="band-path">moonbitstack/moonir/pass</p><p>Open optimisation-pass trait, dominator computation, seven concrete passes and the O0 to O3 pipelines built from them.</p></header>
+<article class="api-entry api-fn" id="compute_dominators" data-pkg-entry="compute_dominators">
+<header class="api-entry-head"><span class="api-kind">fn</span><h3 class="api-name">compute_dominators</h3><a class="api-permalink" href="#compute_dominators" aria-label="Permalink to compute_dominators">#compute_dominators</a></header>
+<pre class="api-sig"><code>pub fn compute_dominators(@ir.Function) -&gt; Array[Int32]</code></pre>
+<p>Compute immediate dominators for each block in <code>func</code> (entry = 0).</p>
+</article>
+<article class="api-entry api-fn" id="inline_small_functions" data-pkg-entry="inline_small_functions">
+<header class="api-entry-head"><span class="api-kind">fn</span><h3 class="api-name">inline_small_functions</h3><a class="api-permalink" href="#inline_small_functions" aria-label="Permalink to inline_small_functions">#inline_small_functions</a></header>
+<pre class="api-sig"><code>pub fn inline_small_functions(@ir.Module, max_insts? : Int32) -&gt; @ir.Module</code></pre>
+<p>Inlines single-block pure leaf calls whose body has at most <code>max_insts</code> instructions.</p>
+</article>
+<article class="api-entry api-fn" id="simplify_i32_egraph" data-pkg-entry="simplify_i32_egraph">
+<header class="api-entry-head"><span class="api-kind">fn</span><h3 class="api-name">simplify_i32_egraph</h3><a class="api-permalink" href="#simplify_i32_egraph" aria-label="Permalink to simplify_i32_egraph">#simplify_i32_egraph</a></header>
+<pre class="api-sig"><code>pub fn simplify_i32_egraph(ArrayView[(Int32, Int32)]) -&gt; Int32</code></pre>
+<p>Peephole algebraic simplification using moonstl/egraph equality saturation.</p>
+</article>
+<article class="api-entry api-struct" id="ConstFoldPass" data-pkg-entry="ConstFoldPass">
+<header class="api-entry-head"><span class="api-kind">struct</span><h3 class="api-name">ConstFoldPass</h3><a class="api-permalink" href="#ConstFoldPass" aria-label="Permalink to ConstFoldPass">#ConstFoldPass</a></header>
+<pre class="api-sig"><code>pub struct ConstFoldPass {</code></pre>
+</article>
+<article class="api-entry api-method" id="ConstFoldPass-new" data-pkg-entry="ConstFoldPass-new">
+<header class="api-entry-head"><span class="api-kind">method</span><h3 class="api-name">ConstFoldPass::new</h3><a class="api-permalink" href="#ConstFoldPass-new" aria-label="Permalink to ConstFoldPass::new">#ConstFoldPass-new</a></header>
+<pre class="api-sig"><code>pub fn ConstFoldPass::new() -&gt; Self</code></pre>
+</article>
+<article class="api-entry api-struct" id="DcePass" data-pkg-entry="DcePass">
+<header class="api-entry-head"><span class="api-kind">struct</span><h3 class="api-name">DcePass</h3><a class="api-permalink" href="#DcePass" aria-label="Permalink to DcePass">#DcePass</a></header>
+<pre class="api-sig"><code>pub struct DcePass {</code></pre>
+<ul class="api-members"><li><code>dummy : Unit</code></li></ul>
+</article>
+<article class="api-entry api-method" id="DcePass-new" data-pkg-entry="DcePass-new">
+<header class="api-entry-head"><span class="api-kind">method</span><h3 class="api-name">DcePass::new</h3><a class="api-permalink" href="#DcePass-new" aria-label="Permalink to DcePass::new">#DcePass-new</a></header>
+<pre class="api-sig"><code>pub fn DcePass::new() -&gt; Self</code></pre>
+</article>
+<article class="api-entry api-struct" id="EGraphOptPass" data-pkg-entry="EGraphOptPass">
+<header class="api-entry-head"><span class="api-kind">struct</span><h3 class="api-name">EGraphOptPass</h3><a class="api-permalink" href="#EGraphOptPass" aria-label="Permalink to EGraphOptPass">#EGraphOptPass</a></header>
+<pre class="api-sig"><code>pub struct EGraphOptPass {</code></pre>
+<ul class="api-members"><li><code>dummy : Unit</code></li></ul>
+</article>
+<article class="api-entry api-method" id="EGraphOptPass-new" data-pkg-entry="EGraphOptPass-new">
+<header class="api-entry-head"><span class="api-kind">method</span><h3 class="api-name">EGraphOptPass::new</h3><a class="api-permalink" href="#EGraphOptPass-new" aria-label="Permalink to EGraphOptPass::new">#EGraphOptPass-new</a></header>
+<pre class="api-sig"><code>pub fn EGraphOptPass::new() -&gt; Self</code></pre>
+</article>
+<article class="api-entry api-struct" id="GvnPass" data-pkg-entry="GvnPass">
+<header class="api-entry-head"><span class="api-kind">struct</span><h3 class="api-name">GvnPass</h3><a class="api-permalink" href="#GvnPass" aria-label="Permalink to GvnPass">#GvnPass</a></header>
+<pre class="api-sig"><code>pub struct GvnPass {</code></pre>
+<ul class="api-members"><li><code>dummy : Unit</code></li></ul>
+</article>
+<article class="api-entry api-method" id="GvnPass-new" data-pkg-entry="GvnPass-new">
+<header class="api-entry-head"><span class="api-kind">method</span><h3 class="api-name">GvnPass::new</h3><a class="api-permalink" href="#GvnPass-new" aria-label="Permalink to GvnPass::new">#GvnPass-new</a></header>
+<pre class="api-sig"><code>pub fn GvnPass::new() -&gt; Self</code></pre>
+</article>
+<article class="api-entry api-struct" id="LicmPass" data-pkg-entry="LicmPass">
+<header class="api-entry-head"><span class="api-kind">struct</span><h3 class="api-name">LicmPass</h3><a class="api-permalink" href="#LicmPass" aria-label="Permalink to LicmPass">#LicmPass</a></header>
+<pre class="api-sig"><code>pub struct LicmPass {</code></pre>
+<ul class="api-members"><li><code>dummy : Unit</code></li></ul>
+</article>
+<article class="api-entry api-method" id="LicmPass-new" data-pkg-entry="LicmPass-new">
+<header class="api-entry-head"><span class="api-kind">method</span><h3 class="api-name">LicmPass::new</h3><a class="api-permalink" href="#LicmPass-new" aria-label="Permalink to LicmPass::new">#LicmPass-new</a></header>
+<pre class="api-sig"><code>pub fn LicmPass::new() -&gt; Self</code></pre>
+</article>
+<article class="api-entry api-struct" id="Mem2RegPass" data-pkg-entry="Mem2RegPass">
+<header class="api-entry-head"><span class="api-kind">struct</span><h3 class="api-name">Mem2RegPass</h3><a class="api-permalink" href="#Mem2RegPass" aria-label="Permalink to Mem2RegPass">#Mem2RegPass</a></header>
+<pre class="api-sig"><code>pub struct Mem2RegPass {</code></pre>
+<ul class="api-members"><li><code>dummy : Unit</code></li></ul>
+</article>
+<article class="api-entry api-method" id="Mem2RegPass-new" data-pkg-entry="Mem2RegPass-new">
+<header class="api-entry-head"><span class="api-kind">method</span><h3 class="api-name">Mem2RegPass::new</h3><a class="api-permalink" href="#Mem2RegPass-new" aria-label="Permalink to Mem2RegPass::new">#Mem2RegPass-new</a></header>
+<pre class="api-sig"><code>pub fn Mem2RegPass::new() -&gt; Self</code></pre>
+</article>
+<article class="api-entry api-struct" id="PassConfig" data-pkg-entry="PassConfig">
+<header class="api-entry-head"><span class="api-kind">struct</span><h3 class="api-name">PassConfig</h3><a class="api-permalink" href="#PassConfig" aria-label="Permalink to PassConfig">#PassConfig</a></header>
+<pre class="api-sig"><code>pub(all) struct PassConfig {</code></pre>
+<ul class="api-members"><li><code>mem2reg : Bool</code></li><li><code>const_fold : Bool</code></li><li><code>sccp : Bool</code></li><li><code>gvn : Bool</code></li><li><code>egraph : Bool</code></li><li><code>licm : Bool</code></li><li><code>dce : Bool</code></li></ul>
+</article>
+<article class="api-entry api-method" id="PassConfig-default" data-pkg-entry="PassConfig-default">
+<header class="api-entry-head"><span class="api-kind">method</span><h3 class="api-name">PassConfig::default</h3><a class="api-permalink" href="#PassConfig-default" aria-label="Permalink to PassConfig::default">#PassConfig-default</a></header>
+<pre class="api-sig"><code>pub fn PassConfig::default() -&gt; Self</code></pre>
+</article>
+<article class="api-entry api-method" id="PassConfig-resolve" data-pkg-entry="PassConfig-resolve">
+<header class="api-entry-head"><span class="api-kind">method</span><h3 class="api-name">PassConfig::resolve</h3><a class="api-permalink" href="#PassConfig-resolve" aria-label="Permalink to PassConfig::resolve">#PassConfig-resolve</a></header>
+<pre class="api-sig"><code>pub fn PassConfig::resolve(config? : Self, mem2reg? : Bool, const_fold? : Bool, sccp? : Bool, gvn? : Bool, egraph? : Bool, licm? : Bool, dce? : Bool, wins? : @moonknob.Wins, clash? : @moonknob.OnClash[Self], loc~ : SourceLoc) -&gt; Self</code></pre>
+</article>
+<article class="api-entry api-struct" id="PassPipeline" data-pkg-entry="PassPipeline">
+<header class="api-entry-head"><span class="api-kind">struct</span><h3 class="api-name">PassPipeline</h3><a class="api-permalink" href="#PassPipeline" aria-label="Permalink to PassPipeline">#PassPipeline</a></header>
+<pre class="api-sig"><code>pub struct PassPipeline {</code></pre>
+<ul class="api-members"><li><code>passes : Array[&amp;Pass]</code></li></ul>
+</article>
+<article class="api-entry api-method" id="PassPipeline-from_config" data-pkg-entry="PassPipeline-from_config">
+<header class="api-entry-head"><span class="api-kind">method</span><h3 class="api-name">PassPipeline::from_config</h3><a class="api-permalink" href="#PassPipeline-from_config" aria-label="Permalink to PassPipeline::from_config">#PassPipeline-from_config</a></header>
+<pre class="api-sig"><code>pub fn PassPipeline::from_config(PassConfig) -&gt; Self</code></pre>
+</article>
+<article class="api-entry api-method" id="PassPipeline-new" data-pkg-entry="PassPipeline-new">
+<header class="api-entry-head"><span class="api-kind">method</span><h3 class="api-name">PassPipeline::new</h3><a class="api-permalink" href="#PassPipeline-new" aria-label="Permalink to PassPipeline::new">#PassPipeline-new</a></header>
+<pre class="api-sig"><code>pub fn PassPipeline::new(passes? : Array[&amp;Pass]) -&gt; Self</code></pre>
+</article>
+<article class="api-entry api-method" id="PassPipeline-o0" data-pkg-entry="PassPipeline-o0">
+<header class="api-entry-head"><span class="api-kind">method</span><h3 class="api-name">PassPipeline::o0</h3><a class="api-permalink" href="#PassPipeline-o0" aria-label="Permalink to PassPipeline::o0">#PassPipeline-o0</a></header>
+<pre class="api-sig"><code>pub fn PassPipeline::o0() -&gt; Self</code></pre>
+</article>
+<article class="api-entry api-method" id="PassPipeline-o1" data-pkg-entry="PassPipeline-o1">
+<header class="api-entry-head"><span class="api-kind">method</span><h3 class="api-name">PassPipeline::o1</h3><a class="api-permalink" href="#PassPipeline-o1" aria-label="Permalink to PassPipeline::o1">#PassPipeline-o1</a></header>
+<pre class="api-sig"><code>pub fn PassPipeline::o1() -&gt; Self</code></pre>
+</article>
+<article class="api-entry api-method" id="PassPipeline-o2" data-pkg-entry="PassPipeline-o2">
+<header class="api-entry-head"><span class="api-kind">method</span><h3 class="api-name">PassPipeline::o2</h3><a class="api-permalink" href="#PassPipeline-o2" aria-label="Permalink to PassPipeline::o2">#PassPipeline-o2</a></header>
+<pre class="api-sig"><code>pub fn PassPipeline::o2() -&gt; Self</code></pre>
+</article>
+<article class="api-entry api-method" id="PassPipeline-o3" data-pkg-entry="PassPipeline-o3">
+<header class="api-entry-head"><span class="api-kind">method</span><h3 class="api-name">PassPipeline::o3</h3><a class="api-permalink" href="#PassPipeline-o3" aria-label="Permalink to PassPipeline::o3">#PassPipeline-o3</a></header>
+<pre class="api-sig"><code>pub fn PassPipeline::o3() -&gt; Self</code></pre>
+</article>
+<article class="api-entry api-method" id="PassPipeline-run" data-pkg-entry="PassPipeline-run">
+<header class="api-entry-head"><span class="api-kind">method</span><h3 class="api-name">PassPipeline::run</h3><a class="api-permalink" href="#PassPipeline-run" aria-label="Permalink to PassPipeline::run">#PassPipeline-run</a></header>
+<pre class="api-sig"><code>pub fn PassPipeline::run(Self, @ir.Function) -&gt; @ir.Function</code></pre>
+</article>
+<article class="api-entry api-struct" id="SccpPass" data-pkg-entry="SccpPass">
+<header class="api-entry-head"><span class="api-kind">struct</span><h3 class="api-name">SccpPass</h3><a class="api-permalink" href="#SccpPass" aria-label="Permalink to SccpPass">#SccpPass</a></header>
+<pre class="api-sig"><code>pub struct SccpPass {</code></pre>
+<ul class="api-members"><li><code>dummy : Unit</code></li></ul>
+</article>
+<article class="api-entry api-method" id="SccpPass-new" data-pkg-entry="SccpPass-new">
+<header class="api-entry-head"><span class="api-kind">method</span><h3 class="api-name">SccpPass::new</h3><a class="api-permalink" href="#SccpPass-new" aria-label="Permalink to SccpPass::new">#SccpPass-new</a></header>
+<pre class="api-sig"><code>pub fn SccpPass::new() -&gt; Self</code></pre>
+</article>
+<article class="api-entry api-trait" id="Pass" data-pkg-entry="Pass">
+<header class="api-entry-head"><span class="api-kind">trait</span><h3 class="api-name">Pass</h3><a class="api-permalink" href="#Pass" aria-label="Permalink to Pass">#Pass</a></header>
+<pre class="api-sig"><code>pub(open) trait Pass {</code></pre>
+<ul class="api-members"><li><code>fn name(Self) -&gt; String</code></li><li><code>fn run(Self, @ir.Function) -&gt; @ir.Function</code></li></ul>
+</article>
+</section>
+<section class="api-band" id="pkg-vm" data-pkg="vm">
+<header class="api-band-head"><span class="band-index">05</span><div><h2>vm</h2></div><p class="band-path">moonbitstack/moonir/vm</p><p>Deterministic register virtual machine with fuel and memory budgets, host calls, safepoints and a single-step debugger session.</p></header>
+<article class="api-entry api-suberror" id="VmError" data-pkg-entry="VmError">
+<header class="api-entry-head"><span class="api-kind">suberror</span><h3 class="api-name">VmError</h3><a class="api-permalink" href="#VmError" aria-label="Permalink to VmError">#VmError</a></header>
+<pre class="api-sig"><code>pub(all) suberror VmError {</code></pre>
+<ul class="api-members"><li><code>OutOfFuel</code></li><li><code>DivisionByZero</code></li><li><code>InvalidMemory(String)</code></li><li><code>UnknownFunction(String)</code></li><li><code>HostFault(String)</code></li><li><code>Trap(String)</code></li></ul>
+</article>
+<article class="api-entry api-struct" id="DebugSession" data-pkg-entry="DebugSession">
+<header class="api-entry-head"><span class="api-kind">struct</span><h3 class="api-name">DebugSession</h3><a class="api-permalink" href="#DebugSession" aria-label="Permalink to DebugSession">#DebugSession</a></header>
+<pre class="api-sig"><code>pub struct DebugSession {</code></pre>
+<p class="api-note">Opaque handle; its fields are private. Construct it through the methods listed in this section.</p>
+</article>
+<article class="api-entry api-method" id="DebugSession-add_breakpoint" data-pkg-entry="DebugSession-add_breakpoint">
+<header class="api-entry-head"><span class="api-kind">method</span><h3 class="api-name">DebugSession::add_breakpoint</h3><a class="api-permalink" href="#DebugSession-add_breakpoint" aria-label="Permalink to DebugSession::add_breakpoint">#DebugSession-add_breakpoint</a></header>
+<pre class="api-sig"><code>pub fn DebugSession::add_breakpoint(Self, Int32) -&gt; Unit</code></pre>
+</article>
+<article class="api-entry api-method" id="DebugSession-continue_run" data-pkg-entry="DebugSession-continue_run">
+<header class="api-entry-head"><span class="api-kind">method</span><h3 class="api-name">DebugSession::continue_run</h3><a class="api-permalink" href="#DebugSession-continue_run" aria-label="Permalink to DebugSession::continue_run">#DebugSession-continue_run</a></header>
+<pre class="api-sig"><code>pub fn DebugSession::continue_run(Self) -&gt; Int32</code></pre>
+</article>
+<article class="api-entry api-method" id="DebugSession-is_finished" data-pkg-entry="DebugSession-is_finished">
+<header class="api-entry-head"><span class="api-kind">method</span><h3 class="api-name">DebugSession::is_finished</h3><a class="api-permalink" href="#DebugSession-is_finished" aria-label="Permalink to DebugSession::is_finished">#DebugSession-is_finished</a></header>
+<pre class="api-sig"><code>pub fn DebugSession::is_finished(Self) -&gt; Bool</code></pre>
+</article>
+<article class="api-entry api-method" id="DebugSession-new" data-pkg-entry="DebugSession-new">
+<header class="api-entry-head"><span class="api-kind">method</span><h3 class="api-name">DebugSession::new</h3><a class="api-permalink" href="#DebugSession-new" aria-label="Permalink to DebugSession::new">#DebugSession-new</a></header>
+<pre class="api-sig"><code>pub fn DebugSession::new(RegisterVm, String, ArrayView[Int64]) -&gt; Self raise VmError</code></pre>
+</article>
+<article class="api-entry api-method" id="DebugSession-pc" data-pkg-entry="DebugSession-pc">
+<header class="api-entry-head"><span class="api-kind">method</span><h3 class="api-name">DebugSession::pc</h3><a class="api-permalink" href="#DebugSession-pc" aria-label="Permalink to DebugSession::pc">#DebugSession-pc</a></header>
+<pre class="api-sig"><code>pub fn DebugSession::pc(Self) -&gt; Int32</code></pre>
+</article>
+<article class="api-entry api-method" id="DebugSession-reg" data-pkg-entry="DebugSession-reg">
+<header class="api-entry-head"><span class="api-kind">method</span><h3 class="api-name">DebugSession::reg</h3><a class="api-permalink" href="#DebugSession-reg" aria-label="Permalink to DebugSession::reg">#DebugSession-reg</a></header>
+<pre class="api-sig"><code>pub fn DebugSession::reg(Self, Int32) -&gt; Int64</code></pre>
+</article>
+<article class="api-entry api-method" id="DebugSession-step" data-pkg-entry="DebugSession-step">
+<header class="api-entry-head"><span class="api-kind">method</span><h3 class="api-name">DebugSession::step</h3><a class="api-permalink" href="#DebugSession-step" aria-label="Permalink to DebugSession::step">#DebugSession-step</a></header>
+<pre class="api-sig"><code>pub fn DebugSession::step(Self) -&gt; Bool</code></pre>
+</article>
+<article class="api-entry api-struct" id="DefaultHostEnv" data-pkg-entry="DefaultHostEnv">
+<header class="api-entry-head"><span class="api-kind">struct</span><h3 class="api-name">DefaultHostEnv</h3><a class="api-permalink" href="#DefaultHostEnv" aria-label="Permalink to DefaultHostEnv">#DefaultHostEnv</a></header>
+<pre class="api-sig"><code>pub struct DefaultHostEnv {</code></pre>
+<p class="api-note">Opaque handle; its fields are private. Construct it through the methods listed in this section.</p>
+</article>
+<article class="api-entry api-method" id="DefaultHostEnv-new" data-pkg-entry="DefaultHostEnv-new">
+<header class="api-entry-head"><span class="api-kind">method</span><h3 class="api-name">DefaultHostEnv::new</h3><a class="api-permalink" href="#DefaultHostEnv-new" aria-label="Permalink to DefaultHostEnv::new">#DefaultHostEnv-new</a></header>
+<pre class="api-sig"><code>pub fn DefaultHostEnv::new() -&gt; Self</code></pre>
+</article>
+<article class="api-entry api-method" id="DefaultHostEnv-register" data-pkg-entry="DefaultHostEnv-register">
+<header class="api-entry-head"><span class="api-kind">method</span><h3 class="api-name">DefaultHostEnv::register</h3><a class="api-permalink" href="#DefaultHostEnv-register" aria-label="Permalink to DefaultHostEnv::register">#DefaultHostEnv-register</a></header>
+<pre class="api-sig"><code>pub fn DefaultHostEnv::register(Self, String, (ArrayView[Int64]) -&gt; Int64 raise VmError) -&gt; Unit</code></pre>
+</article>
+<article class="api-entry api-method" id="DefaultHostEnv-safepoint_hits" data-pkg-entry="DefaultHostEnv-safepoint_hits">
+<header class="api-entry-head"><span class="api-kind">method</span><h3 class="api-name">DefaultHostEnv::safepoint_hits</h3><a class="api-permalink" href="#DefaultHostEnv-safepoint_hits" aria-label="Permalink to DefaultHostEnv::safepoint_hits">#DefaultHostEnv-safepoint_hits</a></header>
+<pre class="api-sig"><code>pub fn DefaultHostEnv::safepoint_hits(Self) -&gt; Int32</code></pre>
+</article>
+<article class="api-entry api-struct" id="RegisterVm" data-pkg-entry="RegisterVm">
+<header class="api-entry-head"><span class="api-kind">struct</span><h3 class="api-name">RegisterVm</h3><a class="api-permalink" href="#RegisterVm" aria-label="Permalink to RegisterVm">#RegisterVm</a></header>
+<pre class="api-sig"><code>pub struct RegisterVm {</code></pre>
+<p class="api-note">Opaque handle; its fields are private. Construct it through the methods listed in this section.</p>
+</article>
+<article class="api-entry api-method" id="RegisterVm-call_i32" data-pkg-entry="RegisterVm-call_i32">
+<header class="api-entry-head"><span class="api-kind">method</span><h3 class="api-name">RegisterVm::call_i32</h3><a class="api-permalink" href="#RegisterVm-call_i32" aria-label="Permalink to RegisterVm::call_i32">#RegisterVm-call_i32</a></header>
+<pre class="api-sig"><code>pub fn RegisterVm::call_i32(Self, String, ArrayView[Int32], host? : &amp;HostEnv) -&gt; Int32 raise VmError</code></pre>
+</article>
+<article class="api-entry api-method" id="RegisterVm-call_i64" data-pkg-entry="RegisterVm-call_i64">
+<header class="api-entry-head"><span class="api-kind">method</span><h3 class="api-name">RegisterVm::call_i64</h3><a class="api-permalink" href="#RegisterVm-call_i64" aria-label="Permalink to RegisterVm::call_i64">#RegisterVm-call_i64</a></header>
+<pre class="api-sig"><code>pub fn RegisterVm::call_i64(Self, String, ArrayView[Int64], host? : &amp;HostEnv) -&gt; Int64 raise VmError</code></pre>
+</article>
+<article class="api-entry api-method" id="RegisterVm-new" data-pkg-entry="RegisterVm-new">
+<header class="api-entry-head"><span class="api-kind">method</span><h3 class="api-name">RegisterVm::new</h3><a class="api-permalink" href="#RegisterVm-new" aria-label="Permalink to RegisterVm::new">#RegisterVm-new</a></header>
+<pre class="api-sig"><code>pub fn RegisterVm::new(@ir.Module, config? : VmConfig) -&gt; Self raise VmError</code></pre>
+</article>
+<article class="api-entry api-method" id="RegisterVm-remaining_fuel" data-pkg-entry="RegisterVm-remaining_fuel">
+<header class="api-entry-head"><span class="api-kind">method</span><h3 class="api-name">RegisterVm::remaining_fuel</h3><a class="api-permalink" href="#RegisterVm-remaining_fuel" aria-label="Permalink to RegisterVm::remaining_fuel">#RegisterVm-remaining_fuel</a></header>
+<pre class="api-sig"><code>pub fn RegisterVm::remaining_fuel(Self) -&gt; Int64</code></pre>
+</article>
+<article class="api-entry api-struct" id="VmConfig" data-pkg-entry="VmConfig">
+<header class="api-entry-head"><span class="api-kind">struct</span><h3 class="api-name">VmConfig</h3><a class="api-permalink" href="#VmConfig" aria-label="Permalink to VmConfig">#VmConfig</a></header>
+<pre class="api-sig"><code>pub struct VmConfig {</code></pre>
+<ul class="api-members"><li><code>fuel : Int64</code></li><li><code>safepoint_interval : Int32</code></li><li><code>mem_words : Int32</code></li></ul>
+</article>
+<article class="api-entry api-method" id="VmConfig-new" data-pkg-entry="VmConfig-new">
+<header class="api-entry-head"><span class="api-kind">method</span><h3 class="api-name">VmConfig::new</h3><a class="api-permalink" href="#VmConfig-new" aria-label="Permalink to VmConfig::new">#VmConfig-new</a></header>
+<pre class="api-sig"><code>pub fn VmConfig::new(fuel? : Int64, safepoint_interval? : Int32, mem_words? : Int32) -&gt; Self</code></pre>
+</article>
+<article class="api-entry api-trait" id="HostEnv" data-pkg-entry="HostEnv">
+<header class="api-entry-head"><span class="api-kind">trait</span><h3 class="api-name">HostEnv</h3><a class="api-permalink" href="#HostEnv" aria-label="Permalink to HostEnv">#HostEnv</a></header>
+<pre class="api-sig"><code>pub(open) trait HostEnv {</code></pre>
+<ul class="api-members"><li><code>fn call_host(Self, String, ArrayView[Int64]) -&gt; Int64 raise VmError</code></li><li><code>fn on_safepoint(Self, Int32) -&gt; Unit</code></li></ul>
+</article>
+</section>
+<section class="api-band" id="pkg-wasm" data-pkg="wasm">
+<header class="api-band-head"><span class="band-index">06</span><div><h2>wasm</h2></div><p class="band-path">moonbitstack/moonir/wasm</p><p>Bidirectional WebAssembly binary layer: emits standard modules from SSA and lifts binaries back to SSA.</p></header>
+<article class="api-entry api-fn" id="decode_wasm" data-pkg-entry="decode_wasm">
+<header class="api-entry-head"><span class="api-kind">fn</span><h3 class="api-name">decode_wasm</h3><a class="api-permalink" href="#decode_wasm" aria-label="Permalink to decode_wasm">#decode_wasm</a></header>
+<pre class="api-sig"><code>pub fn decode_wasm(BytesView) -&gt; @ir.Module raise @ir.Refused</code></pre>
+<p>Decodes a standard WebAssembly binary module (<code>.wasm</code>) and lifts its functions back into a verified <code>@ir.Module</code>.</p>
+</article>
+<article class="api-entry api-fn" id="emit_wasm" data-pkg-entry="emit_wasm">
+<header class="api-entry-head"><span class="api-kind">fn</span><h3 class="api-name">emit_wasm</h3><a class="api-permalink" href="#emit_wasm" aria-label="Permalink to emit_wasm">#emit_wasm</a></header>
+<pre class="api-sig"><code>pub fn emit_wasm(@ir.Module) -&gt; Bytes raise @ir.Refused</code></pre>
+<p>Emit a standard WebAssembly binary module (.wasm) for <code>mod</code>.</p>
+</article>
+</section>
+<section class="api-band" id="pkg-ll" data-pkg="ll">
+<header class="api-band-head"><span class="band-index">07</span><div><h2>ll</h2></div><p class="band-path">moonbitstack/moonir/ll</p><p>Zero-dependency textual LLVM IR emitter and structural validator.</p></header>
+<article class="api-entry api-fn" id="emit_llvm_ir" data-pkg-entry="emit_llvm_ir">
+<header class="api-entry-head"><span class="api-kind">fn</span><h3 class="api-name">emit_llvm_ir</h3><a class="api-permalink" href="#emit_llvm_ir" aria-label="Permalink to emit_llvm_ir">#emit_llvm_ir</a></header>
+<pre class="api-sig"><code>pub fn emit_llvm_ir(@ir.Module) -&gt; String</code></pre>
+<p>Emit human-readable LLVM IR (.ll) text for <code>mod</code>.</p>
+</article>
+<article class="api-entry api-fn" id="validate_llvm_ir" data-pkg-entry="validate_llvm_ir">
+<header class="api-entry-head"><span class="api-kind">fn</span><h3 class="api-name">validate_llvm_ir</h3><a class="api-permalink" href="#validate_llvm_ir" aria-label="Permalink to validate_llvm_ir">#validate_llvm_ir</a></header>
+<pre class="api-sig"><code>pub fn validate_llvm_ir(String) -&gt; Bool</code></pre>
+<p>Structural LLVM IR <code>.ll</code> validator verifying module header, balanced braces, and function definitions.</p>
+</article>
+</section>
+<section class="api-band" id="pkg-isa" data-pkg="isa">
+<header class="api-band-head"><span class="band-index">08</span><div><h2>isa</h2></div><p class="band-path">moonbitstack/moonir/isa</p><p>Machine-code carrier shared by JIT and object writers: four ISA backends behind one trait, register allocation with an independent checker, and a tiered JIT.</p></header>
+<article class="api-entry api-fn" id="allocate_registers" data-pkg-entry="allocate_registers">
+<header class="api-entry-head"><span class="api-kind">fn</span><h3 class="api-name">allocate_registers</h3><a class="api-permalink" href="#allocate_registers" aria-label="Permalink to allocate_registers">#allocate_registers</a></header>
+<pre class="api-sig"><code>pub fn allocate_registers(@ir.Function, num_regs? : Int32) -&gt; RegAlloc</code></pre>
+<p>Simple linear-scan register allocation over SSA values in <code>func</code>.</p>
+</article>
+<article class="api-entry api-fn" id="compile_module" data-pkg-entry="compile_module">
+<header class="api-entry-head"><span class="api-kind">fn</span><h3 class="api-name">compile_module</h3><a class="api-permalink" href="#compile_module" aria-label="Permalink to compile_module">#compile_module</a></header>
+<pre class="api-sig"><code>pub fn compile_module(&amp;CodegenBackend, @ir.Module) -&gt; CompiledModule</code></pre>
+<p>Compiles <code>@ir.Module</code> into target machine bytes, symbols, relocations, and line table entries for <code>x86_64</code>, <code>aarch64</code>, <code>riscv64</code>, or <code>loongarch64</code>.</p>
+</article>
+<article class="api-entry api-fn" id="verify_regalloc" data-pkg-entry="verify_regalloc">
+<header class="api-entry-head"><span class="api-kind">fn</span><h3 class="api-name">verify_regalloc</h3><a class="api-permalink" href="#verify_regalloc" aria-label="Permalink to verify_regalloc">#verify_regalloc</a></header>
+<pre class="api-sig"><code>pub fn verify_regalloc(@ir.Function, RegAlloc, num_regs? : Int32) -&gt; Bool</code></pre>
+<p>Linear-time register allocation certificate checker (<code>RegAllocChecker</code>). Verifies register bounds <code>[0, num_regs)</code> and non-overlap of assigned registers across overlapping live intervals.</p>
+</article>
+<article class="api-entry api-struct" id="AArch64Backend" data-pkg-entry="AArch64Backend">
+<header class="api-entry-head"><span class="api-kind">struct</span><h3 class="api-name">AArch64Backend</h3><a class="api-permalink" href="#AArch64Backend" aria-label="Permalink to AArch64Backend">#AArch64Backend</a></header>
+<pre class="api-sig"><code>pub struct AArch64Backend {</code></pre>
+</article>
+<article class="api-entry api-method" id="AArch64Backend-new" data-pkg-entry="AArch64Backend-new">
+<header class="api-entry-head"><span class="api-kind">method</span><h3 class="api-name">AArch64Backend::new</h3><a class="api-permalink" href="#AArch64Backend-new" aria-label="Permalink to AArch64Backend::new">#AArch64Backend-new</a></header>
+<pre class="api-sig"><code>pub fn AArch64Backend::new() -&gt; Self</code></pre>
+</article>
+<article class="api-entry api-struct" id="CompiledModule" data-pkg-entry="CompiledModule">
+<header class="api-entry-head"><span class="api-kind">struct</span><h3 class="api-name">CompiledModule</h3><a class="api-permalink" href="#CompiledModule" aria-label="Permalink to CompiledModule">#CompiledModule</a></header>
+<pre class="api-sig"><code>pub(all) struct CompiledModule {</code></pre>
+<ul class="api-members"><li><code>target : String</code></li><li><code>symbols : Array[SymbolDef]</code></li><li><code>code : Bytes</code></li><li><code>relocs : Array[Reloc]</code></li><li><code>line_table : Array[(Int32, Int32)]</code></li></ul>
+</article>
+<article class="api-entry api-struct" id="LoongArch64Backend" data-pkg-entry="LoongArch64Backend">
+<header class="api-entry-head"><span class="api-kind">struct</span><h3 class="api-name">LoongArch64Backend</h3><a class="api-permalink" href="#LoongArch64Backend" aria-label="Permalink to LoongArch64Backend">#LoongArch64Backend</a></header>
+<pre class="api-sig"><code>pub struct LoongArch64Backend {</code></pre>
+<ul class="api-members"><li><code>dummy : Unit</code></li></ul>
+</article>
+<article class="api-entry api-method" id="LoongArch64Backend-new" data-pkg-entry="LoongArch64Backend-new">
+<header class="api-entry-head"><span class="api-kind">method</span><h3 class="api-name">LoongArch64Backend::new</h3><a class="api-permalink" href="#LoongArch64Backend-new" aria-label="Permalink to LoongArch64Backend::new">#LoongArch64Backend-new</a></header>
+<pre class="api-sig"><code>pub fn LoongArch64Backend::new() -&gt; Self</code></pre>
+</article>
+<article class="api-entry api-struct" id="RegAlloc" data-pkg-entry="RegAlloc">
+<header class="api-entry-head"><span class="api-kind">struct</span><h3 class="api-name">RegAlloc</h3><a class="api-permalink" href="#RegAlloc" aria-label="Permalink to RegAlloc">#RegAlloc</a></header>
+<pre class="api-sig"><code>pub struct RegAlloc {</code></pre>
+<ul class="api-members"><li><code>assigned : Map[Int32, Int32]</code></li><li><code>spilled : Array[Int32]</code></li></ul>
+</article>
+<article class="api-entry api-struct" id="Reloc" data-pkg-entry="Reloc">
+<header class="api-entry-head"><span class="api-kind">struct</span><h3 class="api-name">Reloc</h3><a class="api-permalink" href="#Reloc" aria-label="Permalink to Reloc">#Reloc</a></header>
+<pre class="api-sig"><code>pub(all) struct Reloc {</code></pre>
+<ul class="api-members"><li><code>offset : Int32</code></li><li><code>symbol : String</code></li><li><code>kind : String</code></li></ul>
+</article>
+<article class="api-entry api-struct" id="RiscV64Backend" data-pkg-entry="RiscV64Backend">
+<header class="api-entry-head"><span class="api-kind">struct</span><h3 class="api-name">RiscV64Backend</h3><a class="api-permalink" href="#RiscV64Backend" aria-label="Permalink to RiscV64Backend">#RiscV64Backend</a></header>
+<pre class="api-sig"><code>pub struct RiscV64Backend {</code></pre>
+</article>
+<article class="api-entry api-method" id="RiscV64Backend-new" data-pkg-entry="RiscV64Backend-new">
+<header class="api-entry-head"><span class="api-kind">method</span><h3 class="api-name">RiscV64Backend::new</h3><a class="api-permalink" href="#RiscV64Backend-new" aria-label="Permalink to RiscV64Backend::new">#RiscV64Backend-new</a></header>
+<pre class="api-sig"><code>pub fn RiscV64Backend::new() -&gt; Self</code></pre>
+</article>
+<article class="api-entry api-struct" id="SymbolDef" data-pkg-entry="SymbolDef">
+<header class="api-entry-head"><span class="api-kind">struct</span><h3 class="api-name">SymbolDef</h3><a class="api-permalink" href="#SymbolDef" aria-label="Permalink to SymbolDef">#SymbolDef</a></header>
+<pre class="api-sig"><code>pub(all) struct SymbolDef {</code></pre>
+<ul class="api-members"><li><code>name : String</code></li><li><code>offset : Int32</code></li><li><code>size : Int32</code></li></ul>
+</article>
+<article class="api-entry api-struct" id="TieredJit" data-pkg-entry="TieredJit">
+<header class="api-entry-head"><span class="api-kind">struct</span><h3 class="api-name">TieredJit</h3><a class="api-permalink" href="#TieredJit" aria-label="Permalink to TieredJit">#TieredJit</a></header>
+<pre class="api-sig"><code>pub struct TieredJit {</code></pre>
+<p class="api-note">Opaque handle; its fields are private. Construct it through the methods listed in this section.</p>
+</article>
+<article class="api-entry api-method" id="TieredJit-call_i32" data-pkg-entry="TieredJit-call_i32">
+<header class="api-entry-head"><span class="api-kind">method</span><h3 class="api-name">TieredJit::call_i32</h3><a class="api-permalink" href="#TieredJit-call_i32" aria-label="Permalink to TieredJit::call_i32">#TieredJit-call_i32</a></header>
+<pre class="api-sig"><code>pub fn TieredJit::call_i32(Self, String, ArrayView[Int32]) -&gt; Int32 raise @vm.VmError</code></pre>
+</article>
+<article class="api-entry api-method" id="TieredJit-compiled_of" data-pkg-entry="TieredJit-compiled_of">
+<header class="api-entry-head"><span class="api-kind">method</span><h3 class="api-name">TieredJit::compiled_of</h3><a class="api-permalink" href="#TieredJit-compiled_of" aria-label="Permalink to TieredJit::compiled_of">#TieredJit-compiled_of</a></header>
+<pre class="api-sig"><code>pub fn TieredJit::compiled_of(Self, String) -&gt; CompiledModule?</code></pre>
+</article>
+<article class="api-entry api-method" id="TieredJit-is_tiered_up" data-pkg-entry="TieredJit-is_tiered_up">
+<header class="api-entry-head"><span class="api-kind">method</span><h3 class="api-name">TieredJit::is_tiered_up</h3><a class="api-permalink" href="#TieredJit-is_tiered_up" aria-label="Permalink to TieredJit::is_tiered_up">#TieredJit-is_tiered_up</a></header>
+<pre class="api-sig"><code>pub fn TieredJit::is_tiered_up(Self, String) -&gt; Bool</code></pre>
+</article>
+<article class="api-entry api-method" id="TieredJit-new" data-pkg-entry="TieredJit-new">
+<header class="api-entry-head"><span class="api-kind">method</span><h3 class="api-name">TieredJit::new</h3><a class="api-permalink" href="#TieredJit-new" aria-label="Permalink to TieredJit::new">#TieredJit-new</a></header>
+<pre class="api-sig"><code>pub fn TieredJit::new(@ir.Module, &amp;CodegenBackend, tier_threshold? : Int32) -&gt; Self raise @vm.VmError</code></pre>
+</article>
+<article class="api-entry api-struct" id="X64Backend" data-pkg-entry="X64Backend">
+<header class="api-entry-head"><span class="api-kind">struct</span><h3 class="api-name">X64Backend</h3><a class="api-permalink" href="#X64Backend" aria-label="Permalink to X64Backend">#X64Backend</a></header>
+<pre class="api-sig"><code>pub struct X64Backend {</code></pre>
+</article>
+<article class="api-entry api-method" id="X64Backend-new" data-pkg-entry="X64Backend-new">
+<header class="api-entry-head"><span class="api-kind">method</span><h3 class="api-name">X64Backend::new</h3><a class="api-permalink" href="#X64Backend-new" aria-label="Permalink to X64Backend::new">#X64Backend-new</a></header>
+<pre class="api-sig"><code>pub fn X64Backend::new() -&gt; Self</code></pre>
+</article>
+<article class="api-entry api-trait" id="CodegenBackend" data-pkg-entry="CodegenBackend">
+<header class="api-entry-head"><span class="api-kind">trait</span><h3 class="api-name">CodegenBackend</h3><a class="api-permalink" href="#CodegenBackend" aria-label="Permalink to CodegenBackend">#CodegenBackend</a></header>
+<pre class="api-sig"><code>pub(open) trait CodegenBackend {</code></pre>
+<ul class="api-members"><li><code>fn target_name(Self) -&gt; String</code></li><li><code>fn emit_assembly(Self, @ir.Function) -&gt; String</code></li></ul>
+</article>
+</section>
+<section class="api-band" id="pkg-obj" data-pkg="obj">
+<header class="api-band-head"><span class="band-index">09</span><div><h2>obj</h2></div><p class="band-path">moonbitstack/moonir/obj</p><p>Native object writers for ELF64, Mach-O 64 and PE-COFF64, plus DWARF v5 line-table emission.</p></header>
+<article class="api-entry api-fn" id="emit_coff64" data-pkg-entry="emit_coff64">
+<header class="api-entry-head"><span class="api-kind">fn</span><h3 class="api-name">emit_coff64</h3><a class="api-permalink" href="#emit_coff64" aria-label="Permalink to emit_coff64">#emit_coff64</a></header>
+<pre class="api-sig"><code>pub fn emit_coff64(@isa.CompiledModule) -&gt; Bytes</code></pre>
+<p>Emits a PE/COFF 64-bit relocatable object file (<code>.obj</code>).</p>
+</article>
+<article class="api-entry api-fn" id="emit_dwarf_line" data-pkg-entry="emit_dwarf_line">
+<header class="api-entry-head"><span class="api-kind">fn</span><h3 class="api-name">emit_dwarf_line</h3><a class="api-permalink" href="#emit_dwarf_line" aria-label="Permalink to emit_dwarf_line">#emit_dwarf_line</a></header>
+<pre class="api-sig"><code>pub fn emit_dwarf_line(ArrayView[(Int32, Int32)]) -&gt; Bytes</code></pre>
+<p>Emits a DWARF v5 <code>.debug_line</code> section payload from <code>(code_offset, line)</code> pairs.</p>
+</article>
+<article class="api-entry api-fn" id="emit_elf64" data-pkg-entry="emit_elf64">
+<header class="api-entry-head"><span class="api-kind">fn</span><h3 class="api-name">emit_elf64</h3><a class="api-permalink" href="#emit_elf64" aria-label="Permalink to emit_elf64">#emit_elf64</a></header>
+<pre class="api-sig"><code>pub fn emit_elf64(@isa.CompiledModule) -&gt; Bytes</code></pre>
+<p>Emits a zero-dependency ELF64 relocatable object file (<code>.o</code>) containing <code>.text</code>, <code>.debug_line</code>, <code>.strtab</code>, <code>.shstrtab</code>, and <code>.symtab</code>.</p>
+</article>
+<article class="api-entry api-fn" id="emit_macho64" data-pkg-entry="emit_macho64">
+<header class="api-entry-head"><span class="api-kind">fn</span><h3 class="api-name">emit_macho64</h3><a class="api-permalink" href="#emit_macho64" aria-label="Permalink to emit_macho64">#emit_macho64</a></header>
+<pre class="api-sig"><code>pub fn emit_macho64(@isa.CompiledModule) -&gt; Bytes</code></pre>
+<p>Emits a Mach-O 64-bit relocatable object file (<code>MH_OBJECT</code>).</p>
+</article>
+</section>
+<section class="api-band" id="pkg-drivers-llvm" data-pkg="drivers-llvm">
+<header class="api-band-head"><span class="band-index">10</span><div><h2>drivers/llvm</h2></div><p class="band-path">moonbitstack/moonir/drivers/llvm</p><p>Lifetime-scoped context, module and typed IR builder over the shared SSA core, in the shape of inkwell.</p></header>
+<article class="api-entry api-struct" id="LlvmBuilder" data-pkg-entry="LlvmBuilder">
+<header class="api-entry-head"><span class="api-kind">struct</span><h3 class="api-name">LlvmBuilder</h3><a class="api-permalink" href="#LlvmBuilder" aria-label="Permalink to LlvmBuilder">#LlvmBuilder</a></header>
+<pre class="api-sig"><code>pub struct LlvmBuilder {</code></pre>
+<p class="api-note">Opaque handle; its fields are private. Construct it through the methods listed in this section.</p>
+</article>
+<article class="api-entry api-method" id="LlvmBuilder-build_const_i32" data-pkg-entry="LlvmBuilder-build_const_i32">
+<header class="api-entry-head"><span class="api-kind">method</span><h3 class="api-name">LlvmBuilder::build_const_i32</h3><a class="api-permalink" href="#LlvmBuilder-build_const_i32" aria-label="Permalink to LlvmBuilder::build_const_i32">#LlvmBuilder-build_const_i32</a></header>
+<pre class="api-sig"><code>pub fn LlvmBuilder::build_const_i32(Self, Int32) -&gt; Int32</code></pre>
+</article>
+<article class="api-entry api-method" id="LlvmBuilder-build_icmp_eq" data-pkg-entry="LlvmBuilder-build_icmp_eq">
+<header class="api-entry-head"><span class="api-kind">method</span><h3 class="api-name">LlvmBuilder::build_icmp_eq</h3><a class="api-permalink" href="#LlvmBuilder-build_icmp_eq" aria-label="Permalink to LlvmBuilder::build_icmp_eq">#LlvmBuilder-build_icmp_eq</a></header>
+<pre class="api-sig"><code>pub fn LlvmBuilder::build_icmp_eq(Self, Int32, Int32) -&gt; Int32</code></pre>
+</article>
+<article class="api-entry api-method" id="LlvmBuilder-build_icmp_lt" data-pkg-entry="LlvmBuilder-build_icmp_lt">
+<header class="api-entry-head"><span class="api-kind">method</span><h3 class="api-name">LlvmBuilder::build_icmp_lt</h3><a class="api-permalink" href="#LlvmBuilder-build_icmp_lt" aria-label="Permalink to LlvmBuilder::build_icmp_lt">#LlvmBuilder-build_icmp_lt</a></header>
+<pre class="api-sig"><code>pub fn LlvmBuilder::build_icmp_lt(Self, Int32, Int32) -&gt; Int32</code></pre>
+</article>
+<article class="api-entry api-method" id="LlvmBuilder-build_int_add" data-pkg-entry="LlvmBuilder-build_int_add">
+<header class="api-entry-head"><span class="api-kind">method</span><h3 class="api-name">LlvmBuilder::build_int_add</h3><a class="api-permalink" href="#LlvmBuilder-build_int_add" aria-label="Permalink to LlvmBuilder::build_int_add">#LlvmBuilder-build_int_add</a></header>
+<pre class="api-sig"><code>pub fn LlvmBuilder::build_int_add(Self, Int32, Int32) -&gt; Int32</code></pre>
+</article>
+<article class="api-entry api-method" id="LlvmBuilder-build_int_mul" data-pkg-entry="LlvmBuilder-build_int_mul">
+<header class="api-entry-head"><span class="api-kind">method</span><h3 class="api-name">LlvmBuilder::build_int_mul</h3><a class="api-permalink" href="#LlvmBuilder-build_int_mul" aria-label="Permalink to LlvmBuilder::build_int_mul">#LlvmBuilder-build_int_mul</a></header>
+<pre class="api-sig"><code>pub fn LlvmBuilder::build_int_mul(Self, Int32, Int32) -&gt; Int32</code></pre>
+</article>
+<article class="api-entry api-method" id="LlvmBuilder-build_int_sdiv" data-pkg-entry="LlvmBuilder-build_int_sdiv">
+<header class="api-entry-head"><span class="api-kind">method</span><h3 class="api-name">LlvmBuilder::build_int_sdiv</h3><a class="api-permalink" href="#LlvmBuilder-build_int_sdiv" aria-label="Permalink to LlvmBuilder::build_int_sdiv">#LlvmBuilder-build_int_sdiv</a></header>
+<pre class="api-sig"><code>pub fn LlvmBuilder::build_int_sdiv(Self, Int32, Int32) -&gt; Int32</code></pre>
+</article>
+<article class="api-entry api-method" id="LlvmBuilder-build_int_sub" data-pkg-entry="LlvmBuilder-build_int_sub">
+<header class="api-entry-head"><span class="api-kind">method</span><h3 class="api-name">LlvmBuilder::build_int_sub</h3><a class="api-permalink" href="#LlvmBuilder-build_int_sub" aria-label="Permalink to LlvmBuilder::build_int_sub">#LlvmBuilder-build_int_sub</a></header>
+<pre class="api-sig"><code>pub fn LlvmBuilder::build_int_sub(Self, Int32, Int32) -&gt; Int32</code></pre>
+</article>
+<article class="api-entry api-method" id="LlvmBuilder-build_ret" data-pkg-entry="LlvmBuilder-build_ret">
+<header class="api-entry-head"><span class="api-kind">method</span><h3 class="api-name">LlvmBuilder::build_ret</h3><a class="api-permalink" href="#LlvmBuilder-build_ret" aria-label="Permalink to LlvmBuilder::build_ret">#LlvmBuilder-build_ret</a></header>
+<pre class="api-sig"><code>pub fn LlvmBuilder::build_ret(Self, Int32?) -&gt; Int32</code></pre>
+</article>
+<article class="api-entry api-method" id="LlvmBuilder-position_at_end" data-pkg-entry="LlvmBuilder-position_at_end">
+<header class="api-entry-head"><span class="api-kind">method</span><h3 class="api-name">LlvmBuilder::position_at_end</h3><a class="api-permalink" href="#LlvmBuilder-position_at_end" aria-label="Permalink to LlvmBuilder::position_at_end">#LlvmBuilder-position_at_end</a></header>
+<pre class="api-sig"><code>pub fn LlvmBuilder::position_at_end(Self, Int32) -&gt; Unit</code></pre>
+</article>
+<article class="api-entry api-struct" id="LlvmContext" data-pkg-entry="LlvmContext">
+<header class="api-entry-head"><span class="api-kind">struct</span><h3 class="api-name">LlvmContext</h3><a class="api-permalink" href="#LlvmContext" aria-label="Permalink to LlvmContext">#LlvmContext</a></header>
+<pre class="api-sig"><code>pub struct LlvmContext {</code></pre>
+<p class="api-note">Opaque handle; its fields are private. Construct it through the methods listed in this section.</p>
+</article>
+<article class="api-entry api-method" id="LlvmContext-create" data-pkg-entry="LlvmContext-create">
+<header class="api-entry-head"><span class="api-kind">method</span><h3 class="api-name">LlvmContext::create</h3><a class="api-permalink" href="#LlvmContext-create" aria-label="Permalink to LlvmContext::create">#LlvmContext-create</a></header>
+<pre class="api-sig"><code>pub fn LlvmContext::create() -&gt; Self</code></pre>
+</article>
+<article class="api-entry api-method" id="LlvmContext-create_builder" data-pkg-entry="LlvmContext-create_builder">
+<header class="api-entry-head"><span class="api-kind">method</span><h3 class="api-name">LlvmContext::create_builder</h3><a class="api-permalink" href="#LlvmContext-create_builder" aria-label="Permalink to LlvmContext::create_builder">#LlvmContext-create_builder</a></header>
+<pre class="api-sig"><code>pub fn LlvmContext::create_builder(Self, @ir.Function, block? : Int32) -&gt; LlvmBuilder</code></pre>
+</article>
+<article class="api-entry api-method" id="LlvmContext-create_module" data-pkg-entry="LlvmContext-create_module">
+<header class="api-entry-head"><span class="api-kind">method</span><h3 class="api-name">LlvmContext::create_module</h3><a class="api-permalink" href="#LlvmContext-create_module" aria-label="Permalink to LlvmContext::create_module">#LlvmContext-create_module</a></header>
+<pre class="api-sig"><code>pub fn LlvmContext::create_module(Self, String) -&gt; LlvmModule</code></pre>
+</article>
+<article class="api-entry api-method" id="LlvmContext-from_moonir" data-pkg-entry="LlvmContext-from_moonir">
+<header class="api-entry-head"><span class="api-kind">method</span><h3 class="api-name">LlvmContext::from_moonir</h3><a class="api-permalink" href="#LlvmContext-from_moonir" aria-label="Permalink to LlvmContext::from_moonir">#LlvmContext-from_moonir</a></header>
+<pre class="api-sig"><code>pub fn LlvmContext::from_moonir(Self, @ir.Module) -&gt; LlvmModule</code></pre>
+</article>
+<article class="api-entry api-method" id="LlvmContext-module_count" data-pkg-entry="LlvmContext-module_count">
+<header class="api-entry-head"><span class="api-kind">method</span><h3 class="api-name">LlvmContext::module_count</h3><a class="api-permalink" href="#LlvmContext-module_count" aria-label="Permalink to LlvmContext::module_count">#LlvmContext-module_count</a></header>
+<pre class="api-sig"><code>pub fn LlvmContext::module_count(Self) -&gt; Int32</code></pre>
+</article>
+<article class="api-entry api-struct" id="LlvmModule" data-pkg-entry="LlvmModule">
+<header class="api-entry-head"><span class="api-kind">struct</span><h3 class="api-name">LlvmModule</h3><a class="api-permalink" href="#LlvmModule" aria-label="Permalink to LlvmModule">#LlvmModule</a></header>
+<pre class="api-sig"><code>pub struct LlvmModule {</code></pre>
+<p class="api-note">Opaque handle; its fields are private. Construct it through the methods listed in this section.</p>
+</article>
+<article class="api-entry api-method" id="LlvmModule-add_function" data-pkg-entry="LlvmModule-add_function">
+<header class="api-entry-head"><span class="api-kind">method</span><h3 class="api-name">LlvmModule::add_function</h3><a class="api-permalink" href="#LlvmModule-add_function" aria-label="Permalink to LlvmModule::add_function">#LlvmModule-add_function</a></header>
+<pre class="api-sig"><code>pub fn LlvmModule::add_function(Self, String, Array[@ir.Type], @ir.Type) -&gt; @ir.Function</code></pre>
+</article>
+<article class="api-entry api-method" id="LlvmModule-print_to_string" data-pkg-entry="LlvmModule-print_to_string">
+<header class="api-entry-head"><span class="api-kind">method</span><h3 class="api-name">LlvmModule::print_to_string</h3><a class="api-permalink" href="#LlvmModule-print_to_string" aria-label="Permalink to LlvmModule::print_to_string">#LlvmModule-print_to_string</a></header>
+<pre class="api-sig"><code>pub fn LlvmModule::print_to_string(Self) -&gt; String</code></pre>
+</article>
+<article class="api-entry api-method" id="LlvmModule-verify" data-pkg-entry="LlvmModule-verify">
+<header class="api-entry-head"><span class="api-kind">method</span><h3 class="api-name">LlvmModule::verify</h3><a class="api-permalink" href="#LlvmModule-verify" aria-label="Permalink to LlvmModule::verify">#LlvmModule-verify</a></header>
+<pre class="api-sig"><code>pub fn LlvmModule::verify(Self) -&gt; Bool</code></pre>
+</article>
+</section>
+<section class="api-band" id="pkg-laws" data-pkg="laws">
+<header class="api-band-head"><span class="band-index">11</span><div><h2>laws</h2></div><p class="band-path">moonbitstack/moonir/laws</p><p>Machine-checked invariants over SSA blocks, register bounds, live ranges, headers, stack limits and fuel.</p></header>
+<article class="api-entry api-fn" id="law_elf64_header_size" data-pkg-entry="law_elf64_header_size">
+<header class="api-entry-head"><span class="api-kind">fn</span><h3 class="api-name">law_elf64_header_size</h3><a class="api-permalink" href="#law_elf64_header_size" aria-label="Permalink to law_elf64_header_size">#law_elf64_header_size</a></header>
+<pre class="api-sig"><code>pub fn law_elf64_header_size(Int32) -&gt; Bool</code></pre>
+<p>ELF64 header size is always 64 bytes.</p>
+</article>
+<article class="api-entry api-fn" id="law_entry_self_dominates" data-pkg-entry="law_entry_self_dominates">
+<header class="api-entry-head"><span class="api-kind">fn</span><h3 class="api-name">law_entry_self_dominates</h3><a class="api-permalink" href="#law_entry_self_dominates" aria-label="Permalink to law_entry_self_dominates">#law_entry_self_dominates</a></header>
+<pre class="api-sig"><code>pub fn law_entry_self_dominates(Int32) -&gt; Bool</code></pre>
+<p>Entry block (id 0) always dominates itself.</p>
+</article>
+<article class="api-entry api-fn" id="law_fuel_monotone_decrement" data-pkg-entry="law_fuel_monotone_decrement">
+<header class="api-entry-head"><span class="api-kind">fn</span><h3 class="api-name">law_fuel_monotone_decrement</h3><a class="api-permalink" href="#law_fuel_monotone_decrement" aria-label="Permalink to law_fuel_monotone_decrement">#law_fuel_monotone_decrement</a></header>
+<pre class="api-sig"><code>pub fn law_fuel_monotone_decrement(Int32) -&gt; Bool</code></pre>
+<p>Fuel metering strictly decreases on each VM step without underflowing.</p>
+</article>
+<article class="api-entry api-fn" id="law_leb128_min_size" data-pkg-entry="law_leb128_min_size">
+<header class="api-entry-head"><span class="api-kind">fn</span><h3 class="api-name">law_leb128_min_size</h3><a class="api-permalink" href="#law_leb128_min_size" aria-label="Permalink to law_leb128_min_size">#law_leb128_min_size</a></header>
+<pre class="api-sig"><code>pub fn law_leb128_min_size(Int32) -&gt; Bool</code></pre>
+<p>Unsigned LEB128 encoding requires at least 1 byte.</p>
+</article>
+<article class="api-entry api-fn" id="law_live_interval_disjoint" data-pkg-entry="law_live_interval_disjoint">
+<header class="api-entry-head"><span class="api-kind">fn</span><h3 class="api-name">law_live_interval_disjoint</h3><a class="api-permalink" href="#law_live_interval_disjoint" aria-label="Permalink to law_live_interval_disjoint">#law_live_interval_disjoint</a></header>
+<pre class="api-sig"><code>pub fn law_live_interval_disjoint(Int32, Int32, Int32, Int32) -&gt; Bool</code></pre>
+<p>Non-overlapping live intervals satisfy end_a &lt;= start_b.</p>
+</article>
+<article class="api-entry api-fn" id="law_regalloc_bounds" data-pkg-entry="law_regalloc_bounds">
+<header class="api-entry-head"><span class="api-kind">fn</span><h3 class="api-name">law_regalloc_bounds</h3><a class="api-permalink" href="#law_regalloc_bounds" aria-label="Permalink to law_regalloc_bounds">#law_regalloc_bounds</a></header>
+<pre class="api-sig"><code>pub fn law_regalloc_bounds(Int32, Int32) -&gt; Bool</code></pre>
+<p>Register allocation index stays strictly within [0, num_regs - 1].</p>
+</article>
+<article class="api-entry api-fn" id="law_ssa_block_index_valid" data-pkg-entry="law_ssa_block_index_valid">
+<header class="api-entry-head"><span class="api-kind">fn</span><h3 class="api-name">law_ssa_block_index_valid</h3><a class="api-permalink" href="#law_ssa_block_index_valid" aria-label="Permalink to law_ssa_block_index_valid">#law_ssa_block_index_valid</a></header>
+<pre class="api-sig"><code>pub fn law_ssa_block_index_valid(Int32, Int32) -&gt; Bool</code></pre>
+<p>SSA block index stays strictly within [0, num_blocks - 1].</p>
+</article>
+<article class="api-entry api-fn" id="law_wasm_header_len" data-pkg-entry="law_wasm_header_len">
+<header class="api-entry-head"><span class="api-kind">fn</span><h3 class="api-name">law_wasm_header_len</h3><a class="api-permalink" href="#law_wasm_header_len" aria-label="Permalink to law_wasm_header_len">#law_wasm_header_len</a></header>
+<pre class="api-sig"><code>pub fn law_wasm_header_len(Int32) -&gt; Bool</code></pre>
+<p>Standard Wasm binary magic + version header is exactly 8 bytes.</p>
+</article>
+</section>
+        <div class="api-empty" id="api-empty">No public entry matches that filter.</div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<footer class="site-foot">
+  <div class="foot-tractor" aria-hidden="true"></div>
+  <div class="wrap">
+    <div class="foot-main">
+      <div class="foot-brand">
+        <img src="assets/logo.svg" alt="" width="38" height="38">
+        <div>
+          <strong>moonir</strong>
+          <p>A portable SSA compiler core for MoonBit: typed IR, optimising passes, register machine, and emitters for Wasm, LLVM IR and native objects.</p>
+        </div>
+      </div>
+      <div class="foot-links">
+        <a href="./index.html">Home</a>
+        <a href="./guide.html">Guide</a>
+        <a href="./api.html">API reference</a>
+        <a href="./workbench.html">Workbench</a>
+        <a href="https://mooncakes.io/docs/moonbitstack/moonir">Mooncakes</a>
+        <a href="https://github.com/moonbitstack/moonir">GitHub repository</a>
+      </div>
+    </div>
+    <div class="foot-stamp"><span>End of listing</span><span>Sheet 04 of 04 &middot; moonir</span></div>
+  </div>
+</footer>
+<script type="module" src="assets/api.js"></script>
+</body>
+</html>

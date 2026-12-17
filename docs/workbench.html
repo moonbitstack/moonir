@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Workbench — moonir live listing deck</title>
+<meta name="description" content="Edit an SSA deck, switch optimisation passes on or off, and compare the before and after control-flow graph, LLVM IR, Wasm bytes, evaluation values and register map computed live by moonir compiled to JavaScript.">
+<meta name="theme-color" content="#f2ebd9" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#14110d" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cg transform='rotate(-10 32 32)'%3E%3Cpath d='M32 32C27 17 8 17 8 32C8 47 27 47 32 32C37 17 56 17 56 32C56 47 37 47 32 32' fill='none' stroke='%23C64526' stroke-width='8' stroke-linecap='round'/%3E%3Ccircle cx='32' cy='32' r='3' fill='%23D9A441'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,400;0,500;0,600;1,400&family=Instrument+Serif:ital@0;1&display=swap">
+<script src="assets/theme.js"></script>
+<link rel="stylesheet" href="assets/site.css">
+<script src="assets/site.js" defer></script>
+</head>
+<body>
+<header class="deck-head">
+  <div class="head-ticker">
+    <span class="tick-left">Moonbitstack / Compiler Listing Deck / Job 08 &mdash; Moonir</span>
+    <span class="tick-right">Live Deck &middot; Compiled From Source</span>
+  </div>
+  <div class="head-main">
+    <a class="brand" href="./index.html" aria-label="moonir home">
+      <img class="brand-logo" src="assets/logo.svg" alt="" width="46" height="46">
+      <span class="brand-text"><span class="brand-word">moon<b>ir</b></span><span class="brand-sub">SSA &middot; Pass &middot; Emit</span></span>
+    </a>
+    <nav class="deck-nav" aria-label="Site">
+      <a class="nav-key" href="./index.html">Home</a>
+      <a class="nav-key" href="./guide.html">Guide</a>
+      <a class="nav-key" href="./api.html">API</a>
+      <a class="nav-key is-current" href="./workbench.html" aria-current="page">Workbench</a>
+      <a class="nav-key" href="https://github.com/moonbitstack/moonir">GitHub</a>
+    </nav>
+    <div class="deck-console">
+      <div class="lamps" role="group" aria-label="Theme">
+        <button class="lamp" type="button" data-theme-set="system" aria-pressed="true">Sys</button>
+        <button class="lamp" type="button" data-theme-set="light" aria-pressed="false">Light</button>
+        <button class="lamp" type="button" data-theme-set="dark" aria-pressed="false">Dark</button>
+        <button class="lamp" type="button" data-theme-set="scheduled" aria-pressed="false">Shift</button>
+      </div>
+      <label class="tz-field"><span>Shift TZ</span><input type="text" data-tz id="tz-zones-input" list="tz-zones" spellcheck="false" autocomplete="off" placeholder="UTC"></label>
+      <datalist id="tz-zones">
+        <option value="UTC"></option>
+        <option value="Asia/Shanghai"></option>
+        <option value="Asia/Tokyo"></option>
+        <option value="Europe/London"></option>
+        <option value="Europe/Berlin"></option>
+        <option value="America/New_York"></option>
+        <option value="America/Los_Angeles"></option>
+        <option value="Australia/Sydney"></option>
+      </datalist>
+    </div>
+  </div>
+  <div class="tractor-strip" aria-hidden="true"></div>
+</header>
+
+<main class="page-main">
+  <div class="wrap">
+    <header class="deck-hero">
+      <p class="kicker">Interactive deck &middot; Engine built from src/examples/browser</p>
+      <h1>Type a deck. <em>Turn the switches.</em></h1>
+      <p class="lede">This page talks to a JavaScript build of moonir compiled from the repository's browser glue package. Pick a preset or edit the deck, toggle any of the seven passes, and the before and after CFG, LLVM IR, Wasm binary, evaluation and register allocation are all recomputed in your browser &mdash; nothing is pre-recorded.</p>
+    </header>
+
+    <div class="deck-app">
+      <section class="control-deck" aria-label="Deck controls">
+        <div>
+          <span class="control-label">Preset decks</span>
+          <div class="preset-tabs" id="preset-tabs" role="group" aria-label="Preset decks"></div>
+        </div>
+        <div>
+          <span class="control-label">Pass switches</span>
+          <div class="switch-grid">
+            <label class="switch"><input type="checkbox" data-flag="mem2reg" checked><span class="track" aria-hidden="true"></span><span>Mem2Reg</span><span class="state">ON</span></label>
+            <label class="switch"><input type="checkbox" data-flag="const_fold" checked><span class="track" aria-hidden="true"></span><span>ConstFold</span><span class="state">ON</span></label>
+            <label class="switch"><input type="checkbox" data-flag="sccp" checked><span class="track" aria-hidden="true"></span><span>SCCP</span><span class="state">ON</span></label>
+            <label class="switch"><input type="checkbox" data-flag="gvn" checked><span class="track" aria-hidden="true"></span><span>GVN</span><span class="state">ON</span></label>
+            <label class="switch"><input type="checkbox" data-flag="egraph" checked><span class="track" aria-hidden="true"></span><span>EGraph</span><span class="state">ON</span></label>
+            <label class="switch"><input type="checkbox" data-flag="licm" checked><span class="track" aria-hidden="true"></span><span>LICM</span><span class="state">ON</span></label>
+            <label class="switch"><input type="checkbox" data-flag="dce" checked><span class="track" aria-hidden="true"></span><span>DCE</span><span class="state">ON</span></label>
+          </div>
+        </div>
+        <div class="deck-run">
+          <label class="arg-field">Args <input type="text" id="arg-input" value="3, 4" spellcheck="false" autocomplete="off" inputmode="text"></label>
+          <button class="btn is-small is-primary" type="button" id="run-btn">Run deck</button>
+        </div>
+      </section>
+
+      <div class="status-bar" role="status" aria-live="polite">
+        <span class="led" id="wb-led" data-state="idle">Engine booting</span>
+        <div class="status-right">
+          <span id="wb-switches">passes: &mdash;</span>
+          <span id="wb-mode">target: js &middot; engine: docs/engine/moonir.js</span>
+        </div>
+      </div>
+
+      <div class="deck-error" id="deck-error" role="alert"></div>
+
+      <div class="deck-work">
+        <div class="editor-frame">
+          <div class="frame-bar"><span class="frame-left">Input deck &middot; SSA listing</span><span id="editor-meta">editable</span></div>
+          <textarea id="deck-source" spellcheck="false" autocomplete="off" autocapitalize="off" wrap="off" aria-label="SSA deck source" placeholder="The compiled engine is not loaded yet."></textarea>
+          <div class="editor-foot">
+            <span>Syntax: func name(a: i32) -&gt; i32 { entry: ... }</span>
+            <span>Live re-run on edit</span>
+          </div>
+        </div>
+
+        <div class="cfg-pair">
+          <article class="cfg-card" aria-label="Before optimisation">
+            <div class="frame-bar"><span class="frame-left">Before &middot; O0 input</span><span class="badge" id="before-badge">waiting</span></div>
+            <div class="cfg-body" id="cfg-before"><div class="empty">Waiting for the engine.</div></div>
+            <div class="editor-foot"><span id="before-insts">insts &mdash;</span><span id="before-blocks">blocks &mdash;</span></div>
+          </article>
+          <article class="cfg-card" aria-label="After optimisation">
+            <div class="frame-bar is-out"><span class="frame-left">After &middot; selected passes</span><span class="badge" id="after-badge">waiting</span></div>
+            <div class="cfg-body" id="cfg-after"><div class="empty">Waiting for the engine.</div></div>
+            <div class="editor-foot"><span id="after-insts">insts &mdash;</span><span id="after-blocks">blocks &mdash;</span></div>
+          </article>
+        </div>
+      </div>
+
+      <div class="result-grid">
+        <article class="panel" aria-label="LLVM IR listing">
+          <div class="frame-bar"><span class="frame-left">LLVM IR &middot; emitted text</span><span class="badge" id="llvm-badge">waiting</span></div>
+          <pre id="llvm-out" data-lang="text"></pre>
+        </article>
+
+        <article class="panel" aria-label="WebAssembly binary listing">
+          <div class="frame-bar is-out"><span class="frame-left">Wasm binary &middot; hex dump</span><span class="badge" id="wasm-badge">waiting</span></div>
+          <div class="hex-wrap" id="wasm-hex"></div>
+          <div class="panel-body" id="wasm-summary"></div>
+        </article>
+
+        <article class="panel" aria-label="Register allocation">
+          <div class="frame-bar"><span class="frame-left">Register allocation &middot; 8 regs</span><span class="badge" id="regalloc-badge">waiting</span></div>
+          <div class="panel-body" id="regalloc-body"></div>
+          <pre class="asm-block" id="asm-out" aria-label="x86_64 assembly listing"></pre>
+        </article>
+
+        <article class="panel" aria-label="Evaluation and switches">
+          <div class="frame-bar is-out"><span class="frame-left">Evaluation &middot; interpreter &times;2</span><span class="badge" id="eval-badge">waiting</span></div>
+          <div class="meter" id="eval-meter"></div>
+          <div class="panel-body" id="eval-body"></div>
+        </article>
+      </div>
+
+      <div class="deck-note">
+        <p><strong>What runs here.</strong> The controls call <code>moonir_run(source, flags, args)</code>, an export of <code>src/examples/browser</code>. That MoonBit package parses the deck, builds <code>@ir.Function</code> values, runs <code>PassPipeline</code>, then calls <code>verify_function</code>, <code>eval_module_i32</code>, <code>emit_llvm_ir</code>, <code>emit_wasm</code>, <code>decode_wasm</code>, <code>allocate_registers</code>, <code>verify_regalloc</code> and the x86_64 backend. The browser only renders the JSON that comes back.</p>
+        <p><strong>Deck syntax.</strong> Blocks are labels ending in a colon with optional block parameters. Instructions are <code>%name = op ...</code> with <code>const.i32</code>, arithmetic, comparisons, <code>select</code>, <code>alloca</code>, <code>load</code>, <code>store</code>, <code>call</code>, and the terminators <code>br</code>, <code>cbr</code>, <code>ret</code>. Comments start with <code>#</code>. Reload the page or pick a preset to start over.</p>
+      </div>
+    </div>
+  </div>
+</main>
+
+<footer class="site-foot">
+  <div class="foot-tractor" aria-hidden="true"></div>
+  <div class="wrap">
+    <div class="foot-main">
+      <div class="foot-brand">
+        <img src="assets/logo.svg" alt="" width="38" height="38">
+        <div>
+          <strong>moonir</strong>
+          <p>A portable SSA compiler core for MoonBit: typed IR, optimising passes, register machine, and emitters for Wasm, LLVM IR and native objects.</p>
+        </div>
+      </div>
+      <div class="foot-links">
+        <a href="./index.html">Home</a>
+        <a href="./guide.html">Guide</a>
+        <a href="./api.html">API reference</a>
+        <a href="./workbench.html">Workbench</a>
+        <a href="https://mooncakes.io/docs/moonbitstack/moonir">Mooncakes</a>
+        <a href="https://github.com/moonbitstack/moonir">GitHub repository</a>
+      </div>
+    </div>
+    <div class="foot-stamp"><span>End of listing</span><span>Sheet 03 of 04 &middot; moonir</span></div>
+  </div>
+</footer>
+<script type="module" src="assets/workbench.js"></script>
+</body>
+</html>

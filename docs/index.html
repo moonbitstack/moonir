@@ -1,0 +1,422 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>moonir — SSA in, paper out</title>
+<meta name="description" content="moonir is a portable SSA compiler core for MoonBit: typed IR, semantic analysis, optimisation passes, a fuel-metered register VM, Wasm and LLVM IR emitters, four-ISA codegen and native object files.">
+<meta name="theme-color" content="#f2ebd9" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#14110d" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cg transform='rotate(-10 32 32)'%3E%3Cpath d='M32 32C27 17 8 17 8 32C8 47 27 47 32 32C37 17 56 17 56 32C56 47 37 47 32 32' fill='none' stroke='%23C64526' stroke-width='8' stroke-linecap='round'/%3E%3Ccircle cx='32' cy='32' r='3' fill='%23D9A441'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,400;0,500;0,600;1,400&family=Instrument+Serif:ital@0;1&display=swap">
+<script src="assets/theme.js"></script>
+<link rel="stylesheet" href="assets/site.css">
+<script src="assets/site.js" defer></script>
+</head>
+<body>
+<a class="skip-link" href="#main" hidden>Skip to content</a>
+<header class="deck-head">
+  <div class="head-ticker">
+    <span class="tick-left">Moonbitstack / Compiler Listing Deck / Job 08 &mdash; Moonir</span>
+    <span class="tick-right">Form IR-724 &middot; SSA &middot; Pass &middot; Emit</span>
+  </div>
+  <div class="head-main">
+    <a class="brand" href="./index.html" aria-label="moonir home">
+      <img class="brand-logo" src="assets/logo.svg" alt="" width="46" height="46">
+      <span class="brand-text"><span class="brand-word">moon<b>ir</b></span><span class="brand-sub">SSA &middot; Pass &middot; Emit</span></span>
+    </a>
+    <nav class="deck-nav" aria-label="Site">
+      <a class="nav-key is-current" href="./index.html" aria-current="page">Home</a>
+      <a class="nav-key" href="./guide.html">Guide</a>
+      <a class="nav-key" href="./api.html">API</a>
+      <a class="nav-key" href="./workbench.html">Workbench</a>
+      <a class="nav-key" href="https://github.com/moonbitstack/moonir">GitHub</a>
+    </nav>
+    <div class="deck-console">
+      <div class="lamps" role="group" aria-label="Theme">
+        <button class="lamp" type="button" data-theme-set="system" aria-pressed="true">Sys</button>
+        <button class="lamp" type="button" data-theme-set="light" aria-pressed="false">Light</button>
+        <button class="lamp" type="button" data-theme-set="dark" aria-pressed="false">Dark</button>
+        <button class="lamp" type="button" data-theme-set="scheduled" aria-pressed="false">Shift</button>
+      </div>
+      <label class="tz-field"><span>Shift TZ</span><input type="text" data-tz id="tz-zones-input" list="tz-zones" spellcheck="false" autocomplete="off" placeholder="UTC"></label>
+      <datalist id="tz-zones">
+        <option value="UTC"></option>
+        <option value="Asia/Shanghai"></option>
+        <option value="Asia/Tokyo"></option>
+        <option value="Europe/London"></option>
+        <option value="Europe/Berlin"></option>
+        <option value="America/New_York"></option>
+        <option value="America/Los_Angeles"></option>
+        <option value="Australia/Sydney"></option>
+      </datalist>
+    </div>
+  </div>
+  <div class="tractor-strip" aria-hidden="true"></div>
+</header>
+
+<main class="page-main" id="main">
+  <div class="wrap">
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero-copy">
+        <p class="kicker">Portable compiler backend &middot; Eleven packages</p>
+        <h1 id="hero-title"><span class="h1-line">SSA in.</span><span class="h1-line"><em>Paper</em> out.</span></h1>
+        <p class="lede">moonir is a portable SSA compiler core for MoonBit: typed IR on an arena, semantic analysis with scope graphs and unification, an open pass pipeline, a fuel-metered register VM, Wasm and LLVM IR emitters, four-ISA code generation, and native object writers.</p>
+        <div class="hero-actions">
+          <a class="btn is-primary" href="./guide.html">Open the manual</a>
+          <a class="btn" href="./workbench.html">Run the live deck</a>
+        </div>
+        <div class="ticket-row" aria-label="Supported targets">
+          <span class="ticket-chip">wasm</span>
+          <span class="ticket-chip">wasm-gc</span>
+          <span class="ticket-chip">js</span>
+          <span class="ticket-chip">native</span>
+          <span class="ticket-chip">x86_64 &middot; aarch64 &middot; riscv64 &middot; loongarch64</span>
+        </div>
+      </div>
+
+      <aside class="job-ticket" aria-labelledby="proof-title">
+        <div class="ticket-head">
+          <strong id="proof-title">Live proof pull</strong>
+          <span>engine: docs/engine/moonir.js</span>
+        </div>
+        <div class="punch-row" aria-hidden="true"></div>
+        <div class="ticket-body">
+          <div class="ticket-tabs" id="hero-presets" role="group" aria-label="Preset decks">
+            <button class="ticket-tab" type="button" data-preset="add_mul" aria-pressed="true">add_mul</button>
+            <button class="ticket-tab" type="button" data-preset="mem2reg" aria-pressed="false">mem2reg</button>
+            <button class="ticket-tab" type="button" data-preset="loop_inv" aria-pressed="false">loop_inv</button>
+            <button class="ticket-tab" type="button" data-preset="branch" aria-pressed="false">branch</button>
+          </div>
+          <div class="ticket-switch">
+            <span>O3 pipeline &middot; all seven passes</span>
+            <label class="switch"><input type="checkbox" id="hero-o3" checked><span class="track" aria-hidden="true"></span><span class="state">ON</span></label>
+          </div>
+          <pre class="proof-out" id="hero-listing" data-lang="text">Loading the compiled engine&hellip;</pre>
+        </div>
+        <div class="ticket-foot">
+          <span class="led" id="hero-led" data-state="idle">Engine booting</span>
+          <span>sample args: <span id="hero-args">3, 4</span></span>
+        </div>
+      </aside>
+    </section>
+  </div>
+
+  <div class="tear-band" aria-hidden="true">
+    <div class="tear-track">
+      <span>Typed SSA on an arena</span><span>Scope graphs &amp; HM unification</span><span>E-graph rewrites</span><span>Fuel-metered register VM</span><span>Bidirectional Wasm</span><span>LLVM IR text</span><span>Four ISAs</span><span>ELF64 &middot; Mach-O 64 &middot; PE-COFF64</span><span>DWARF v5 line tables</span>
+      <span>Typed SSA on an arena</span><span>Scope graphs &amp; HM unification</span><span>E-graph rewrites</span><span>Fuel-metered register VM</span><span>Bidirectional Wasm</span><span>LLVM IR text</span><span>Four ISAs</span><span>ELF64 &middot; Mach-O 64 &middot; PE-COFF64</span><span>DWARF v5 line tables</span>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <section class="deck-section" id="rack" aria-labelledby="rack-title">
+      <header class="section-head">
+        <span class="sheet-no" aria-hidden="true">01</span>
+        <div>
+          <p class="kicker">Pass rack</p>
+          <h2 id="rack-title">Seven switches on one deck.</h2>
+        </div>
+        <p class="section-note">Each pass plugs into the open <code>Pass</code> trait. Here is what the real pipeline prints for four of them, captured from the same listing engine that runs the workbench.</p>
+      </header>
+
+      <div class="rack">
+        <input type="radio" name="rack" id="rack-mem2reg" checked>
+        <input type="radio" name="rack" id="rack-egraph">
+        <input type="radio" name="rack" id="rack-licm">
+        <input type="radio" name="rack" id="rack-regalloc">
+        <div class="rack-tabs">
+          <label class="rack-tab" for="rack-mem2reg"><strong>Mem2Reg</strong><span>stack slot &rarr; value</span></label>
+          <label class="rack-tab" for="rack-egraph"><strong>EGraphOpt</strong><span>mul 2 &rarr; shl 1</span></label>
+          <label class="rack-tab" for="rack-licm"><strong>LICM</strong><span>hoist loop invariants</span></label>
+          <label class="rack-tab" for="rack-regalloc"><strong>RegAlloc</strong><span>verified register map</span></label>
+        </div>
+        <div class="rack-panels">
+          <section class="rack-panel" id="panel-mem2reg">
+            <p class="rack-panel-note">A single-block stack slot is promoted away, the multiply turns into a shift, and the unused add is removed by the pipeline. Before: six instructions. After: three.</p>
+            <div class="rack-panel-grid">
+              <div class="code-frame">
+                <div class="frame-bar"><span class="frame-left">Before &middot; slot_math</span><span>O0</span></div>
+                <pre data-lang="text">bb0 entry
+  %1 = alloca i32
+      store %1, %a
+  %3 = load %1 : i32
+  %4 = const.i32 2
+  %5 = mul %3, %4 : i32
+  %6 = add %a, %4 : i32
+      ret %5</pre>
+              </div>
+              <div class="code-frame">
+                <div class="frame-bar is-out"><span class="frame-left">After &middot; slot_math</span><span>O3</span></div>
+                <pre data-lang="text">bb0 entry
+  %1 = const.i32 1
+  %2 = shl %a, %1 : i32
+      ret %2</pre>
+              </div>
+            </div>
+          </section>
+
+          <section class="rack-panel" id="panel-egraph">
+            <p class="rack-panel-note">The e-graph pass rewrites <code>mul</code> by two into a left shift with a constant one, then constant folding and dead code removal close the card.</p>
+            <div class="rack-panel-grid">
+              <div class="code-frame">
+                <div class="frame-bar"><span class="frame-left">Before &middot; add_mul</span><span>O0</span></div>
+                <pre data-lang="text">bb0 entry
+  %2 = add %a, %b : i32
+  %3 = const.i32 2
+  %4 = mul %2, %3 : i32
+      ret %4</pre>
+              </div>
+              <div class="code-frame">
+                <div class="frame-bar is-out"><span class="frame-left">After &middot; add_mul</span><span>O3</span></div>
+                <pre data-lang="text">bb0 entry
+  %2 = add %a, %b : i32
+  %3 = const.i32 1
+  %4 = shl %2, %3 : i32
+      ret %4</pre>
+              </div>
+            </div>
+          </section>
+
+          <section class="rack-panel" id="panel-licm">
+            <p class="rack-panel-note">In the loop preset the header block owns two block parameters. LICM hoists the constant seven and the invariant <code>p0 + 7</code> into the entry block before the branch.</p>
+            <div class="rack-panel-grid">
+              <div class="code-frame">
+                <div class="frame-bar"><span class="frame-left">Before &middot; loop_inv</span><span>O0</span></div>
+                <pre data-lang="text">bb0 entry
+  %2 = const.i32 0
+      br bb1(%2, %p1)
+bb1 hdr (idom bb0)
+  %4 = blockparam bb1#0 : i32
+  %5 = blockparam bb1#1 : i32
+  %6 = const.i32 0
+  %7 = cmp.gt %5, %6
+      cbr %7, bb2, bb3
+bb2 body (idom bb1)
+  %9 = const.i32 7
+  %10 = add %p0, %9 : i32
+  %11 = add %4, %10 : i32
+  %12 = const.i32 1
+  %13 = sub %5, %12 : i32
+      br bb1(%11, %13)
+bb3 exit (idom bb1)
+      ret %4</pre>
+              </div>
+              <div class="code-frame">
+                <div class="frame-bar is-out"><span class="frame-left">After &middot; loop_inv</span><span>O3</span></div>
+                <pre data-lang="text">bb0 entry
+  %2 = const.i32 0
+  %3 = const.i32 7
+  %4 = add %p0, %3 : i32
+  %5 = const.i32 1
+      br bb1(%2, %p1)
+bb1 hdr (idom bb0)
+  %7 = blockparam bb1#0 : i32
+  %8 = blockparam bb1#1 : i32
+  %9 = cmp.gt %8, %2
+      cbr %9, bb2, bb3
+bb2 body (idom bb1)
+  %11 = add %7, %4 : i32
+  %12 = sub %8, %5 : i32
+      br bb1(%11, %12)
+bb3 exit (idom bb1)
+      ret %7</pre>
+              </div>
+            </div>
+          </section>
+
+          <section class="rack-panel" id="panel-regalloc">
+            <p class="rack-panel-note">The same loop function after O3, allocated into eight registers. Values that do not fit are listed as spills and the independent checker confirms the map.</p>
+            <div class="rack-panel-grid">
+              <div class="code-frame">
+                <div class="frame-bar"><span class="frame-left">Register map &middot; loop_inv</span><span>8 regs</span></div>
+                <pre data-lang="text">assigned:
+  v0  &rarr; r0        v7  &rarr; r6
+  v1  &rarr; r1        v8  &rarr; r7
+  v2  &rarr; r2
+  v3  &rarr; r3        spilled:
+  v4  &rarr; r4          v9, v11, v12
+  v5  &rarr; r5
+verify_regalloc = true</pre>
+              </div>
+              <div class="code-frame">
+                <div class="frame-bar"><span class="frame-left">X86_64 backend &middot; asm()</span><span>listing</span></div>
+                <pre data-lang="text">.globl loop_inv
+loop_inv:
+.entry:
+  movl $0, %eax
+  movl $7, %eax
+  addl %ecx, %eax
+  movl $1, %eax
+.hdr:
+.body:
+  addl %ecx, %eax
+  subl %ecx, %eax
+.exit:
+  ret</pre>
+              </div>
+            </div>
+          </section>
+        </div>
+      </div>
+    </section>
+
+    <section class="deck-section" id="ledger" aria-labelledby="ledger-title">
+      <header class="section-head">
+        <span class="sheet-no" aria-hidden="true">02</span>
+        <div>
+          <p class="kicker">Package ledger</p>
+          <h2 id="ledger-title">Eleven packages, one job ticket.</h2>
+        </div>
+        <p class="section-note">Every layer is its own MoonBit package with a narrow public surface. <a href="./api.html">The reference</a> lists every exported type, function and method.</p>
+      </header>
+      <div class="table-scroll">
+        <table class="ledger">
+          <thead>
+            <tr><th>No</th><th>Package</th><th>What it owns</th><th>Entry names</th></tr>
+          </thead>
+          <tbody>
+            <tr><td class="col-no">01</td><td class="col-pkg"><a href="./api.html#pkg-moonir">moonir</a><small>facade</small></td><td>Re-exports the common surface from every subpackage so one import reaches the whole pipeline.</td><td class="col-emit"><code>eval_module_i32</code>, <code>PassPipeline</code>, <code>emit_wasm</code>, <code>emit_llvm_ir</code></td></tr>
+            <tr><td class="col-no">02</td><td class="col-pkg"><a href="./api.html#pkg-ir">ir</a><small>SSA core</small></td><td>Arena-backed typed SSA CFG with block parameters, spans, externs, globals, a verifier and an interpreter.</td><td class="col-emit"><code>Function</code>, <code>Module</code>, <code>Inst</code>, <code>verify_function</code></td></tr>
+            <tr><td class="col-no">03</td><td class="col-pkg"><a href="./api.html#pkg-sema">sema</a><small>analysis</small></td><td>Scope graphs, Hindley-Milner unification with rollback, Kildall lattices, Datalog and incremental queries.</td><td class="col-emit"><code>ScopeGraph</code>, <code>Unifier</code>, <code>solve_dataflow</code>, <code>QueryDb</code></td></tr>
+            <tr><td class="col-no">04</td><td class="col-pkg"><a href="./api.html#pkg-pass">pass</a><small>mid-end</small></td><td>Open pass trait, dominators, and the O0&ndash;O3 pipelines built from seven switchable passes.</td><td class="col-emit"><code>PassPipeline</code>, <code>PassConfig</code>, <code>compute_dominators</code></td></tr>
+            <tr><td class="col-no">05</td><td class="col-pkg"><a href="./api.html#pkg-vm">vm</a><small>runtime</small></td><td>Deterministic register VM with fuel, memory limits, host calls, safepoints and a step debugger.</td><td class="col-emit"><code>RegisterVm</code>, <code>HostEnv</code>, <code>DebugSession</code></td></tr>
+            <tr><td class="col-no">06</td><td class="col-pkg"><a href="./api.html#pkg-wasm">wasm</a><small>binary</small></td><td>Pure MoonBit WebAssembly binary emitter and stack-to-SSA lifter.</td><td class="col-emit"><code>emit_wasm</code>, <code>decode_wasm</code></td></tr>
+            <tr><td class="col-no">07</td><td class="col-pkg"><a href="./api.html#pkg-ll">ll</a><small>text IR</small></td><td>LLVM IR text emitter and structural validator with zero external dependencies.</td><td class="col-emit"><code>emit_llvm_ir</code>, <code>validate_llvm_ir</code></td></tr>
+            <tr><td class="col-no">08</td><td class="col-pkg"><a href="./api.html#pkg-isa">isa</a><small>codegen</small></td><td>Four ISA backends behind one trait, a register allocator with an independent checker, and a tiered JIT.</td><td class="col-emit"><code>CodegenBackend</code>, <code>compile_module</code>, <code>TieredJit</code></td></tr>
+            <tr><td class="col-no">09</td><td class="col-pkg"><a href="./api.html#pkg-obj">obj</a><small>container</small></td><td>ELF64, Mach-O 64 and PE-COFF64 writers plus DWARF v5 line tables.</td><td class="col-emit"><code>emit_elf64</code>, <code>emit_macho64</code>, <code>emit_coff64</code></td></tr>
+            <tr><td class="col-no">10</td><td class="col-pkg"><a href="./api.html#pkg-drivers-llvm">drivers/llvm</a><small>builder</small></td><td>Lifetime-scoped context, module and typed IR builder over the shared SSA core.</td><td class="col-emit"><code>LlvmContext</code>, <code>LlvmModule</code>, <code>LlvmBuilder</code></td></tr>
+            <tr><td class="col-no">11</td><td class="col-pkg"><a href="./api.html#pkg-laws">laws</a><small>proofs</small></td><td>Machine-checked invariants for SSA, allocation, headers, stack usage and fuel.</td><td class="col-emit"><code>law_ssa_block_index_valid</code>, <code>law_regalloc_bounds</code></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="deck-section" id="emit" aria-labelledby="emit-title">
+      <header class="section-head">
+        <span class="sheet-no" aria-hidden="true">03</span>
+        <div>
+          <p class="kicker">Emission</p>
+          <h2 id="emit-title">One function, three printouts.</h2>
+        </div>
+        <p class="section-note">The snippet on the left runs as written and produces the values below it. The same module is printed as LLVM IR text and as a 48-byte WebAssembly binary.</p>
+      </header>
+      <div class="emit-grid">
+        <div>
+          <div class="code-frame">
+            <div class="frame-bar"><span class="frame-left">MoonBit listing &middot; emit.mbt</span><button class="copy-btn" type="button" data-copy>Copy</button></div>
+            <pre data-lang="mbt">let m = @moonir.Module::new("rt")
+let f = @moonir.Function::new("add_mul", [I32, I32], I32)
+let sum = f.emit(0, Add(f.param(0), f.param(1), I32))
+let two = f.emit(0, ConstI32(2))
+let prod = f.emit(0, Mul(sum, two, I32))
+let _ = f.emit(0, Ret(Some(prod)))
+m.add_function(f)
+let ll = @moonir.emit_llvm_ir(m)
+let wasm = try! @moonir.emit_wasm(m)
+let lifted = try! @moonir.decode_wasm(wasm[:])
+println("llvm_valid = " + @moonir.validate_llvm_ir(ll).to_string())
+println("wasm_bytes = " + wasm.length().to_string())
+let rt = try! @moonir.eval_module_i32(lifted, "add_mul", [3, 4][:])
+println("roundtrip(3, 4) = " + rt.to_string())</pre>
+          </div>
+          <div class="out-frame">
+            <div class="frame-bar is-out"><span class="frame-left">Printout</span></div>
+            <pre data-lang="text">llvm_valid = true
+wasm_bytes = 48
+roundtrip(3, 4) = 14</pre>
+          </div>
+        </div>
+        <div class="emit-stack">
+          <div class="feed-block">
+            <div class="frame-bar"><span class="frame-left">LLVM IR &middot; rt.ll</span><button class="copy-btn" type="button" data-copy>Copy</button></div>
+            <pre data-lang="text">; ModuleID = 'rt'
+
+define i32 @add_mul(i32 %v0, i32 %v1) {
+entry:
+  %v2 = add i32 %v0, %v1
+  %v3 = add i32 0, 2
+  %v4 = mul i32 %v2, %v3
+  ret i32 %v4
+}</pre>
+          </div>
+          <div class="feed-block">
+            <div class="frame-bar"><span class="frame-left">WebAssembly &middot; 48 bytes</span><button class="copy-btn" type="button" data-copy>Copy</button></div>
+            <pre class="byte-dump" data-lang="text"><span class="byte-off">0000</span>  00 61 73 6d 01 00 00 00  01 07 01 60 02 7f 7f 01
+<span class="byte-off">0010</span>  7f 03 02 01 00 07 0b 01  07 61 64 64 5f 6d 75 6c
+<span class="byte-off">0020</span>  00 00 0a 0c 01 0a 00 20  00 20 01 6a 41 02 6c 0b</pre>
+          </div>
+          <p class="emit-caption">The header, type, function, export and code sections are written directly by the <code>wasm</code> package; no external assembler is involved.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="deck-section" id="contract" aria-labelledby="contract-title">
+      <header class="section-head">
+        <span class="sheet-no" aria-hidden="true">04</span>
+        <div>
+          <p class="kicker">Edge conditions</p>
+          <h2 id="contract-title">What the paper promises.</h2>
+        </div>
+        <p class="section-note">Four contracts keep the deck honest: verification, determinism, portability and equivalence.</p>
+      </header>
+      <div class="contracts">
+        <article class="contract">
+          <span class="contract-no" aria-hidden="true">i</span>
+          <div><h3>Verified before it runs</h3><p><code>verify_function</code> rejects missing terminators, dominance violations, out-of-range blocks and operand type mismatches with a typed <code>Refused</code> error. The deck shows the verifier's verdict for both before and after IR.</p></div>
+        </article>
+        <article class="contract">
+          <span class="contract-no" aria-hidden="true">ii</span>
+          <div><h3>Bounded and deterministic</h3><p>The interpreter and <code>RegisterVm</code> share one <code>HostEnv</code> contract. Execution is metered by <code>Fuel</code> and memory words, safepoints fire on a fixed interval, and <code>DebugSession</code> steps the same machine.</p></div>
+        </article>
+        <article class="contract">
+          <span class="contract-no" aria-hidden="true">iii</span>
+          <div><h3>Four ISAs, three objects</h3><p><code>compile_module</code> runs behind one <code>CodegenBackend</code> trait for x86_64, aarch64, riscv64 and loongarch64; the resulting <code>CompiledModule</code> feeds ELF64, Mach-O 64, PE-COFF64 and DWARF v5 writers.</p></div>
+        </article>
+        <article class="contract">
+          <span class="contract-no" aria-hidden="true">iv</span>
+          <div><h3>Optimisation stays put</h3><p>Every pass implements the open <code>Pass</code> trait and the O0&ndash;O3 pipelines keep behaviour equal. Plug your own pass into <code>PassPipeline::new</code>, or start from <code>PassConfig::default()</code> and switch individual passes off.</p></div>
+        </article>
+      </div>
+    </section>
+
+    <section class="closing" aria-labelledby="closing-title">
+      <p class="kicker">Job control</p>
+      <h2 id="closing-title">Pull a card. Watch the whole pipeline print.</h2>
+      <p>Edit a tiny SSA deck, flip the seven pass switches, and read the before and after control-flow graph, LLVM IR, Wasm bytes, evaluation values and register map from one live engine compiled from this repository.</p>
+      <div class="hero-actions">
+        <a class="btn is-primary" href="./workbench.html">Open the workbench</a>
+        <a class="btn" href="./api.html">Browse the API</a>
+      </div>
+    </section>
+  </div>
+</main>
+
+<footer class="site-foot">
+  <div class="foot-tractor" aria-hidden="true"></div>
+  <div class="wrap">
+    <div class="foot-main">
+      <div class="foot-brand">
+        <img src="assets/logo.svg" alt="" width="38" height="38">
+        <div>
+          <strong>moonir</strong>
+          <p>A portable SSA compiler core for MoonBit: typed IR, optimising passes, register machine, and emitters for Wasm, LLVM IR and native objects.</p>
+        </div>
+      </div>
+      <div class="foot-links">
+        <a href="./index.html">Home</a>
+        <a href="./guide.html">Guide</a>
+        <a href="./api.html">API reference</a>
+        <a href="./workbench.html">Workbench</a>
+        <a href="https://mooncakes.io/docs/moonbitstack/moonir">Mooncakes</a>
+        <a href="https://github.com/moonbitstack/moonir">GitHub repository</a>
+      </div>
+    </div>
+    <div class="foot-stamp"><span>End of listing</span><span>Sheet 01 of 04 &middot; moonir</span></div>
+  </div>
+</footer>
+<script type="module" src="assets/home.js"></script>
+</body>
+</html>

@@ -1,11 +1,27 @@
-# moonir
+<p align="center">
+  <img src="docs/assets/logo.svg" width="96" height="96" alt="moonir logo: a looped punch ribbon through a gold phi node">
+</p>
 
-Portable SSA compiler intermediate representation (`moonstl/seq.Arena`), semantic & static analysis (`sema`), `moonstl/egraph` optimisation passes (`O0`–`O3`), register VM (`vm`), bidirectional WebAssembly binary & LLVM IR `.ll` emitters, 4-ISA codegen + `TieredJit` (`isa`), zero-dependency `ELF64`/`Mach-O 64`/`PE-COFF64` + DWARF v5 object emission (`obj`), and `inkwell`-style LLVM driver (`drivers/llvm`) for MoonBit.
+<h1 align="center">moonir</h1>
+
+<p align="center">
+  <a href="https://moonbitstack.github.io/moonir/"><b>Website</b></a> &middot;
+  <a href="https://moonbitstack.github.io/moonir/guide.html"><b>Guide</b></a> &middot;
+  <a href="https://moonbitstack.github.io/moonir/api.html"><b>API reference</b></a> &middot;
+  <a href="https://moonbitstack.github.io/moonir/workbench.html"><b>Workbench</b></a> &middot;
+  <a href="https://mooncakes.io/docs/moonbitstack/moonir"><b>Mooncakes</b></a>
+</p>
+
+<p align="center">
+  Portable SSA compiler backend for MoonBit: typed IR, semantic analysis,<br>
+  optimisation passes, a register VM, Wasm and LLVM IR emitters, four-ISA codegen, and native objects.
+</p>
 
 ## Packages
 
 | Package | Responsibility |
 | :---: | :--- |
+| `moonir` | Facade re-exporting the shared surface (`eval_module_i32`, `PassPipeline`, `emit_wasm`, `emit_llvm_ir`, `verify_regalloc` and aliases) |
 | `ir` | Arena-backed SSA CFG (`Module`, `Function`, `BasicBlock`, `Inst`), `SourceSpan`, `ExternFunc`, `GlobalData`, `verify_function`, `eval_i32`, `eval_module_i32` |
 | `sema` | `Lattice` + Kildall `solve_dataflow`, Spoofax `ScopeGraph`, Hindley-Milner `Unifier`, Maranget `check_exhaustive`, `DatalogDb`, Salsa `QueryDb` |
 | `pass` | `Pass` trait, `compute_dominators`, `Mem2RegPass`, `ConstFoldPass`, `SccpPass`, `GvnPass`, `EGraphOptPass`, `LicmPass`, `DcePass`, `inline_small_functions`, `O0`–`O3` |
@@ -30,6 +46,13 @@ test "readme quick start" {
   assert_eq(@moonir.eval_module_i32(lifted, "id", [7][:]), 7)
 }
 ```
+
+## Documentation
+
+- **Website**: the listing-deck home page introduces the package map and runs the compiled engine live.
+- **Guide**: seven runnable chapters with real printouts cover IR construction, the pass pipeline, semantic analysis, emission, the VM, codegen and objects, and the tiered JIT.
+- **API reference**: every exported type, function, method and trait across all eleven packages, generated from the compiler interface files.
+- **Workbench**: edit an SSA deck in the browser, flip the seven pass switches, and compare CFG, LLVM IR, Wasm bytes and register allocation.
 
 ## Consistency & Performance
 

@@ -1,0 +1,11 @@
+// Site engine: moonir compiled to a JavaScript foreign library for the live
+// listing deck. The browser sends a small SSA deck, pass switches, and sample
+// arguments; every byte of the CFG, LLVM IR, Wasm module and register map
+// comes back from moonir itself.
+pkgtype(kind: "foreign_library")
+
+supported_targets = "js"
+
+import {
+  "moonbitstack/moonir",
+}

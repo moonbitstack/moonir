@@ -1,0 +1,373 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Guide — moonir operator's manual</title>
+<meta name="description" content="A progressive, runnable guide to moonir: build SSA functions, run optimisation passes, drive semantic analysis, emit LLVM IR and Wasm, execute on the register VM, and write native objects for four ISAs.">
+<meta name="theme-color" content="#f2ebd9" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#14110d" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cg transform='rotate(-10 32 32)'%3E%3Cpath d='M32 32C27 17 8 17 8 32C8 47 27 47 32 32C37 17 56 17 56 32C56 47 37 47 32 32' fill='none' stroke='%23C64526' stroke-width='8' stroke-linecap='round'/%3E%3Ccircle cx='32' cy='32' r='3' fill='%23D9A441'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,400;0,500;0,600;1,400&family=Instrument+Serif:ital@0;1&display=swap">
+<script src="assets/theme.js"></script>
+<link rel="stylesheet" href="assets/site.css">
+<script src="assets/site.js" defer></script>
+</head>
+<body>
+<header class="deck-head">
+  <div class="head-ticker">
+    <span class="tick-left">Moonbitstack / Compiler Listing Deck / Job 08 &mdash; Moonir</span>
+    <span class="tick-right">Operator's Manual &middot; Seven Chapters</span>
+  </div>
+  <div class="head-main">
+    <a class="brand" href="./index.html" aria-label="moonir home">
+      <img class="brand-logo" src="assets/logo.svg" alt="" width="46" height="46">
+      <span class="brand-text"><span class="brand-word">moon<b>ir</b></span><span class="brand-sub">SSA &middot; Pass &middot; Emit</span></span>
+    </a>
+    <nav class="deck-nav" aria-label="Site">
+      <a class="nav-key" href="./index.html">Home</a>
+      <a class="nav-key is-current" href="./guide.html" aria-current="page">Guide</a>
+      <a class="nav-key" href="./api.html">API</a>
+      <a class="nav-key" href="./workbench.html">Workbench</a>
+      <a class="nav-key" href="https://github.com/moonbitstack/moonir">GitHub</a>
+    </nav>
+    <div class="deck-console">
+      <div class="lamps" role="group" aria-label="Theme">
+        <button class="lamp" type="button" data-theme-set="system" aria-pressed="true">Sys</button>
+        <button class="lamp" type="button" data-theme-set="light" aria-pressed="false">Light</button>
+        <button class="lamp" type="button" data-theme-set="dark" aria-pressed="false">Dark</button>
+        <button class="lamp" type="button" data-theme-set="scheduled" aria-pressed="false">Shift</button>
+      </div>
+      <label class="tz-field"><span>Shift TZ</span><input type="text" data-tz id="tz-zones-input" list="tz-zones" spellcheck="false" autocomplete="off" placeholder="UTC"></label>
+      <datalist id="tz-zones">
+        <option value="UTC"></option>
+        <option value="Asia/Shanghai"></option>
+        <option value="Asia/Tokyo"></option>
+        <option value="Europe/London"></option>
+        <option value="Europe/Berlin"></option>
+        <option value="America/New_York"></option>
+        <option value="America/Los_Angeles"></option>
+        <option value="Australia/Sydney"></option>
+      </datalist>
+    </div>
+  </div>
+  <div class="tractor-strip" aria-hidden="true"></div>
+</header>
+
+<main class="page-main">
+  <div class="wrap">
+    <header class="manual-head">
+      <p class="kicker">Seven chapters &middot; Every block prints its real output</p>
+      <h1>Operator's <em>manual</em>.</h1>
+      <p class="lede">Start with one function and end with ELF64 objects. Each chapter is a small, complete MoonBit snippet; the printout beneath it is the text the snippet produced when it ran on this repository. Add <code>moonbitstack/moonir</code> to your module and paste a block into a test or <code>main</code>.</p>
+      <div class="manual-meta">
+        <span>Install: moon add moonbitstack/moonir</span>
+        <span>Targets: wasm &middot; wasm-gc &middot; js &middot; native</span>
+        <span>All snippets compile in an empty project</span>
+      </div>
+    </header>
+
+    <div class="guide-layout">
+      <aside class="chapter-rail" aria-label="Chapter register">
+        <p class="rail-title">Chapter register</p>
+        <ol class="rail-list">
+          <li><a href="#ch-01">First IR</a></li>
+          <li><a href="#ch-02">Pass pipeline</a></li>
+          <li><a href="#ch-03">Semantic base</a></li>
+          <li><a href="#ch-04">LLVM &amp; Wasm</a></li>
+          <li><a href="#ch-05">Register VM</a></li>
+          <li><a href="#ch-06">Four ISAs &amp; objects</a></li>
+          <li><a href="#ch-07">Tiered JIT &amp; builder</a></li>
+        </ol>
+        <p class="rail-note">Chapters only use the public API. For signatures and parameter names open the <a href="./api.html">API reference</a>, or edit a deck live in the <a href="./workbench.html">workbench</a>.</p>
+      </aside>
+
+      <div class="manual">
+        <section class="chapter" id="ch-01">
+          <header class="chapter-head">
+            <span class="chapter-no" aria-hidden="true">01</span>
+            <h2>Build a function and run it</h2>
+          </header>
+          <p>Every function starts with a name, parameter types and a return type. The entry block is created for you as block 0; <code>emit</code> appends an instruction to a block and returns the value id that later instructions refer to. Parameters own the first value ids in declaration order, so <code>f.param(0)</code> is the first argument.</p>
+          <p><code>verify_function</code> is the cheap structural check (terminators, dominance, operand types) and <code>eval_i32</code> interprets straight-line functions without leaving the process.</p>
+          <div class="code-frame">
+            <div class="frame-bar"><span class="frame-left">Chapter 01 &middot; build.mbt</span><button class="copy-btn" type="button" data-copy>Copy</button></div>
+            <pre data-lang="mbt">let f = @moonir.Function::new("add_mul", [I32, I32], I32)
+let sum = f.emit(0, Add(f.param(0), f.param(1), I32))
+let two = f.emit(0, ConstI32(2))
+let prod = f.emit(0, Mul(sum, two, I32))
+let _ = f.emit(0, Ret(Some(prod)))
+try! @moonir.verify_function(f)
+let value = try! @moonir.eval_i32(f, [3, 4][:])
+println("eval(3, 4) = " + value.to_string())
+println("blocks = " + f.blocks.length().to_string() + ", insts = " + f.blocks[0].insts.length().to_string())</pre>
+          </div>
+          <div class="out-frame">
+            <div class="frame-bar is-out"><span class="frame-left">Printout &middot; native run</span></div>
+            <pre data-lang="text">eval(3, 4) = 14
+blocks = 1, insts = 4</pre>
+          </div>
+          <div class="chapter-end">
+            <span>API: <a href="./api.html#Function-new">Function::new</a></span>
+            <span><a href="./api.html#Function-emit">Function::emit</a></span>
+            <span><a href="./api.html#eval_i32">eval_i32</a></span>
+            <span><a href="./api.html#verify_function">verify_function</a></span>
+          </div>
+        </section>
+
+        <section class="chapter" id="ch-02">
+          <header class="chapter-head">
+            <span class="chapter-no" aria-hidden="true">02</span>
+            <h2>Turn the pass pipeline</h2>
+          </header>
+          <p>Passes take a <code>Function</code> and return a new one. <code>PassPipeline::o3()</code> chains <code>Mem2RegPass</code>, <code>ConstFoldPass</code>, <code>SccpPass</code>, <code>GvnPass</code>, <code>EGraphOptPass</code>, <code>LicmPass</code> and <code>DcePass</code>. When you need finer control, build a <code>PassConfig</code> record and call <code>PassPipeline::from_config</code>, or pass an explicit list of <code>&amp;Pass</code> objects to <code>PassPipeline::new</code>.</p>
+          <div class="code-frame">
+            <div class="frame-bar"><span class="frame-left">Chapter 02 &middot; passes.mbt</span><button class="copy-btn" type="button" data-copy>Copy</button></div>
+            <pre data-lang="mbt">let f = @moonir.Function::new("slot_math", [I32], I32)
+let slot = f.emit(0, Alloca(I32))
+let _ = f.emit(0, Store(slot, f.param(0)))
+let loaded = f.emit(0, Load(slot, I32))
+let two = f.emit(0, ConstI32(2))
+let prod = f.emit(0, Mul(loaded, two, I32))
+let _ = f.emit(0, Ret(Some(prod)))
+let opt = @moonir.PassPipeline::o3().run(f)
+println("before = " + f.blocks[0].insts.length().to_string() + " insts")
+println("after  = " + opt.blocks[0].insts.length().to_string() + " insts")
+let value = try! @moonir.eval_i32(opt, [21][:])
+println("eval(21) = " + value.to_string())
+let mem_left = opt.blocks[0].insts.iter().any(fn(vid) {
+  match opt.inst_at(vid) {
+    Alloca(_) => true
+    Store(_, _) => true
+    Load(_, _) => true
+    _ => false
+  }
+})
+println("memory ops left = " + mem_left.to_string())</pre>
+          </div>
+          <div class="out-frame">
+            <div class="frame-bar is-out"><span class="frame-left">Printout &middot; native run</span></div>
+            <pre data-lang="text">before = 6 insts
+after  = 3 insts
+eval(21) = 42
+memory ops left = false</pre>
+          </div>
+          <div class="callout"><strong>Note.</strong> The entry block never stores the parameter instructions in its instruction list: parameters live in the arena and in <code>param_values</code>, which is why a one-block function with two parameters reports a smaller instruction count than you might count by hand.</div>
+        </section>
+
+        <section class="chapter" id="ch-03">
+          <header class="chapter-head">
+            <span class="chapter-no" aria-hidden="true">03</span>
+            <h2>Ask the semantic base</h2>
+          </header>
+          <p>The <code>sema</code> package carries the front-end analyses: <code>ScopeGraph</code> resolves names through lexical scopes and imports, <code>check_exhaustive</code> returns the patterns a match expression forgot, and <code>Unifier</code> solves Hindley-Milner constraints with snapshot and rollback. All three are independent of the IR, so you can drive them from your own AST.</p>
+          <div class="code-frame">
+            <div class="frame-bar"><span class="frame-left">Chapter 03 &middot; sema.mbt</span><button class="copy-btn" type="button" data-copy>Copy</button></div>
+            <pre data-lang="mbt">let sg = @sema.ScopeGraph::new()
+let lib = sg.new_scope()
+let _ = try! sg.bind(lib, "helper", @sema.SymbolKind::Func, ty_id=1)
+let main_ch = sg.new_scope()
+sg.add_import(main_ch, lib)
+match sg.resolve(main_ch, "helper") {
+  Some(sym) => println("resolved " + sym.name + " (id " + sym.id.to_string() + ")")
+  None => println("missing")
+}
+let missing = @sema.check_exhaustive(["Red", "Green", "Blue"][:], ["Red", "Blue"][:], false)
+println("missing cases = " + missing.join(", "))
+let u = @sema.Unifier::new()
+let tv = u.fresh_var()
+try! u.unify(@sema.SemaType::TFunc([tv], @sema.SemaType::TInt), @sema.SemaType::TFunc([@sema.SemaType::TBool], @sema.SemaType::TInt))
+let r_tv = u.resolve(tv)
+let resolved = if r_tv is @sema.SemaType::TBool {
+  "TBool"
+} else if r_tv is @sema.SemaType::TInt {
+  "TInt"
+} else {
+  "other"
+}
+println("tv = " + resolved)</pre>
+          </div>
+          <div class="out-frame">
+            <div class="frame-bar is-out"><span class="frame-left">Printout &middot; native run</span></div>
+            <pre data-lang="text">resolved helper (id 1)
+missing cases = Green
+tv = TBool</pre>
+          </div>
+          <div class="chapter-end">
+            <span>API: <a href="./api.html#ScopeGraph">ScopeGraph</a></span>
+            <span><a href="./api.html#Unifier">Unifier</a></span>
+            <span><a href="./api.html#check_exhaustive">check_exhaustive</a></span>
+            <span><a href="./api.html#solve_dataflow">solve_dataflow</a></span>
+          </div>
+        </section>
+
+        <section class="chapter" id="ch-04">
+          <header class="chapter-head">
+            <span class="chapter-no" aria-hidden="true">04</span>
+            <h2>Print LLVM IR and WebAssembly</h2>
+          </header>
+          <p>With a <code>Module</code> in hand, <code>emit_llvm_ir</code> prints textual LLVM IR and <code>validate_llvm_ir</code> checks its structure. <code>emit_wasm</code> writes a complete binary module (magic, type, function, export and code sections); <code>decode_wasm</code> lifts that binary back into an SSA module so the round trip can be verified by execution.</p>
+          <div class="code-frame">
+            <div class="frame-bar"><span class="frame-left">Chapter 04 &middot; emit.mbt</span><button class="copy-btn" type="button" data-copy>Copy</button></div>
+            <pre data-lang="mbt">let m = @moonir.Module::new("rt")
+let f = @moonir.Function::new("add_mul", [I32, I32], I32)
+let sum = f.emit(0, Add(f.param(0), f.param(1), I32))
+let two = f.emit(0, ConstI32(2))
+let prod = f.emit(0, Mul(sum, two, I32))
+let _ = f.emit(0, Ret(Some(prod)))
+m.add_function(f)
+let ll = @moonir.emit_llvm_ir(m)
+let wasm = try! @moonir.emit_wasm(m)
+let lifted = try! @moonir.decode_wasm(wasm[:])
+println("llvm_valid = " + @moonir.validate_llvm_ir(ll).to_string())
+println("wasm_bytes = " + wasm.length().to_string())
+let rt = try! @moonir.eval_module_i32(lifted, "add_mul", [3, 4][:])
+println("roundtrip(3, 4) = " + rt.to_string())</pre>
+          </div>
+          <div class="out-frame">
+            <div class="frame-bar is-out"><span class="frame-left">Printout &middot; native run</span></div>
+            <pre data-lang="text">llvm_valid = true
+wasm_bytes = 48
+roundtrip(3, 4) = 14</pre>
+          </div>
+          <div class="callout"><strong>Emit for straight-line and if/else shapes.</strong> The Wasm writer covers single-block expressions, <code>Select</code>, direct calls and a top-level conditional whose arms return. Multi-block loops and block arguments stay on the IR and VM paths; the workbench shows the verifier's own message for those presets instead of hiding it.</div>
+        </section>
+
+        <section class="chapter" id="ch-05">
+          <header class="chapter-head">
+            <span class="chapter-no" aria-hidden="true">05</span>
+            <h2>Execute and single-step on the VM</h2>
+          </header>
+          <p><code>RegisterVm</code> compiles a module into a compact register program and runs it under a <code>Fuel</code> budget. Host functions are registered on a <code>HostEnv</code>; safepoints call back into the same environment. <code>DebugSession</code> wraps a VM with breakpoints, single stepping and direct register inspection.</p>
+          <div class="code-frame">
+            <div class="frame-bar"><span class="frame-left">Chapter 05 &middot; vm.mbt</span><button class="copy-btn" type="button" data-copy>Copy</button></div>
+            <pre data-lang="mbt">let m = @moonir.Module::new("vm")
+let f = @moonir.Function::new("add10", [I32], I32)
+let ten = f.emit(0, ConstI32(10))
+let sum = f.emit(0, Add(f.param(0), ten, I32))
+let _ = f.emit(0, Ret(Some(sum)))
+m.add_function(f)
+let vm = try! @moonir.RegisterVm::new(m)
+let vm_out = try! vm.call_i32("add10", [32][:])
+println("vm(32) = " + vm_out.to_string())
+let dbg = try! @moonir.DebugSession::new(vm, "add10", [32L][:])
+dbg.add_breakpoint(1)
+println("hit pc = " + dbg.continue_run().to_string())
+println("stepped = " + dbg.step().to_string() + ", reg = " + dbg.reg(sum).to_string())</pre>
+          </div>
+          <div class="out-frame">
+            <div class="frame-bar is-out"><span class="frame-left">Printout &middot; native run</span></div>
+            <pre data-lang="text">vm(32) = 42
+hit pc = 1
+stepped = true, reg = 42</pre>
+          </div>
+          <div class="chapter-end">
+            <span>API: <a href="./api.html#RegisterVm">RegisterVm</a></span>
+            <span><a href="./api.html#DebugSession">DebugSession</a></span>
+            <span><a href="./api.html#DefaultHostEnv">DefaultHostEnv</a></span>
+            <span><a href="./api.html#VmConfig">VmConfig</a></span>
+          </div>
+        </section>
+
+        <section class="chapter" id="ch-06">
+          <header class="chapter-head">
+            <span class="chapter-no" aria-hidden="true">06</span>
+            <h2>Select registers and write objects</h2>
+          </header>
+          <p><code>allocate_registers</code> assigns values to physical registers and records spills; <code>verify_regalloc</code> independently checks bounds and overlapping live ranges. <code>compile_module</code> drives a <code>CodegenBackend</code> (x86_64, aarch64, riscv64 or loongarch64) and returns a <code>CompiledModule</code> that holds machine code, symbols, relocations and a line table. The <code>obj</code> writers turn that record into ELF64, Mach-O 64 or PE-COFF64 bytes; <code>emit_dwarf_line</code> produces a DWARF v5 line-table section.</p>
+          <div class="code-frame">
+            <div class="frame-bar"><span class="frame-left">Chapter 06 &middot; isa_obj.mbt</span><button class="copy-btn" type="button" data-copy>Copy</button></div>
+            <pre data-lang="mbt">let m = @moonir.Module::new("isa")
+let f = @moonir.Function::new("add2", [I32, I32], I32)
+let sum = f.emit(0, Add(f.param(0), f.param(1), I32))
+let _ = f.emit(0, Ret(Some(sum)))
+m.add_function(f)
+let reg = @moonir.allocate_registers(f, num_regs=8)
+println("regalloc_ok = " + @moonir.verify_regalloc(f, reg, num_regs=8).to_string())
+let cm = @moonir.compile_module(@moonir.X64Backend::new(), m)
+let elf = @moonir.emit_elf64(cm)
+let macho = @moonir.emit_macho64(cm)
+let coff = @moonir.emit_coff64(cm)
+println("elf = " + elf.length().to_string() + " B, macho = " + macho.length().to_string() + " B, coff = " + coff.length().to_string() + " B")
+println("x64 = " + @moonir.CodegenBackend::emit_assembly(@moonir.X64Backend::new(), f).split("\n").join(" | "))</pre>
+          </div>
+          <div class="out-frame">
+            <div class="frame-bar is-out"><span class="frame-left">Printout &middot; native run</span></div>
+            <pre data-lang="text">regalloc_ok = true
+elf = 572 B, macho = 186 B, coff = 62 B
+x64 = .globl add2 | add2: | .entry: |   addl %ecx, %eax |   ret | </pre>
+          </div>
+          <div class="chapter-end">
+            <span>API: <a href="./api.html#allocate_registers">allocate_registers</a></span>
+            <span><a href="./api.html#compile_module">compile_module</a></span>
+            <span><a href="./api.html#emit_elf64">emit_elf64</a></span>
+            <span><a href="./api.html#emit_dwarf_line">emit_dwarf_line</a></span>
+          </div>
+        </section>
+
+        <section class="chapter" id="ch-07">
+          <header class="chapter-head">
+            <span class="chapter-no" aria-hidden="true">07</span>
+            <h2>Tier up the JIT and drive the builder</h2>
+          </header>
+          <p><code>TieredJit</code> runs a function on the interpreter until the call count reaches its threshold, then promotes it to a compiled tier; <code>is_tiered_up</code> reports when that happened. The <code>drivers/llvm</code> package offers an <code>inkwell</code>-style builder over the same IR core: create a context, open a module, add a typed function, emit values through a builder, then verify or print the textual IR.</p>
+          <div class="code-frame">
+            <div class="frame-bar"><span class="frame-left">Chapter 07 &middot; jit_builder.mbt</span><button class="copy-btn" type="button" data-copy>Copy</button></div>
+            <pre data-lang="mbt">let m = @moonir.Module::new("jit")
+let f = @moonir.Function::new("add2", [I32, I32], I32)
+let sum = f.emit(0, Add(f.param(0), f.param(1), I32))
+let _ = f.emit(0, Ret(Some(sum)))
+m.add_function(f)
+let jit = try! @moonir.TieredJit::new(m, @moonir.X64Backend::new(), tier_threshold=3)
+let a = try! jit.call_i32("add2", [1, 2][:])
+let b = try! jit.call_i32("add2", [3, 4][:])
+let c = try! jit.call_i32("add2", [5, 6][:])
+println("tiered: " + a.to_string() + ", " + b.to_string() + ", " + c.to_string() + " up=" + jit.is_tiered_up("add2").to_string())
+let ctx = @llvm.LlvmContext::create()
+let lm = ctx.create_module("builder")
+let g = lm.add_function("inc", [I32], I32)
+let builder = ctx.create_builder(g)
+let one = builder.build_const_i32(1)
+let inc = builder.build_int_add(g.param(0), one)
+let _ = builder.build_ret(Some(inc))
+println("llvm_builder_ok = " + lm.verify().to_string() + ", modules = " + ctx.module_count().to_string())</pre>
+          </div>
+          <div class="out-frame">
+            <div class="frame-bar is-out"><span class="frame-left">Printout &middot; native run</span></div>
+            <pre data-lang="text">tiered: 3, 7, 11 up=true
+llvm_builder_ok = true, modules = 1</pre>
+          </div>
+          <div class="callout"><strong>Next stop.</strong> The <a href="./workbench.html">workbench</a> runs the same pipeline in your browser with editable decks and pass switches; the <a href="./api.html">API reference</a> lists every exported declaration across all eleven packages.</div>
+        </section>
+      </div>
+    </div>
+  </div>
+</main>
+
+<footer class="site-foot">
+  <div class="foot-tractor" aria-hidden="true"></div>
+  <div class="wrap">
+    <div class="foot-main">
+      <div class="foot-brand">
+        <img src="assets/logo.svg" alt="" width="38" height="38">
+        <div>
+          <strong>moonir</strong>
+          <p>A portable SSA compiler core for MoonBit: typed IR, optimising passes, register machine, and emitters for Wasm, LLVM IR and native objects.</p>
+        </div>
+      </div>
+      <div class="foot-links">
+        <a href="./index.html">Home</a>
+        <a href="./guide.html">Guide</a>
+        <a href="./api.html">API reference</a>
+        <a href="./workbench.html">Workbench</a>
+        <a href="https://mooncakes.io/docs/moonbitstack/moonir">Mooncakes</a>
+        <a href="https://github.com/moonbitstack/moonir">GitHub repository</a>
+      </div>
+    </div>
+    <div class="foot-stamp"><span>End of listing</span><span>Sheet 02 of 04 &middot; moonir</span></div>
+  </div>
+</footer>
+</body>
+</html>

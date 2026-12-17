@@ -1,0 +1,15 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "moonbitstack/moonir/examples/browser"
+
+// Values
+pub fn moonir_presets() -> String
+
+pub fn moonir_run(String, String, String) -> String
+
+// Errors
+
+// Types and methods
+
+// Type aliases
+
+// Traits
