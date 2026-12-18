@@ -1,11 +1,10 @@
-/* API card catalog filter: narrows rendered entries client-side. */
+/* API card catalog: client-side filter and package-register scroll spy. */
 (function () {
   "use strict";
 
   var input = document.getElementById("api-filter");
   var shown = document.getElementById("api-shown");
   var empty = document.getElementById("api-empty");
-  if (!input) return;
 
   var entries = Array.prototype.slice.call(document.querySelectorAll(".api-entry"));
   var chips = Array.prototype.slice.call(document.querySelectorAll(".api-reexport"));
@@ -16,7 +15,7 @@
   }
 
   function apply() {
-    var query = input.value.trim().toLowerCase();
+    var query = input ? input.value.trim().toLowerCase() : "";
     var visible = 0;
 
     for (var i = 0; i < entries.length; i++) {
@@ -48,6 +47,48 @@
     if (empty) empty.classList.toggle("is-visible", visible === 0);
   }
 
-  input.addEventListener("input", apply);
-  apply();
+  if (input) {
+    input.addEventListener("input", apply);
+    apply();
+  }
+
+  /* Package register tracks the band in view. */
+  var bandLinks = Array.prototype.slice.call(document.querySelectorAll(".api-band-title"));
+  var pairs = [];
+  for (var n = 0; n < bandLinks.length; n++) {
+    var href = bandLinks[n].getAttribute("href") || "";
+    if (href.charAt(0) !== "#") continue;
+    var target = document.getElementById(href.slice(1));
+    if (target) pairs.push({ link: bandLinks[n], target: target });
+  }
+  if (pairs.length) {
+    var ticking = false;
+    function updateSpy() {
+      ticking = false;
+      var threshold = window.innerHeight * 0.3;
+      var current = 0;
+      for (var p = 0; p < pairs.length; p++) {
+        if (pairs[p].target.getBoundingClientRect().top <= threshold) {
+          current = p;
+        }
+      }
+      if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4) {
+        current = pairs.length - 1;
+      }
+      for (var q = 0; q < pairs.length; q++) {
+        pairs[q].link.classList.toggle("is-current", q === current);
+      }
+    }
+    window.addEventListener(
+      "scroll",
+      function () {
+        if (ticking) return;
+        ticking = true;
+        window.requestAnimationFrame(updateSpy);
+      },
+      { passive: true }
+    );
+    window.addEventListener("resize", updateSpy, { passive: true });
+    updateSpy();
+  }
 })();

@@ -1,5 +1,5 @@
-/* Live proof pull on the home page: calls the compiled moonir engine
-   (docs/engine/moonir.js) and prints a real pass/eval/emit summary. */
+/* Home page behaviour: live proof pull from the compiled moonir engine,
+   proofreader notes on the SSA listing, and the Wasm section highlighter. */
 (function () {
   "use strict";
 
@@ -9,6 +9,8 @@
   var tabs = document.querySelectorAll("#hero-presets [data-preset]");
   var o3 = document.getElementById("hero-o3");
   var o3State = o3 ? o3.parentNode.querySelector(".state") : null;
+  var stamp = document.getElementById("hero-stamp");
+  var verdict = document.getElementById("hero-verdict");
   var presets = [];
   var activeId = "add_mul";
   var engine = null;
@@ -21,6 +23,15 @@
     if (!led) return;
     led.dataset.state = state;
     led.textContent = text;
+  }
+
+  function setStamp(text, tone) {
+    if (!stamp) return;
+    stamp.textContent = text;
+    stamp.className = "stamp " + tone;
+    stamp.classList.remove("is-pop");
+    void stamp.offsetWidth;
+    stamp.classList.add("is-pop");
   }
 
   function activePreset() {
@@ -37,15 +48,25 @@
     if (argsOut) argsOut.textContent = sampleArgs(activeId);
   }
 
-  function showMessage(text) {
-    if (listing) listing.textContent = text;
+  function showMessage(text, paint) {
+    if (!listing) return;
+    if (paint && window.moonirInk) {
+      window.moonirInk.fillBlock(listing, text);
+    } else {
+      listing.textContent = text;
+    }
+    listing.classList.remove("is-printing");
+    void listing.offsetWidth;
+    listing.classList.add("is-printing");
   }
 
   function render(result) {
     var preset = activePreset();
     if (!result.ok) {
       setLed("err", "Deck refused");
-      showMessage(result.error || "The deck could not be parsed.");
+      setStamp("REFUSED", "is-danger");
+      if (verdict) verdict.textContent = result.error || "deck could not be parsed";
+      showMessage(result.error || "The deck could not be parsed.", false);
       return;
     }
     var lines = [];
@@ -82,10 +103,21 @@
       "regalloc: " + result.regalloc.assigned.length + " values, " +
       result.regalloc.spilled.length + " spilled, verified=" + result.regalloc.verified
     );
-    showMessage(lines.join("\n"));
-    if (evalOk && result.llvm_valid && result.regalloc.verified) {
+    showMessage(lines.join("\n"), true);
+    if (verdict) {
+      verdict.textContent =
+        result.function + " · [" + result.args.join(", ") + "] · " +
+        result.switches.length + "/7 passes";
+    }
+    var coreOk = evalOk && result.llvm_valid && result.regalloc.verified;
+    if (coreOk && result.wasm_ok) {
+      setStamp("VERIFIED", "is-ok");
       setLed("ok", "Proof pull clean");
+    } else if (coreOk) {
+      setStamp("IR MATCH", "is-warn");
+      setLed("ok", "IR matches · Wasm refused");
     } else {
+      setStamp("CHECK", "is-danger");
       setLed("err", "Check listing");
     }
   }
@@ -98,7 +130,8 @@
       render(JSON.parse(engine.moonir_run(preset.source, flags, sampleArgs(activeId))));
     } catch (err) {
       setLed("err", "Engine error");
-      showMessage("The engine raised: " + (err && err.message ? err.message : String(err)));
+      setStamp("ERROR", "is-danger");
+      showMessage("The engine raised: " + (err && err.message ? err.message : String(err)), false);
     }
   }
 
@@ -119,7 +152,140 @@
     }
   }
 
+  /* ---- proofreader notes on the anatomy specimen --------------------- */
+
+  var NOTES = {
+    slot: {
+      title: "Value id",
+      code: "%2",
+      text: "Function::emit appends the instruction to the function arena and returns its slot. %2 is the SSA value this line defines; wording and formatting never enter the IR.",
+      kind: "arena slot 2",
+      ref: "one definition"
+    },
+    opcode: {
+      title: "Opcode",
+      code: "add",
+      text: "The opcode is an Inst variant, here Inst::Add(a, b, I32). Passes match on these variants directly, and the verifier checks their operands before a pipeline runs.",
+      kind: "Inst::Add",
+      ref: "result Type::I32"
+    },
+    operand: {
+      title: "Operand",
+      code: "%a",
+      text: "Parameters own the first arena slots in declaration order, so f.param(0) is %a. Every operand must name a value that dominates its use.",
+      kind: "f.param(0)",
+      ref: "block argument"
+    },
+    type: {
+      title: "Result type",
+      code: "i32",
+      text: "Each instruction carries its result type. verify_function rejects mismatched operand types with Refused::TypeMismatch before optimisation or emission.",
+      kind: "Type::I32",
+      ref: "Refused::TypeMismatch guarded"
+    },
+    term: {
+      title: "Terminator",
+      code: "ret",
+      text: "Every basic block ends in exactly one terminator. Ret(Some(%4)) closes the block, and the Wasm, LLVM and ISA backends each lower that shape in their own vocabulary.",
+      kind: "Inst::Ret(Some(%4))",
+      ref: "block boundary"
+    }
+  };
+
+  function initAnatomy() {
+    var paper = document.querySelector(".anatomy-paper");
+    if (!paper) return;
+    var tokens = paper.querySelectorAll(".tok[data-term]");
+    var title = document.getElementById("anatomy-title");
+    var text = document.getElementById("anatomy-text");
+    var kind = document.getElementById("anatomy-kind");
+    var ref = document.getElementById("anatomy-ref");
+
+    function select(token) {
+      var key = token.getAttribute("data-term");
+      var note = NOTES[key];
+      if (!note) return;
+      for (var i = 0; i < tokens.length; i++) {
+        var on = tokens[i] === token;
+        tokens[i].classList.toggle("is-active", on);
+        tokens[i].setAttribute("aria-pressed", on ? "true" : "false");
+      }
+      if (title) {
+        while (title.firstChild) title.removeChild(title.firstChild);
+        title.appendChild(document.createTextNode(note.title + " "));
+        var code = document.createElement("code");
+        code.textContent = note.code;
+        title.appendChild(code);
+      }
+      if (text) text.textContent = note.text;
+      if (kind) kind.textContent = note.kind;
+      if (ref) ref.textContent = note.ref;
+    }
+
+    for (var t = 0; t < tokens.length; t++) {
+      tokens[t].addEventListener("click", function (event) {
+        select(event.currentTarget);
+      });
+      tokens[t].addEventListener("mouseenter", function (event) {
+        select(event.currentTarget);
+      });
+    }
+    if (tokens.length) select(tokens[0]);
+  }
+
+  /* ---- Wasm byte dump section highlighter --------------------------- */
+
+  function initDumpLegend() {
+    var dump = document.getElementById("wasm-dump");
+    var legend = document.getElementById("dump-legend");
+    if (!dump || !legend) return;
+    var keys = legend.querySelectorAll(".dump-key[data-sec]");
+    var help = document.getElementById("dump-help");
+    var baseHelp = help ? help.textContent : "";
+    var active = "";
+
+    function clear() {
+      active = "";
+      dump.classList.remove("has-focus");
+      for (var b = 0; b < keys.length; b++) keys[b].setAttribute("aria-pressed", "false");
+      var bytes = dump.querySelectorAll(".bx");
+      for (var i = 0; i < bytes.length; i++) bytes[i].classList.remove("is-lit");
+      if (help) help.textContent = baseHelp;
+    }
+
+    function pick(sec, label) {
+      active = sec;
+      dump.classList.add("has-focus");
+      var count = 0;
+      var bytes = dump.querySelectorAll(".bx");
+      for (var i = 0; i < bytes.length; i++) {
+        var on = bytes[i].getAttribute("data-sec") === sec;
+        bytes[i].classList.toggle("is-lit", on);
+        if (on) count += 1;
+      }
+      for (var k = 0; k < keys.length; k++) {
+        keys[k].setAttribute("aria-pressed", keys[k].getAttribute("data-sec") === sec ? "true" : "false");
+      }
+      if (help) help.textContent = "Isolating " + label + " section · " + count + " bytes highlighted. Click again to show the whole module.";
+    }
+
+    for (var i = 0; i < keys.length; i++) {
+      keys[i].addEventListener("click", function (event) {
+        var button = event.currentTarget;
+        var sec = button.getAttribute("data-sec");
+        var label = button.getAttribute("data-label") || sec;
+        if (active === sec) {
+          clear();
+        } else {
+          pick(sec, label);
+        }
+      });
+    }
+  }
+
   function boot() {
+    initAnatomy();
+    initDumpLegend();
     if (!listing || !window.fetch) return;
     var url = new URL("../engine/moonir.js", import.meta.url).href;
     import(url).then(
@@ -129,7 +295,9 @@
           presets = JSON.parse(mod.moonir_presets());
         } catch (err) {
           setLed("err", "Bad preset table");
-          showMessage("moonir_presets returned unreadable JSON.");
+          setStamp("FAULT", "is-danger");
+          if (verdict) verdict.textContent = "moonir_presets returned unreadable JSON";
+          showMessage("moonir_presets returned unreadable JSON.", false);
           return;
         }
         paintTabs();
@@ -138,13 +306,16 @@
       },
       function () {
         setLed("err", "Engine missing");
+        setStamp("NO ENGINE", "is-danger");
+        if (verdict) verdict.textContent = "docs/engine/moonir.js not built";
         showMessage(
           "docs/engine/moonir.js is not built locally.\n" +
           "Run:\n" +
           "  moon build --target js --release src/examples/browser\n" +
           "  mkdir -p docs/engine\n" +
           "  cp _build/js/release/build/examples/browser/browser.js docs/engine/moonir.js\n" +
-          "The Docs workflow does this automatically."
+          "The Docs workflow does this automatically.",
+          false
         );
         wire();
       }

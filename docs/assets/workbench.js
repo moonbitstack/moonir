@@ -78,7 +78,7 @@
   }
 
   function appendTokens(parent, text) {
-    var pattern = /(%[A-Za-z0-9_]+)|([A-Za-z_][A-Za-z0-9_.]*)|(\s+)|([^A-Za-z0-9_\s%]+)/g;
+    var pattern = /(%[A-Za-z0-9_]+)|(0x[0-9a-fA-F]+|\b\d+\b)|([A-Za-z_][A-Za-z0-9_.]*)|(\s+)|([^A-Za-z0-9_\s%]+)/g;
     var match;
     while ((match = pattern.exec(text)) !== null) {
       var piece = match[0];
@@ -87,12 +87,17 @@
         valueSpan.className = "lv";
         valueSpan.textContent = piece;
         parent.appendChild(valueSpan);
-      } else if (match[2] && KEYWORDS[piece]) {
+      } else if (match[2]) {
+        var numSpan = document.createElement("span");
+        numSpan.className = "lnum";
+        numSpan.textContent = piece;
+        parent.appendChild(numSpan);
+      } else if (match[3] && KEYWORDS[piece]) {
         var opSpan = document.createElement("span");
         opSpan.className = "lop";
         opSpan.textContent = piece;
         parent.appendChild(opSpan);
-      } else if (match[2] && TYPES[piece]) {
+      } else if (match[3] && TYPES[piece]) {
         var tySpan = document.createElement("span");
         tySpan.className = "lty";
         tySpan.textContent = piece;

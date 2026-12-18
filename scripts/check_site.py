@@ -117,6 +117,20 @@ def check_css() -> None:
     require('data-theme="dark"' in css or "[data-theme=\"dark\"]" in css, "site.css: missing dark theme")
     require("prefers-color-scheme: dark" in css, "site.css: missing dark fallback")
     require("color-mix(" in css, "site.css: missing color-mix usage")
+    for token in (
+        ".anatomy",
+        ".pass-tape",
+        ".sheet-index",
+        ".dump-key",
+        ".byte-dump",
+        ".ticket-stack",
+        ".foot-colophon",
+        ".anatomy-paper",
+        ".margin-note",
+    ):
+        require(token in css, f"site.css: missing {token} styling")
+    require("is-printing" in css, "site.css: missing proof listing reprint animation")
+    require("prefers-reduced-motion: reduce" in css, "site.css: missing reduced-motion rule for new motion")
 
     outside = strip_block(css, "@supports not selector(::-webkit-scrollbar)")
     for token in ("scrollbar-width", "scrollbar-color"):
@@ -149,6 +163,9 @@ def check_assets() -> None:
     require("viewBox=" in logo, "logo.svg: missing viewBox")
     require("<path" in logo, "logo.svg: missing vector path")
     require("<mask" in logo, "logo.svg: expected punched-hole mask")
+    require("<linearGradient" in logo, "logo.svg: expected gradient ribbon")
+    require("<circle" in logo and 'r="4.9"' in logo, "logo.svg: expected gold phi bead")
+    require("M28 108" in logo, "logo.svg: expected ribbon loop path")
     require("<rect" not in logo, "logo.svg: must not use a box container")
     require("<image" not in logo, "logo.svg: must be vector shapes only")
 
@@ -169,13 +186,37 @@ def check_assets() -> None:
         require(token in theme, f"theme.js: missing {token}")
 
     site = read(ASSETS / "site.js")
-    for token in ("at-top", "dragstart", "preventDefault", "ctrlKey", "metaKey", "selectNodeContents", "data-copy"):
+    for token in (
+        "at-top",
+        "dragstart",
+        "preventDefault",
+        "ctrlKey",
+        "metaKey",
+        "selectNodeContents",
+        "data-copy",
+        "moonirInk",
+        "data-ink",
+        "trackSections",
+        ".sheet-index a",
+        ".rail-list a",
+        "is-current",
+    ):
         require(token in site, f"site.js: missing {token}")
 
     home = read(ASSETS / "home.js")
-    for token in ("../engine/moonir.js", "moonir_run", "moonir_presets", "moonir_run("):
+    for token in (
+        "../engine/moonir.js",
+        "moonir_run",
+        "moonir_presets",
+        "moonir_run(",
+        "hero-stamp",
+        "anatomy-title",
+        "dump-legend",
+        "is-printing",
+    ):
         require(token in home, f"home.js: missing {token}")
     require("moonir_run(" in home, "home.js: must call the compiled engine")
+    require("VERIFIED" in home and "IR MATCH" in home, "home.js: missing verdict stamps")
 
     workbench = read(ASSETS / "workbench.js")
     for token in (
@@ -190,6 +231,7 @@ def check_assets() -> None:
 
     api_js = read(ASSETS / "api.js")
     require("api-filter" in api_js, "api.js: missing filter wiring")
+    require("api-band-title" in api_js and "is-current" in api_js, "api.js: missing package scroll spy")
 
 
 def check_pages() -> None:
@@ -238,6 +280,7 @@ def check_pages() -> None:
             f"docs/{name}: footer missing Mooncakes link",
         )
         require("mailto:" not in text, f"docs/{name}: unexpected mailto link")
+        require("foot-colophon" in footer, f"docs/{name}: footer missing colophon")
 
         for state in ("system", "light", "dark", "scheduled"):
             require(
@@ -267,14 +310,37 @@ def check_pages() -> None:
     for token in (
         "assets/home.js",
         "job-ticket",
+        "ticket-stack",
         "hero-presets",
+        "hero-stamp",
+        "hero-verdict",
         "rack-mem2reg",
         "rack-egraph",
         "rack-licm",
         "rack-regalloc",
+        "pass-tape",
+        "anatomy",
+        "data-term=\"slot\"",
+        "data-term=\"opcode\"",
+        "data-term=\"operand\"",
+        "data-term=\"type\"",
+        "data-term=\"term\"",
+        "margin-note",
         "ledger",
+        "ledger-feed",
+        "wasm-dump",
+        "dump-legend",
+        "data-sec=\"type\"",
+        "data-sec=\"code\"",
+        "sheet-index",
+        "foot-colophon",
+        'data-ink',
     ):
         require(token in index, f"index.html: missing {token}")
+    require(index.count('class="tok ') == 6, "index.html: expected six live anatomy tokens")
+    require(index.count('class="dump-line"') == 3, "index.html: expected three byte-dump rows")
+    require(index.count('class="bx ') == 48, "index.html: expected 48 span-wrapped Wasm bytes")
+    require(index.count("sheet-index") >= 1 and index.count('href="#anatomy"') >= 1, "index.html: missing sheet index links")
     require(
         re.search(r'<pre[^>]*data-lang="mbt"', index) is not None,
         "index.html: missing compile-checked code block",
