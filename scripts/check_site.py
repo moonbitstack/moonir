@@ -132,6 +132,22 @@ def check_css() -> None:
     require("is-printing" in css, "site.css: missing proof listing reprint animation")
     require("prefers-reduced-motion: reduce" in css, "site.css: missing reduced-motion rule for new motion")
 
+    # The tractor-hole strips are punched into the sheet and scroll with it.
+    edge = re.search(r"body::before,\s*body::after\s*\{([^}]*)\}", css)
+    require(edge is not None, "site.css: missing paper-edge strip rule")
+    require(
+        "position: absolute" in edge.group(1),
+        "site.css: paper-edge strips must be absolute so they scroll with the sheet",
+    )
+    require(
+        "position: fixed" not in edge.group(1),
+        "site.css: paper-edge strips must not be fixed to the viewport",
+    )
+    require(
+        re.search(r"(?:^|\n)body\s*\{[^}]*position:\s*relative", css) is not None,
+        "site.css: body must be positioned so the edge strips span the sheet",
+    )
+
     outside = strip_block(css, "@supports not selector(::-webkit-scrollbar)")
     for token in ("scrollbar-width", "scrollbar-color"):
         require(
