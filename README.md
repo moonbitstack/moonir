@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/assets/logo.svg" width="96" height="96" alt="moonir logo: a looped punch ribbon through a gold phi node">
+  <img src="docs/assets/logo.svg" width="96" height="96" alt="moonir logo: a hand-brushed ir with a red-pencil dot and underline on a torn, ruled listing slip">
 </p>
 
 <h1 align="center">moonir</h1>
