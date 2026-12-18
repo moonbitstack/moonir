@@ -175,16 +175,18 @@ b {
 
 /* --- paper edges ------------------------------------------------------- */
 
+/* The sheet carries its own punched margin and scrolls; the sticky header is a
+   separate fixed slip and carries a matching pair so its holes never scroll. */
 body::before,
-body::after {
+body::after,
+.deck-head::before,
+.deck-head::after {
   content: "";
   display: none;
-  /* Punched into the sheet, not the viewport: the strips scroll with the deck. */
   position: absolute;
   top: 0;
   bottom: 0;
   width: 30px;
-  z-index: 30;
   pointer-events: none;
   background:
     radial-gradient(circle at 15px 14px, var(--paper-lo) 0 4.2px, color-mix(in srgb, var(--ink) 34%, transparent) 4.2px 5.1px, transparent 5.4px) 0 0 / 30px 28px repeat-y,
@@ -192,13 +194,25 @@ body::after {
   opacity: 0.9;
 }
 
-body::before {
+body::before,
+.deck-head::before {
   left: 0;
 }
 
-body::after {
+body::after,
+.deck-head::after {
   right: 0;
   transform: scaleX(-1);
+}
+
+body::before,
+body::after {
+  z-index: 15;
+}
+
+.deck-head::before,
+.deck-head::after {
+  z-index: 0;
 }
 
 /* --- shared atoms ------------------------------------------------------ */
@@ -2560,7 +2574,9 @@ p {
 /* Tractor-hole paper edges only when the viewport leaves room beside the sheet. */
 @media (width >= 1320px) {
   body::before,
-  body::after {
+  body::after,
+  .deck-head::before,
+  .deck-head::after {
     display: block;
   }
 }
