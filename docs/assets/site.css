@@ -713,9 +713,9 @@ p {
 }
 
 .hero h1 {
-  margin: 1.1rem 0 1.1rem;
+  margin: 1.1rem 0 1.35rem;
   font-size: clamp(3.4rem, 8.2vw, 7.4rem);
-  line-height: 0.86;
+  line-height: 0.92;
   letter-spacing: -0.02em;
 }
 
