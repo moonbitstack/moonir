@@ -34,9 +34,9 @@ pub(open) trait HostEnv {
 ///|
 /// Default host environment supporting registered host callbacks and safepoint
 /// counting.
-pub struct DefaultHostEnv {
-  priv fns : Map[String, (ArrayView[Int64]) -> Int64 raise VmError]
-  priv mut safepoints : Int32
+struct DefaultHostEnv {
+  fns : Map[String, (ArrayView[Int64]) -> Int64 raise VmError]
+  mut safepoints : Int32
 }
 
 ///|
@@ -237,13 +237,13 @@ fn compile_ir_func(func : @ir.Function) -> CompiledFunc {
 
 ///|
 /// Embeddable deterministic 64-bit register VM executing `@ir.Module`.
-pub struct RegisterVm {
-  priv funcs : Map[String, CompiledFunc]
-  priv config : VmConfig
-  priv mem : Array[Int64]
-  priv mut alloc_ptr : Int32
-  priv mut fuel_left : Int64
-  priv mut ticks : Int32
+struct RegisterVm {
+  funcs : Map[String, CompiledFunc]
+  config : VmConfig
+  mem : Array[Int64]
+  mut alloc_ptr : Int32
+  mut fuel_left : Int64
+  mut ticks : Int32
 }
 
 ///|
@@ -488,12 +488,12 @@ pub fn RegisterVm::call_i32(
 
 ///|
 /// DAP-compatible single-step breakpoint debugger over a compiled IR function.
-pub struct DebugSession {
-  priv cf : CompiledFunc
-  priv regs : Array[Int64]
-  priv mut pc : Int32
-  priv mut finished : Bool
-  priv breakpoints : Map[Int32, Bool]
+struct DebugSession {
+  cf : CompiledFunc
+  regs : Array[Int64]
+  mut pc : Int32
+  mut finished : Bool
+  breakpoints : Map[Int32, Bool]
 }
 
 ///|

@@ -1,4 +1,4 @@
-// Generated using `moon info`, DON'T EDIT IT
+// Generated file, DON'T EDIT IT
 package "moonbitstack/moonir/sema"
 
 import {
@@ -31,9 +31,7 @@ pub fn ConstDomain::eval_add(Self, Self) -> Self
 pub fn ConstDomain::eval_mul(Self, Self) -> Self
 pub impl Lattice for ConstDomain
 
-pub struct DatalogDb {
-  // private fields
-}
+type DatalogDb
 pub fn DatalogDb::add_copy_rule(Self, String, String) -> Unit
 pub fn DatalogDb::add_fact(Self, String, String, String) -> Bool
 pub fn DatalogDb::add_transitive_rule(Self, String, String, String) -> Unit
@@ -66,17 +64,13 @@ pub fn KnownBitsDomain::from_const(UInt64) -> Self
 pub fn KnownBitsDomain::is_bit_known(Self, Int32) -> Bool
 pub impl Lattice for KnownBitsDomain
 
-pub struct QueryDb[V] {
-  // private fields
-}
+type QueryDb[V]
 pub fn[V] QueryDb::new() -> Self[V]
 pub fn[V] QueryDb::query(Self[V], String, () -> V) -> (V, Bool)
 pub fn[V] QueryDb::revision(Self[V]) -> Int64
 pub fn[V] QueryDb::set_input(Self[V], String, String) -> Unit
 
-pub struct ScopeGraph {
-  // private fields
-}
+type ScopeGraph
 pub fn ScopeGraph::add_import(Self, Int32, Int32) -> Unit
 pub fn ScopeGraph::bind(Self, Int32, String, SymbolKind, ty_id? : Int32) -> Int32 raise SemaError
 pub fn ScopeGraph::new() -> Self
@@ -120,9 +114,7 @@ pub(all) enum TaintDomain {
 }
 pub impl Lattice for TaintDomain
 
-pub struct Unifier {
-  // private fields
-}
+type Unifier
 pub fn Unifier::fresh_var(Self) -> SemaType
 pub fn Unifier::new() -> Self
 pub fn Unifier::resolve(Self, SemaType) -> SemaType

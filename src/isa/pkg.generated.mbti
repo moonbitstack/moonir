@@ -1,4 +1,4 @@
-// Generated using `moon info`, DON'T EDIT IT
+// Generated file, DON'T EDIT IT
 package "moonbitstack/moonir/isa"
 
 import {
@@ -57,9 +57,7 @@ pub(all) struct SymbolDef {
   size : Int32
 }
 
-pub struct TieredJit {
-  // private fields
-}
+type TieredJit
 pub fn TieredJit::call_i32(Self, String, ArrayView[Int32]) -> Int32 raise @vm.VmError
 pub fn TieredJit::compiled_of(Self, String) -> CompiledModule?
 pub fn TieredJit::is_tiered_up(Self, String) -> Bool

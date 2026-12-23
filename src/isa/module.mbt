@@ -196,13 +196,13 @@ pub fn verify_regalloc(
 ///|
 /// Tiered execution engine: runs Tier-0 `@vm.RegisterVm`, tracks hotness per
 /// function, and promotes hot functions through `PassPipeline::o2()` + `isa`.
-pub struct TieredJit {
-  priv mod : @ir.Module
-  priv backend : &CodegenBackend
-  priv threshold : Int32
-  priv vm : @vm.RegisterVm
-  priv counts : Map[String, Int32]
-  priv compiled : Map[String, CompiledModule]
+struct TieredJit {
+  mod : @ir.Module
+  backend : &CodegenBackend
+  threshold : Int32
+  vm : @vm.RegisterVm
+  counts : Map[String, Int32]
+  compiled : Map[String, CompiledModule]
 }
 
 ///|

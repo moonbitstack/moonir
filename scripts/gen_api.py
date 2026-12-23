@@ -103,8 +103,8 @@ PACKAGES = [
 ]
 
 FN_LINE = re.compile(r"^pub fn(?:\[[^\]]*\])?\s+([A-Za-z_]\w*)(?:::(\w+))?\b")
-BLOCK_LINE = re.compile(r"^pub(?:\((?:all|open)\))?\s+(struct|enum|suberror|trait)\s+(\w+)\b")
-TYPE_LINE = re.compile(r"^pub\s+type\s+(\w+)\b")
+BLOCK_LINE = re.compile(r"^(?:pub(?:\((?:all|open)\))?\s+)?(struct|enum|suberror|trait|type)\s+(\w+)\b")
+TYPE_LINE = re.compile(r"^(?:pub\s+)?type\s+(\w+)\b")
 USING_LINE = re.compile(r"^pub using @(\w+)\s*\{(.*)\}\s*$")
 
 
@@ -151,7 +151,7 @@ def source_docs(pkg_dir: pathlib.Path) -> dict[str, str]:
             if stripped.startswith("#") or not stripped:
                 continue
             match = re.match(
-                r"^pub(?:\((?:all|open)\))?\s+(?:fn(?:\[[^\]]*\])?\s+)?([A-Za-z_]\w*(?:::[A-Za-z_]\w*)?)\b",
+                r"^(?:pub(?:\((?:all|open)\))?\s+)?(?:fn(?:\[[^\]]*\])?\s+|struct\s+|enum\s+|suberror\s+|trait\s+|type\s+)?([A-Za-z_]\w*(?:::[A-Za-z_]\w*)?)\b",
                 stripped,
             )
             if match and pending:

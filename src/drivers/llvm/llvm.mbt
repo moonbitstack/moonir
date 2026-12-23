@@ -3,8 +3,8 @@
 
 ///|
 /// `inkwell`-inspired lifetime-scoped LLVM Context.
-pub struct LlvmContext {
-  priv mut next_mod_id : Int32
+struct LlvmContext {
+  mut next_mod_id : Int32
 }
 
 ///|
@@ -19,8 +19,8 @@ pub fn LlvmContext::module_count(self : LlvmContext) -> Int32 {
 
 ///|
 /// Typed LLVM Module backed by `@ir.Module` and verified LLVM IR `.ll` emission.
-pub struct LlvmModule {
-  priv ir_mod : @ir.Module
+struct LlvmModule {
+  ir_mod : @ir.Module
 }
 
 ///|
@@ -70,9 +70,9 @@ pub fn LlvmModule::print_to_string(self : LlvmModule) -> String {
 
 ///|
 /// Typed IRBuilder mirroring `inkwell::builder::Builder`.
-pub struct LlvmBuilder {
-  priv func : @ir.Function
-  priv mut block : @ir.BlockId
+struct LlvmBuilder {
+  func : @ir.Function
+  mut block : @ir.BlockId
 }
 
 ///|

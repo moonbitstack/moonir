@@ -435,11 +435,11 @@ def mbti_files() -> list[pathlib.Path]:
 def public_items(mbti: pathlib.Path) -> list[str]:
     items: list[str] = []
     for line in read(mbti).splitlines():
-        match = re.match(r"pub(?:\((?:all|open)\))?\s+(?:struct|enum|suberror|trait)\s+(\w+)", line)
+        match = re.match(r"(?:pub(?:\((?:all|open)\))?\s+)?(?:struct|enum|suberror|trait)\s+(\w+)", line)
         if match:
             items.append(match.group(1))
             continue
-        match = re.match(r"pub\s+type\s+(\w+)", line)
+        match = re.match(r"(?:pub\s+)?type\s+(\w+)", line)
         if match:
             items.append(match.group(1))
             continue
@@ -470,7 +470,7 @@ def check_api() -> None:
     # Every field, variant and trait method declared inside a type block in
     # every interface file has to appear inside the rendered page.
     block_re = re.compile(
-        r"^pub(?:\((?:all|open)\))?\s+(?:struct|enum|suberror|trait)\s+\w+.*\{$"
+        r"^(?:pub(?:\((?:all|open)\))?\s+)?(?:struct|enum|suberror|trait|type)\s+\w+.*\{$"
     )
     for mbti in mbti_files():
         in_block = False

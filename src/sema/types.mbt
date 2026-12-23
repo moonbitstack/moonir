@@ -38,10 +38,10 @@ pub(all) enum SemaType {
 
 ///|
 /// Hindley-Milner type unifier with occurs-check and rollback snapshots.
-pub struct Unifier {
-  priv mut next_var : Int32
-  priv bindings : Map[Int32, SemaType]
-  priv trail : Array[Int32]
+struct Unifier {
+  mut next_var : Int32
+  bindings : Map[Int32, SemaType]
+  trail : Array[Int32]
 }
 
 ///|

@@ -10,9 +10,9 @@ priv enum DatalogRule {
 ///|
 /// Semi-naive binary-relation Datalog engine for points-to, alias, and taint
 /// closure analysis.
-pub struct DatalogDb {
-  priv relations : Map[String, Array[(String, String)]]
-  priv rules : Array[DatalogRule]
+struct DatalogDb {
+  relations : Map[String, Array[(String, String)]]
+  rules : Array[DatalogRule]
 }
 
 ///|
@@ -127,10 +127,10 @@ pub fn DatalogDb::run_fixpoint(self : DatalogDb) -> Int32 {
 ///|
 /// Salsa-style incremental memoizing query database keyed by global input
 /// revision.
-pub struct QueryDb[V] {
-  priv mut rev : Int64
-  priv inputs : Map[String, String]
-  priv cache : Map[String, (Int64, V)]
+struct QueryDb[V] {
+  mut rev : Int64
+  inputs : Map[String, String]
+  cache : Map[String, (Int64, V)]
 }
 
 ///|

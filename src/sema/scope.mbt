@@ -29,9 +29,9 @@ priv struct ScopeNode {
 
 ///|
 /// Spoofax-inspired lexical & import Scope Graph for compiler name resolution.
-pub struct ScopeGraph {
-  priv scopes : Array[ScopeNode]
-  priv mut next_sym_id : Int32
+struct ScopeGraph {
+  scopes : Array[ScopeNode]
+  mut next_sym_id : Int32
 }
 
 ///|
