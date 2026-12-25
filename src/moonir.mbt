@@ -31,6 +31,8 @@ pub using @pass {
   type PassConfig,
   type PassPipeline,
   type SccpPass,
+  type SlpPass,
+  type SroaPass,
 }
 
 ///|
@@ -76,6 +78,7 @@ pub using @isa {
   trait CodegenBackend,
   type AArch64Backend,
   type CompiledModule,
+  type FrameState,
   type LoongArch64Backend,
   type RegAlloc,
   type Reloc,

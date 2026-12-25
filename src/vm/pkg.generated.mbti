@@ -41,6 +41,7 @@ pub fn RegisterVm::call_i32(Self, String, ArrayView[Int32], host? : &HostEnv) ->
 pub fn RegisterVm::call_i64(Self, String, ArrayView[Int64], host? : &HostEnv) -> Int64 raise VmError
 pub fn RegisterVm::new(@ir.Module, config? : VmConfig) -> Self raise VmError
 pub fn RegisterVm::remaining_fuel(Self) -> Int64
+pub fn RegisterVm::resume_from(Self, String, Int32, Map[Int32, Int64], host? : &HostEnv) -> Int64 raise VmError
 
 pub struct VmConfig {
   fuel : Int64

@@ -21,17 +21,77 @@ pub impl CodegenBackend for LoongArch64Backend with fn emit_assembly(
   _self,
   func,
 ) {
+  let regs = ["$a0", "$a1", "$a2", "$a3", "$a4", "$a5", "$a6", "$a7"]
+  let ra = allocate_registers(func, num_regs=regs.length())
+  let r = fn(v : @ir.ValueId) -> String { reg_name(regs, ra, v) }
   let sb = StringBuilder()
   sb.write_string(".globl \{func.name}\n\{func.name}:\n")
   for blk in func.blocks {
     sb.write_string(".\{blk.name}:\n")
     for vid in blk.insts {
+      let dst = r(vid)
       match func.inst_at(vid) {
-        ConstI32(c) => sb.write_string("  li.w $a0, \{c}\n")
-        Add(_, _, _) => sb.write_string("  add.w $a0, $a0, $a1\n")
-        Sub(_, _, _) => sb.write_string("  sub.w $a0, $a0, $a1\n")
-        Mul(_, _, _) => sb.write_string("  mul.w $a0, $a0, $a1\n")
-        Ret(_) => sb.write_string("  jr $ra\n")
+        ConstI32(c) => sb.write_string("  li.w \{dst}, \{c}\n")
+        ConstI64(c) => sb.write_string("  li.w \{dst}, \{c}\n")
+        Add(_, _, V128) => sb.write_string("  vadd.w $vr0, $vr0, $vr1\n")
+        Sub(_, _, V128) => sb.write_string("  vsub.w $vr0, $vr0, $vr1\n")
+        Mul(_, _, V128) => sb.write_string("  vmul.w $vr0, $vr0, $vr1\n")
+        BitAnd(_, _, V128) => sb.write_string("  vand.v $vr0, $vr0, $vr1\n")
+        BitOr(_, _, V128) => sb.write_string("  vor.v $vr0, $vr0, $vr1\n")
+        BitXor(_, _, V128) => sb.write_string("  vxor.v $vr0, $vr0, $vr1\n")
+        VecPack4(_, _, _, _) =>
+          sb.write_string("  vinsgr2vr.w $vr0, \{dst}, 0\n")
+        VecLane(_, lane) =>
+          sb.write_string("  vpickve2gr.w \{dst}, $vr0, \{lane}\n")
+        Add(a, b, _) => sb.write_string("  add.w \{dst}, \{r(a)}, \{r(b)}\n")
+        Sub(a, b, _) => sb.write_string("  sub.w \{dst}, \{r(a)}, \{r(b)}\n")
+        Mul(a, b, _) => sb.write_string("  mul.w \{dst}, \{r(a)}, \{r(b)}\n")
+        Div(a, b, _) => sb.write_string("  div.w \{dst}, \{r(a)}, \{r(b)}\n")
+        BitAnd(a, b, _) => sb.write_string("  and \{dst}, \{r(a)}, \{r(b)}\n")
+        BitOr(a, b, _) => sb.write_string("  or \{dst}, \{r(a)}, \{r(b)}\n")
+        BitXor(a, b, _) => sb.write_string("  xor \{dst}, \{r(a)}, \{r(b)}\n")
+        Shl(a, b, _) => sb.write_string("  sll.w \{dst}, \{r(a)}, \{r(b)}\n")
+        Shr(a, b, _) => sb.write_string("  sra.w \{dst}, \{r(a)}, \{r(b)}\n")
+        CmpLt(a, b, _) => sb.write_string("  slt \{dst}, \{r(a)}, \{r(b)}\n")
+        CmpEq(a, b, _) =>
+          sb.write_string(
+            "  xor \{dst}, \{r(a)}, \{r(b)}\n  sltui \{dst}, \{dst}, 1\n",
+          )
+        CmpLe(a, b, _) =>
+          sb.write_string(
+            "  slt \{dst}, \{r(b)}, \{r(a)}\n  xori \{dst}, \{dst}, 1\n",
+          )
+        CmpGt(a, b, _) => sb.write_string("  slt \{dst}, \{r(b)}, \{r(a)}\n")
+        CmpNe(a, b, _) =>
+          sb.write_string(
+            "  xor \{dst}, \{r(a)}, \{r(b)}\n  sltu \{dst}, $zero, \{dst}\n",
+          )
+        Select(c, a, b, _) =>
+          sb.write_string(
+            "  maskeqz $t0, \{r(a)}, \{r(c)}\n  masknez $t1, \{r(b)}, \{r(c)}\n  or \{dst}, $t0, $t1\n",
+          )
+        Load(p, _) => sb.write_string("  ld.w \{dst}, \{r(p)}, 0\n")
+        Store(p, v) => sb.write_string("  st.w \{r(v)}, \{r(p)}, 0\n")
+        Call(callee~, ..) => sb.write_string("  bl \{callee}\n")
+        TailCall(callee~, ..) => sb.write_string("  b \{callee}\n")
+        Invoke(callee~, normal~, unwind~, ..) =>
+          sb.write_string(
+            "  bl \{callee}\n  b .\{func.blocks[normal].name} # unwind: .\{func.blocks[unwind].name}\n",
+          )
+        LandingPad(..) => sb.write_string("  move \{dst}, $a0 # landingpad\n")
+        Br(t) | BrArgs(t, _) => sb.write_string("  b .\{func.blocks[t].name}\n")
+        CondBr(c, t1, t2) | CondBrArgs(c, t1, _, t2, _) =>
+          sb.write_string(
+            "  bnez \{r(c)}, .\{func.blocks[t1].name}\n  b .\{func.blocks[t2].name}\n",
+          )
+        Ret(Some(v)) => {
+          let src = r(v)
+          if src != "$a0" {
+            sb.write_string("  move $a0, \{src}\n")
+          }
+          sb.write_string("  jr $ra\n")
+        }
+        Ret(None) => sb.write_string("  jr $ra\n")
         _ => ()
       }
     }
@@ -194,8 +254,20 @@ pub fn verify_regalloc(
 }
 
 ///|
+/// Snapshot of a live execution frame used for on-stack replacement (OSR)
+/// and deoptimization from Tier-1 JIT back into Tier-0 `@vm.RegisterVm`.
+pub(all) struct FrameState {
+  func : String
+  block : @ir.BlockId
+  pc : Int32
+  locals : Map[@ir.ValueId, Int64]
+  reason : String
+}
+
+///|
 /// Tiered execution engine: runs Tier-0 `@vm.RegisterVm`, tracks hotness per
-/// function, and promotes hot functions through `PassPipeline::o2()` + `isa`.
+/// function, promotes hot functions through `PassPipeline::o2()` + `isa`, and
+/// supports OSR entry plus `FrameState` deoptimization back to Tier-0 VM.
 struct TieredJit {
   mod : @ir.Module
   backend : &CodegenBackend
@@ -203,6 +275,8 @@ struct TieredJit {
   vm : @vm.RegisterVm
   counts : Map[String, Int32]
   compiled : Map[String, CompiledModule]
+  mut deopts : Int32
+  mut last_frame : FrameState?
 }
 
 ///|
@@ -222,6 +296,8 @@ pub fn TieredJit::new(
     vm: @vm.RegisterVm::new(mod),
     counts: Map([]),
     compiled: Map([]),
+    deopts: 0,
+    last_frame: None,
   }
 }
 
@@ -236,6 +312,59 @@ pub fn TieredJit::compiled_of(
   name : String,
 ) -> CompiledModule? {
   self.compiled.get(name)
+}
+
+///|
+pub fn TieredJit::deopt_count(self : TieredJit) -> Int32 {
+  self.deopts
+}
+
+///|
+pub fn TieredJit::last_deopt(self : TieredJit) -> FrameState? {
+  self.last_frame
+}
+
+///|
+/// Deoptimize a tiered-up function back to Tier-0 `@vm.RegisterVm`, dropping
+/// its speculative compiled artifact and resuming mid-function from
+/// `frame.block` with reconstructed `frame.locals`.
+pub fn TieredJit::deopt_to_vm(
+  self : TieredJit,
+  frame : FrameState,
+  host~ : &@vm.HostEnv = @vm.DefaultHostEnv::new(),
+) -> Int32 raise @vm.VmError {
+  self.compiled.remove(frame.func)
+  self.counts[frame.func] = 0
+  self.deopts += 1
+  self.last_frame = Some(frame)
+  self.vm.resume_from(frame.func, frame.block, frame.locals, host~).to_int()
+}
+
+///|
+/// On-stack replacement (OSR) entry: tier-up `entry` immediately if needed
+/// and resume execution at `block` with live `locals`.
+pub fn TieredJit::osr_enter(
+  self : TieredJit,
+  entry : String,
+  block : @ir.BlockId,
+  locals : Map[@ir.ValueId, Int64],
+  host~ : &@vm.HostEnv = @vm.DefaultHostEnv::new(),
+) -> Int32 raise @vm.VmError {
+  if !self.compiled.contains(entry) {
+    match self.mod.find_function(entry) {
+      Some(f) => {
+        let opt = @pass.PassPipeline::o2().run(f)
+        let ra = allocate_registers(opt, num_regs=16)
+        if verify_regalloc(opt, ra, num_regs=16) {
+          let m = @ir.Module::new(entry)
+          m.add_function(opt)
+          self.compiled[entry] = compile_module(self.backend, m)
+        }
+      }
+      None => ()
+    }
+  }
+  self.vm.resume_from(entry, block, locals, host~).to_int()
 }
 
 ///|

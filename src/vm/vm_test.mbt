@@ -127,3 +127,39 @@ test "RegisterVm DivisionByZero, UnknownFunction, InvalidMemory & DebugSession b
   let _ = dbg_e.continue_run()
   @test.assert_eq(dbg_e.reg(r2).to_int(), vm.call_i32("br_dbg", [3, 5][:]))
 }
+
+///|
+test "RegisterVm Invoke unwind LandingPad and resume_from" {
+  let mod = @ir.Module::new("vm_inv")
+  let div_f = @ir.Function::new("div_s", [I32, I32], I32)
+  let q = div_f.emit(0, Div(div_f.param(0), div_f.param(1), I32))
+  let _ = div_f.emit(0, Ret(Some(q)))
+  mod.add_function(div_f)
+
+  let safe = @ir.Function::new("safe_div", [I32, I32], I32)
+  let nb = safe.add_block("ok")
+  let ub = safe.add_block("catch")
+  let iv = safe.emit(
+    0,
+    Invoke(
+      callee="div_s",
+      args=[safe.param(0), safe.param(1)],
+      normal=nb,
+      unwind=ub,
+      ty=I32,
+    ),
+  )
+  let _ = safe.emit(nb, Ret(Some(iv)))
+  let lp = safe.emit(ub, LandingPad(ty=I32))
+  let c100 = safe.emit(ub, ConstI32(100))
+  let tag = safe.emit(ub, Add(lp, c100, I32))
+  let _ = safe.emit(ub, Ret(Some(tag)))
+  mod.add_function(safe)
+
+  let vm = @vm.RegisterVm::new(mod)
+  @test.assert_eq(vm.call_i32("safe_div", [20, 4][:]), 5)
+  // DivisionByZero unwinds to LandingPad with code 1 -> 1 + 100 = 101
+  @test.assert_eq(vm.call_i32("safe_div", [20, 0][:]), 101)
+  // resume_from directly at block `ok` with iv = 77
+  @test.assert_eq(vm.resume_from("safe_div", nb, Map([(iv, 77L)])), 77L)
+}

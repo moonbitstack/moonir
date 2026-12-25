@@ -93,3 +93,78 @@ test "ir verifier negative cases and TailCall loop" {
   mod.add_function(tc)
   @test.assert_eq(@ir.eval_module_i32(mod, "count_down", [20, 0][:]), 210)
 }
+
+///|
+test "ir Invoke normal and unwind paths, LandingPad, and V128 pack/lane" {
+  let mod = @ir.Module::new("exc_mod")
+  let ok_fn = @ir.Function::new("inc", [I32], I32)
+  let c1 = ok_fn.emit(0, ConstI32(1))
+  let s = ok_fn.emit(0, Add(ok_fn.param(0), c1, I32))
+  let _ = ok_fn.emit(0, Ret(Some(s)))
+  mod.add_function(ok_fn)
+
+  // Normal path: invoke @inc succeeds and branches to norm
+  let caller_ok = @ir.Function::new("try_ok", [I32], I32)
+  let norm_b = caller_ok.add_block("norm")
+  let unw_b = caller_ok.add_block("unwind")
+  let iv = caller_ok.emit(
+    0,
+    Invoke(
+      callee="inc",
+      args=[caller_ok.param(0)],
+      normal=norm_b,
+      unwind=unw_b,
+      ty=I32,
+    ),
+  )
+  let c10 = caller_ok.emit(norm_b, ConstI32(10))
+  let res = caller_ok.emit(norm_b, Add(iv, c10, I32))
+  let _ = caller_ok.emit(norm_b, Ret(Some(res)))
+  let lp = caller_ok.emit(unw_b, LandingPad(ty=I32))
+  let _ = caller_ok.emit(unw_b, Ret(Some(lp)))
+  mod.add_function(caller_ok)
+  @test.assert_eq(@ir.eval_module_i32(mod, "try_ok", [5][:]), 16)
+
+  // Unwind path: invoke missing callee jumps to unwind block and LandingPad returns exc code
+  let caller_fail = @ir.Function::new("try_fail", [I32], I32)
+  let nb2 = caller_fail.add_block("norm")
+  let ub2 = caller_fail.add_block("unwind")
+  let iv2 = caller_fail.emit(
+    0,
+    Invoke(
+      callee="missing_fn",
+      args=[caller_fail.param(0)],
+      normal=nb2,
+      unwind=ub2,
+      ty=I32,
+    ),
+  )
+  let _ = caller_fail.emit(nb2, Ret(Some(iv2)))
+  let lp2 = caller_fail.emit(ub2, LandingPad(ty=I32))
+  let c99 = caller_fail.emit(ub2, ConstI32(99))
+  let out2 = caller_fail.emit(ub2, Add(lp2, c99, I32))
+  let _ = caller_fail.emit(ub2, Ret(Some(out2)))
+  mod.add_function(caller_fail)
+  @test.assert_eq(@ir.eval_module_i32(mod, "try_fail", [5][:]), 100)
+
+  // Verifier rejects out-of-bounds invoke target and invalid VecLane index
+  let bad_inv = @ir.Function::new("bad_inv", [], I32)
+  let _ = bad_inv.emit(
+    0,
+    Invoke(callee="inc", args=[], normal=0, unwind=99, ty=I32),
+  )
+  let r_inv : Result[Unit, @ir.Refused] = Ok(@ir.verify_function(bad_inv)) catch {
+    e => Err(e)
+  }
+  assert_true(r_inv is Err(@ir.Refused::InvalidBlock(_)))
+
+  let bad_lane = @ir.Function::new("bad_lane", [I32], I32)
+  let p = bad_lane.param(0)
+  let v = bad_lane.emit(0, VecPack4(p, p, p, p))
+  let l = bad_lane.emit(0, VecLane(v, 5))
+  let _ = bad_lane.emit(0, Ret(Some(l)))
+  let r_lane : Result[Unit, @ir.Refused] = Ok(@ir.verify_function(bad_lane)) catch {
+    e => Err(e)
+  }
+  assert_true(r_lane is Err(@ir.Refused::InvalidOperand(_)))
+}

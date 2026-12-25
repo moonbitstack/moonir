@@ -67,7 +67,7 @@
           <label for="api-filter">Find</label>
           <input id="api-filter" type="search" placeholder="Filter types, functions, packages&hellip;" spellcheck="false" autocomplete="off" aria-label="Filter API entries">
         </div>
-        <div class="api-count"><b id="api-total">256</b> public entries &middot; <span id="api-shown">256</span> shown</div>
+        <div class="api-count"><b id="api-total">269</b> public entries &middot; <span id="api-shown">269</span> shown</div>
       </div>
     </header>
     <div class="api-layout">
@@ -193,6 +193,10 @@
 <li><a href="#PassPipeline-run">PassPipeline::run</a></li>
 <li><a href="#SccpPass">SccpPass</a></li>
 <li><a href="#SccpPass-new">SccpPass::new</a></li>
+<li><a href="#SlpPass">SlpPass</a></li>
+<li><a href="#SlpPass-new">SlpPass::new</a></li>
+<li><a href="#SroaPass">SroaPass</a></li>
+<li><a href="#SroaPass-new">SroaPass::new</a></li>
 <li><a href="#Pass">Pass</a></li>
 </ul>
 </div>
@@ -216,6 +220,7 @@
 <li><a href="#RegisterVm-call_i64">RegisterVm::call_i64</a></li>
 <li><a href="#RegisterVm-new">RegisterVm::new</a></li>
 <li><a href="#RegisterVm-remaining_fuel">RegisterVm::remaining_fuel</a></li>
+<li><a href="#RegisterVm-resume_from">RegisterVm::resume_from</a></li>
 <li><a href="#VmConfig">VmConfig</a></li>
 <li><a href="#VmConfig-new">VmConfig::new</a></li>
 <li><a href="#HostEnv">HostEnv</a></li>
@@ -241,6 +246,7 @@
 <li><a href="#AArch64Backend">AArch64Backend</a></li>
 <li><a href="#AArch64Backend-new">AArch64Backend::new</a></li>
 <li><a href="#CompiledModule">CompiledModule</a></li>
+<li><a href="#FrameState">FrameState</a></li>
 <li><a href="#LoongArch64Backend">LoongArch64Backend</a></li>
 <li><a href="#LoongArch64Backend-new">LoongArch64Backend::new</a></li>
 <li><a href="#RegAlloc">RegAlloc</a></li>
@@ -251,8 +257,12 @@
 <li><a href="#TieredJit">TieredJit</a></li>
 <li><a href="#TieredJit-call_i32">TieredJit::call_i32</a></li>
 <li><a href="#TieredJit-compiled_of">TieredJit::compiled_of</a></li>
+<li><a href="#TieredJit-deopt_count">TieredJit::deopt_count</a></li>
+<li><a href="#TieredJit-deopt_to_vm">TieredJit::deopt_to_vm</a></li>
 <li><a href="#TieredJit-is_tiered_up">TieredJit::is_tiered_up</a></li>
+<li><a href="#TieredJit-last_deopt">TieredJit::last_deopt</a></li>
 <li><a href="#TieredJit-new">TieredJit::new</a></li>
+<li><a href="#TieredJit-osr_enter">TieredJit::osr_enter</a></li>
 <li><a href="#X64Backend">X64Backend</a></li>
 <li><a href="#X64Backend-new">X64Backend::new</a></li>
 <li><a href="#CodegenBackend">CodegenBackend</a></li>
@@ -340,6 +350,7 @@
 <a class="api-reexport" href="#DefaultHostEnv">DefaultHostEnv <small>from @vm</small></a>
 <a class="api-reexport" href="#EGraphOptPass">EGraphOptPass <small>from @pass</small></a>
 <a class="api-reexport" href="#ExternFunc">ExternFunc <small>from @ir</small></a>
+<a class="api-reexport" href="#FrameState">FrameState <small>from @isa</small></a>
 <a class="api-reexport" href="#Function">Function <small>from @ir</small></a>
 <a class="api-reexport" href="#GlobalData">GlobalData <small>from @ir</small></a>
 <a class="api-reexport" href="#GvnPass">GvnPass <small>from @pass</small></a>
@@ -362,7 +373,9 @@
 <a class="api-reexport" href="#ScopeGraph">ScopeGraph <small>from @sema</small></a>
 <a class="api-reexport" href="#SemaError">SemaError <small>from @sema</small></a>
 <a class="api-reexport" href="#SemaType">SemaType <small>from @sema</small></a>
+<a class="api-reexport" href="#SlpPass">SlpPass <small>from @pass</small></a>
 <a class="api-reexport" href="#SourceSpan">SourceSpan <small>from @ir</small></a>
+<a class="api-reexport" href="#SroaPass">SroaPass <small>from @pass</small></a>
 <a class="api-reexport" href="#Symbol">Symbol <small>from @sema</small></a>
 <a class="api-reexport" href="#SymbolDef">SymbolDef <small>from @isa</small></a>
 <a class="api-reexport" href="#SymbolKind">SymbolKind <small>from @sema</small></a>
@@ -456,7 +469,7 @@
 <article class="api-entry api-enum" id="Inst" data-pkg-entry="Inst">
 <header class="api-entry-head"><span class="api-kind">enum</span><h3 class="api-name">Inst</h3><a class="api-permalink" href="#Inst" aria-label="Permalink to Inst">#Inst</a></header>
 <pre class="api-sig"><code>pub(all) enum Inst {</code></pre>
-<ul class="api-members"><li><code>Param(index~ : Int32, ty~ : Type)</code></li><li><code>ConstI32(Int32)</code></li><li><code>ConstI64(Int64)</code></li><li><code>ConstF64(Double)</code></li><li><code>Add(Int32, Int32, Type)</code></li><li><code>Sub(Int32, Int32, Type)</code></li><li><code>Mul(Int32, Int32, Type)</code></li><li><code>Div(Int32, Int32, Type)</code></li><li><code>BitAnd(Int32, Int32, Type)</code></li><li><code>BitOr(Int32, Int32, Type)</code></li><li><code>BitXor(Int32, Int32, Type)</code></li><li><code>Shl(Int32, Int32, Type)</code></li><li><code>Shr(Int32, Int32, Type)</code></li><li><code>CmpLt(Int32, Int32, Type)</code></li><li><code>CmpEq(Int32, Int32, Type)</code></li><li><code>CmpLe(Int32, Int32, Type)</code></li><li><code>CmpGt(Int32, Int32, Type)</code></li><li><code>CmpNe(Int32, Int32, Type)</code></li><li><code>Select(Int32, Int32, Int32, Type)</code></li><li><code>BlockParam(block~ : Int32, index~ : Int32, ty~ : Type)</code></li><li><code>Call(callee~ : String, args~ : Array[Int32], ty~ : Type)</code></li><li><code>TailCall(callee~ : String, args~ : Array[Int32], ty~ : Type)</code></li><li><code>GlobalAddr(name~ : String)</code></li><li><code>Alloca(Type)</code></li><li><code>Load(Int32, Type)</code></li><li><code>Store(Int32, Int32)</code></li><li><code>Br(Int32)</code></li><li><code>BrArgs(Int32, Array[Int32])</code></li><li><code>CondBr(Int32, Int32, Int32)</code></li><li><code>CondBrArgs(Int32, Int32, Array[Int32], Int32, Array[Int32])</code></li><li><code>Ret(Int32?)</code></li></ul>
+<ul class="api-members"><li><code>Param(index~ : Int32, ty~ : Type)</code></li><li><code>ConstI32(Int32)</code></li><li><code>ConstI64(Int64)</code></li><li><code>ConstF64(Double)</code></li><li><code>Add(Int32, Int32, Type)</code></li><li><code>Sub(Int32, Int32, Type)</code></li><li><code>Mul(Int32, Int32, Type)</code></li><li><code>Div(Int32, Int32, Type)</code></li><li><code>BitAnd(Int32, Int32, Type)</code></li><li><code>BitOr(Int32, Int32, Type)</code></li><li><code>BitXor(Int32, Int32, Type)</code></li><li><code>Shl(Int32, Int32, Type)</code></li><li><code>Shr(Int32, Int32, Type)</code></li><li><code>CmpLt(Int32, Int32, Type)</code></li><li><code>CmpEq(Int32, Int32, Type)</code></li><li><code>CmpLe(Int32, Int32, Type)</code></li><li><code>CmpGt(Int32, Int32, Type)</code></li><li><code>CmpNe(Int32, Int32, Type)</code></li><li><code>Select(Int32, Int32, Int32, Type)</code></li><li><code>BlockParam(block~ : Int32, index~ : Int32, ty~ : Type)</code></li><li><code>Call(callee~ : String, args~ : Array[Int32], ty~ : Type)</code></li><li><code>TailCall(callee~ : String, args~ : Array[Int32], ty~ : Type)</code></li><li><code>Invoke(callee~ : String, args~ : Array[Int32], normal~ : Int32, unwind~ : Int32, ty~ : Type)</code></li><li><code>LandingPad(ty~ : Type)</code></li><li><code>VecPack4(Int32, Int32, Int32, Int32)</code></li><li><code>VecLane(Int32, Int32)</code></li><li><code>GlobalAddr(name~ : String)</code></li><li><code>Alloca(Type)</code></li><li><code>Load(Int32, Type)</code></li><li><code>Store(Int32, Int32)</code></li><li><code>Br(Int32)</code></li><li><code>BrArgs(Int32, Array[Int32])</code></li><li><code>CondBr(Int32, Int32, Int32)</code></li><li><code>CondBrArgs(Int32, Int32, Array[Int32], Int32, Array[Int32])</code></li><li><code>Ret(Int32?)</code></li></ul>
 </article>
 <article class="api-entry api-method" id="Inst-is_terminator" data-pkg-entry="Inst-is_terminator">
 <header class="api-entry-head"><span class="api-kind">method</span><h3 class="api-name">Inst::is_terminator</h3><a class="api-permalink" href="#Inst-is_terminator" aria-label="Permalink to Inst::is_terminator">#Inst-is_terminator</a></header>
@@ -871,6 +884,26 @@
 <header class="api-entry-head"><span class="api-kind">method</span><h3 class="api-name">SccpPass::new</h3><a class="api-permalink" href="#SccpPass-new" aria-label="Permalink to SccpPass::new">#SccpPass-new</a></header>
 <pre class="api-sig"><code>pub fn SccpPass::new() -&gt; Self</code></pre>
 </article>
+<article class="api-entry api-struct" id="SlpPass" data-pkg-entry="SlpPass">
+<header class="api-entry-head"><span class="api-kind">struct</span><h3 class="api-name">SlpPass</h3><a class="api-permalink" href="#SlpPass" aria-label="Permalink to SlpPass">#SlpPass</a></header>
+<pre class="api-sig"><code>pub struct SlpPass {</code></pre>
+<p>Superword-Level Parallelism (<code>SLP</code>) auto-vectorizer: packs 4 independent isomorphic <code>I32</code> scalar binary operations within a basic block into a single <code>V128</code> 4-lane vector instruction (<code>VecPack4</code> + <code>Op(_, _, V128)</code> + <code>VecLane</code>) while preserving strict SSA dominance.</p>
+<ul class="api-members"><li><code>dummy : Unit</code></li></ul>
+</article>
+<article class="api-entry api-method" id="SlpPass-new" data-pkg-entry="SlpPass-new">
+<header class="api-entry-head"><span class="api-kind">method</span><h3 class="api-name">SlpPass::new</h3><a class="api-permalink" href="#SlpPass-new" aria-label="Permalink to SlpPass::new">#SlpPass-new</a></header>
+<pre class="api-sig"><code>pub fn SlpPass::new() -&gt; Self</code></pre>
+</article>
+<article class="api-entry api-struct" id="SroaPass" data-pkg-entry="SroaPass">
+<header class="api-entry-head"><span class="api-kind">struct</span><h3 class="api-name">SroaPass</h3><a class="api-permalink" href="#SroaPass" aria-label="Permalink to SroaPass">#SroaPass</a></header>
+<pre class="api-sig"><code>pub struct SroaPass {</code></pre>
+<p>Scalar Replacement of Aggregates (<code>SROA</code>): splits non-escaping single-block <code>Alloca(Struct(fields))</code> allocations into per-field scalar <code>Alloca</code> slots so <code>Mem2RegPass</code> can promote them into SSA registers.</p>
+<ul class="api-members"><li><code>dummy : Unit</code></li></ul>
+</article>
+<article class="api-entry api-method" id="SroaPass-new" data-pkg-entry="SroaPass-new">
+<header class="api-entry-head"><span class="api-kind">method</span><h3 class="api-name">SroaPass::new</h3><a class="api-permalink" href="#SroaPass-new" aria-label="Permalink to SroaPass::new">#SroaPass-new</a></header>
+<pre class="api-sig"><code>pub fn SroaPass::new() -&gt; Self</code></pre>
+</article>
 <article class="api-entry api-trait" id="Pass" data-pkg-entry="Pass">
 <header class="api-entry-head"><span class="api-kind">trait</span><h3 class="api-name">Pass</h3><a class="api-permalink" href="#Pass" aria-label="Permalink to Pass">#Pass</a></header>
 <pre class="api-sig"><code>pub(open) trait Pass {</code></pre>
@@ -956,6 +989,11 @@
 <header class="api-entry-head"><span class="api-kind">method</span><h3 class="api-name">RegisterVm::remaining_fuel</h3><a class="api-permalink" href="#RegisterVm-remaining_fuel" aria-label="Permalink to RegisterVm::remaining_fuel">#RegisterVm-remaining_fuel</a></header>
 <pre class="api-sig"><code>pub fn RegisterVm::remaining_fuel(Self) -&gt; Int64</code></pre>
 </article>
+<article class="api-entry api-method" id="RegisterVm-resume_from" data-pkg-entry="RegisterVm-resume_from">
+<header class="api-entry-head"><span class="api-kind">method</span><h3 class="api-name">RegisterVm::resume_from</h3><a class="api-permalink" href="#RegisterVm-resume_from" aria-label="Permalink to RegisterVm::resume_from">#RegisterVm-resume_from</a></header>
+<pre class="api-sig"><code>pub fn RegisterVm::resume_from(Self, String, Int32, Map[Int32, Int64], host? : &amp;HostEnv) -&gt; Int64 raise VmError</code></pre>
+<p>Resume execution of <code>entry</code> at basic block <code>block</code> with pre-populated SSA register values <code>locals</code> (used by tiered JIT deoptimization and OSR).</p>
+</article>
 <article class="api-entry api-struct" id="VmConfig" data-pkg-entry="VmConfig">
 <header class="api-entry-head"><span class="api-kind">struct</span><h3 class="api-name">VmConfig</h3><a class="api-permalink" href="#VmConfig" aria-label="Permalink to VmConfig">#VmConfig</a></header>
 <pre class="api-sig"><code>pub struct VmConfig {</code></pre>
@@ -1003,7 +1041,7 @@
 <article class="api-entry api-fn" id="allocate_registers" data-pkg-entry="allocate_registers">
 <header class="api-entry-head"><span class="api-kind">fn</span><h3 class="api-name">allocate_registers</h3><a class="api-permalink" href="#allocate_registers" aria-label="Permalink to allocate_registers">#allocate_registers</a></header>
 <pre class="api-sig"><code>pub fn allocate_registers(@ir.Function, num_regs? : Int32) -&gt; RegAlloc</code></pre>
-<p>Simple linear-scan register allocation over SSA values in <code>func</code>.</p>
+<p>Live-interval linear-scan register allocator (Poletto-Sarkar) over SSA values in <code>func</code>. Reuses expired physical registers and spills the active interval ending furthest in the future under register pressure.</p>
 </article>
 <article class="api-entry api-fn" id="compile_module" data-pkg-entry="compile_module">
 <header class="api-entry-head"><span class="api-kind">fn</span><h3 class="api-name">compile_module</h3><a class="api-permalink" href="#compile_module" aria-label="Permalink to compile_module">#compile_module</a></header>
@@ -1028,6 +1066,12 @@
 <pre class="api-sig"><code>pub(all) struct CompiledModule {</code></pre>
 <p>Unified compiled machine-code module consumed by <code>obj</code> (ELF/Mach-O/COFF) and memory JIT.</p>
 <ul class="api-members"><li><code>target : String</code></li><li><code>symbols : Array[SymbolDef]</code></li><li><code>code : Bytes</code></li><li><code>relocs : Array[Reloc]</code></li><li><code>line_table : Array[(Int32, Int32)]</code></li></ul>
+</article>
+<article class="api-entry api-struct" id="FrameState" data-pkg-entry="FrameState">
+<header class="api-entry-head"><span class="api-kind">struct</span><h3 class="api-name">FrameState</h3><a class="api-permalink" href="#FrameState" aria-label="Permalink to FrameState">#FrameState</a></header>
+<pre class="api-sig"><code>pub(all) struct FrameState {</code></pre>
+<p>Snapshot of a live execution frame used for on-stack replacement (OSR) and deoptimization from Tier-1 JIT back into Tier-0 <code>@vm.RegisterVm</code>.</p>
+<ul class="api-members"><li><code>func : String</code></li><li><code>block : Int32</code></li><li><code>pc : Int32</code></li><li><code>locals : Map[Int32, Int64]</code></li><li><code>reason : String</code></li></ul>
 </article>
 <article class="api-entry api-struct" id="LoongArch64Backend" data-pkg-entry="LoongArch64Backend">
 <header class="api-entry-head"><span class="api-kind">struct</span><h3 class="api-name">LoongArch64Backend</h3><a class="api-permalink" href="#LoongArch64Backend" aria-label="Permalink to LoongArch64Backend">#LoongArch64Backend</a></header>
@@ -1064,7 +1108,7 @@
 <article class="api-entry api-type" id="TieredJit" data-pkg-entry="TieredJit">
 <header class="api-entry-head"><span class="api-kind">type</span><h3 class="api-name">TieredJit</h3><a class="api-permalink" href="#TieredJit" aria-label="Permalink to TieredJit">#TieredJit</a></header>
 <pre class="api-sig"><code>type TieredJit</code></pre>
-<p>Tiered execution engine: runs Tier-0 <code>@vm.RegisterVm</code>, tracks hotness per function, and promotes hot functions through <code>PassPipeline::o2()</code> + <code>isa</code>.</p>
+<p>Tiered execution engine: runs Tier-0 <code>@vm.RegisterVm</code>, tracks hotness per function, promotes hot functions through <code>PassPipeline::o2()</code> + <code>isa</code>, and supports OSR entry plus <code>FrameState</code> deoptimization back to Tier-0 VM.</p>
 </article>
 <article class="api-entry api-method" id="TieredJit-call_i32" data-pkg-entry="TieredJit-call_i32">
 <header class="api-entry-head"><span class="api-kind">method</span><h3 class="api-name">TieredJit::call_i32</h3><a class="api-permalink" href="#TieredJit-call_i32" aria-label="Permalink to TieredJit::call_i32">#TieredJit-call_i32</a></header>
@@ -1074,13 +1118,31 @@
 <header class="api-entry-head"><span class="api-kind">method</span><h3 class="api-name">TieredJit::compiled_of</h3><a class="api-permalink" href="#TieredJit-compiled_of" aria-label="Permalink to TieredJit::compiled_of">#TieredJit-compiled_of</a></header>
 <pre class="api-sig"><code>pub fn TieredJit::compiled_of(Self, String) -&gt; CompiledModule?</code></pre>
 </article>
+<article class="api-entry api-method" id="TieredJit-deopt_count" data-pkg-entry="TieredJit-deopt_count">
+<header class="api-entry-head"><span class="api-kind">method</span><h3 class="api-name">TieredJit::deopt_count</h3><a class="api-permalink" href="#TieredJit-deopt_count" aria-label="Permalink to TieredJit::deopt_count">#TieredJit-deopt_count</a></header>
+<pre class="api-sig"><code>pub fn TieredJit::deopt_count(Self) -&gt; Int32</code></pre>
+</article>
+<article class="api-entry api-method" id="TieredJit-deopt_to_vm" data-pkg-entry="TieredJit-deopt_to_vm">
+<header class="api-entry-head"><span class="api-kind">method</span><h3 class="api-name">TieredJit::deopt_to_vm</h3><a class="api-permalink" href="#TieredJit-deopt_to_vm" aria-label="Permalink to TieredJit::deopt_to_vm">#TieredJit-deopt_to_vm</a></header>
+<pre class="api-sig"><code>pub fn TieredJit::deopt_to_vm(Self, FrameState, host? : &amp;@vm.HostEnv) -&gt; Int32 raise @vm.VmError</code></pre>
+<p>Deoptimize a tiered-up function back to Tier-0 <code>@vm.RegisterVm</code>, dropping its speculative compiled artifact and resuming mid-function from <code>frame.block</code> with reconstructed <code>frame.locals</code>.</p>
+</article>
 <article class="api-entry api-method" id="TieredJit-is_tiered_up" data-pkg-entry="TieredJit-is_tiered_up">
 <header class="api-entry-head"><span class="api-kind">method</span><h3 class="api-name">TieredJit::is_tiered_up</h3><a class="api-permalink" href="#TieredJit-is_tiered_up" aria-label="Permalink to TieredJit::is_tiered_up">#TieredJit-is_tiered_up</a></header>
 <pre class="api-sig"><code>pub fn TieredJit::is_tiered_up(Self, String) -&gt; Bool</code></pre>
 </article>
+<article class="api-entry api-method" id="TieredJit-last_deopt" data-pkg-entry="TieredJit-last_deopt">
+<header class="api-entry-head"><span class="api-kind">method</span><h3 class="api-name">TieredJit::last_deopt</h3><a class="api-permalink" href="#TieredJit-last_deopt" aria-label="Permalink to TieredJit::last_deopt">#TieredJit-last_deopt</a></header>
+<pre class="api-sig"><code>pub fn TieredJit::last_deopt(Self) -&gt; FrameState?</code></pre>
+</article>
 <article class="api-entry api-method" id="TieredJit-new" data-pkg-entry="TieredJit-new">
 <header class="api-entry-head"><span class="api-kind">method</span><h3 class="api-name">TieredJit::new</h3><a class="api-permalink" href="#TieredJit-new" aria-label="Permalink to TieredJit::new">#TieredJit-new</a></header>
 <pre class="api-sig"><code>pub fn TieredJit::new(@ir.Module, &amp;CodegenBackend, tier_threshold? : Int32) -&gt; Self raise @vm.VmError</code></pre>
+</article>
+<article class="api-entry api-method" id="TieredJit-osr_enter" data-pkg-entry="TieredJit-osr_enter">
+<header class="api-entry-head"><span class="api-kind">method</span><h3 class="api-name">TieredJit::osr_enter</h3><a class="api-permalink" href="#TieredJit-osr_enter" aria-label="Permalink to TieredJit::osr_enter">#TieredJit-osr_enter</a></header>
+<pre class="api-sig"><code>pub fn TieredJit::osr_enter(Self, String, Int32, Map[Int32, Int64], host? : &amp;@vm.HostEnv) -&gt; Int32 raise @vm.VmError</code></pre>
+<p>On-stack replacement (OSR) entry: tier-up <code>entry</code> immediately if needed and resume execution at <code>block</code> with live <code>locals</code>.</p>
 </article>
 <article class="api-entry api-struct" id="X64Backend" data-pkg-entry="X64Backend">
 <header class="api-entry-head"><span class="api-kind">struct</span><h3 class="api-name">X64Backend</h3><a class="api-permalink" href="#X64Backend" aria-label="Permalink to X64Backend">#X64Backend</a></header>

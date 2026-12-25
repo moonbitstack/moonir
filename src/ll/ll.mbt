@@ -111,6 +111,32 @@ pub fn emit_llvm_ir(mod : @ir.Module) -> String {
             )
             sb.write_string("  ret \{ll_type(ty)} %v\{vid}\n")
           }
+          Invoke(callee~, args~, normal~, unwind~, ty~) => {
+            let arg_str = args.map(a => "i32 %v" + a.to_string()).join(", ")
+            sb.write_string(
+              "  %v\{vid} = invoke \{ll_type(ty)} @\{callee}(\{arg_str}) to label %\{f.blocks[normal].name} unwind label %\{f.blocks[unwind].name}\n",
+            )
+          }
+          LandingPad(ty~) =>
+            sb.write_string("  %v\{vid} = landingpad \{ll_type(ty)} cleanup\n")
+          VecPack4(a, b, c, d) => {
+            sb.write_string(
+              "  %v\{vid}_0 = insertelement <4 x i32> undef, i32 %v\{a}, i32 0\n",
+            )
+            sb.write_string(
+              "  %v\{vid}_1 = insertelement <4 x i32> %v\{vid}_0, i32 %v\{b}, i32 1\n",
+            )
+            sb.write_string(
+              "  %v\{vid}_2 = insertelement <4 x i32> %v\{vid}_1, i32 %v\{c}, i32 2\n",
+            )
+            sb.write_string(
+              "  %v\{vid} = insertelement <4 x i32> %v\{vid}_2, i32 %v\{d}, i32 3\n",
+            )
+          }
+          VecLane(v, lane) =>
+            sb.write_string(
+              "  %v\{vid} = extractelement <4 x i32> %v\{v}, i32 \{lane}\n",
+            )
           Br(t) | BrArgs(t, _) =>
             sb.write_string("  br label %\{f.blocks[t].name}\n")
           CondBr(c, t1, t2) | CondBrArgs(c, t1, _, t2, _) =>

@@ -121,6 +121,86 @@ fn emit_expr_for(
         None => ()
       }
     }
+    VecLane(vec_vid, lane) => {
+      let lane_idx = lane & 3
+      fn pack_lane(p : @ir.ValueId, k : Int32) -> @ir.ValueId? {
+        match func.inst_at(p) {
+          VecPack4(v0, v1, v2, v3) =>
+            Some(
+              match k {
+                0 => v0
+                1 => v1
+                2 => v2
+                _ => v3
+              },
+            )
+          _ => None
+        }
+      }
+
+      match func.inst_at(vec_vid) {
+        VecPack4(_, _, _, _) =>
+          match pack_lane(vec_vid, lane_idx) {
+            Some(lv) => emit_expr_for(func, lv, body, func_indices)
+            None => ()
+          }
+        Add(va, vb, V128) =>
+          match (pack_lane(va, lane_idx), pack_lane(vb, lane_idx)) {
+            (Some(la), Some(lb)) => {
+              emit_expr_for(func, la, body, func_indices)
+              emit_expr_for(func, lb, body, func_indices)
+              body.write_byte(b'\x6a')
+            }
+            _ => ()
+          }
+        Sub(va, vb, V128) =>
+          match (pack_lane(va, lane_idx), pack_lane(vb, lane_idx)) {
+            (Some(la), Some(lb)) => {
+              emit_expr_for(func, la, body, func_indices)
+              emit_expr_for(func, lb, body, func_indices)
+              body.write_byte(b'\x6b')
+            }
+            _ => ()
+          }
+        Mul(va, vb, V128) =>
+          match (pack_lane(va, lane_idx), pack_lane(vb, lane_idx)) {
+            (Some(la), Some(lb)) => {
+              emit_expr_for(func, la, body, func_indices)
+              emit_expr_for(func, lb, body, func_indices)
+              body.write_byte(b'\x6c')
+            }
+            _ => ()
+          }
+        BitAnd(va, vb, V128) =>
+          match (pack_lane(va, lane_idx), pack_lane(vb, lane_idx)) {
+            (Some(la), Some(lb)) => {
+              emit_expr_for(func, la, body, func_indices)
+              emit_expr_for(func, lb, body, func_indices)
+              body.write_byte(b'\x71')
+            }
+            _ => ()
+          }
+        BitOr(va, vb, V128) =>
+          match (pack_lane(va, lane_idx), pack_lane(vb, lane_idx)) {
+            (Some(la), Some(lb)) => {
+              emit_expr_for(func, la, body, func_indices)
+              emit_expr_for(func, lb, body, func_indices)
+              body.write_byte(b'\x72')
+            }
+            _ => ()
+          }
+        BitXor(va, vb, V128) =>
+          match (pack_lane(va, lane_idx), pack_lane(vb, lane_idx)) {
+            (Some(la), Some(lb)) => {
+              emit_expr_for(func, la, body, func_indices)
+              emit_expr_for(func, lb, body, func_indices)
+              body.write_byte(b'\x73')
+            }
+            _ => ()
+          }
+        _ => ()
+      }
+    }
     _ => ()
   }
 }

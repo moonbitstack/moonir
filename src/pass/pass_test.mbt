@@ -100,3 +100,78 @@ test "LicmPass hoists loop-invariant arithmetic into preheader" {
     true,
   )
 }
+
+///|
+test "SroaPass scalarizes aggregate Struct alloca and O3 removes it" {
+  let f = @ir.Function::new("sroa_demo", [I32], I32)
+  let s = f.emit(0, Alloca(Struct([I32, I32])))
+  let _ = f.emit(0, Store(s, f.param(0)))
+  let v = f.emit(0, Load(s, I32))
+  let c5 = f.emit(0, ConstI32(5))
+  let res = f.emit(0, Add(v, c5, I32))
+  let _ = f.emit(0, Ret(Some(res)))
+
+  let after_sroa = @pass.Pass::run(@pass.SroaPass::new(), f)
+  @ir.verify_function(after_sroa)
+  let mut has_struct_alloca = false
+  for vid in after_sroa.blocks[0].insts {
+    if after_sroa.inst_at(vid) is Alloca(Struct(_)) {
+      has_struct_alloca = true
+    }
+  }
+  @test.assert_eq(has_struct_alloca, false)
+  @test.assert_eq(@ir.eval_i32(after_sroa, [7][:]), 12)
+
+  let after_o3 = @pass.PassPipeline::o3().run(f)
+  @ir.verify_function(after_o3)
+  let mut any_alloca = false
+  for vid in after_o3.blocks[0].insts {
+    if after_o3.inst_at(vid) is Alloca(_) {
+      any_alloca = true
+    }
+  }
+  @test.assert_eq(any_alloca, false)
+  @test.assert_eq(@ir.eval_i32(after_o3, [7][:]), 12)
+}
+
+///|
+test "SlpPass packs 4 independent i32 adds into a single v128 vector add" {
+  let f = @ir.Function::new("slp4", [I32, I32], I32)
+  let a = f.param(0)
+  let b = f.param(1)
+  let c1 = f.emit(0, ConstI32(1))
+  let c2 = f.emit(0, ConstI32(2))
+  let c3 = f.emit(0, ConstI32(3))
+  let c4 = f.emit(0, ConstI32(4))
+  let r0 = f.emit(0, Add(a, c1, I32))
+  let r1 = f.emit(0, Add(b, c2, I32))
+  let r2 = f.emit(0, Add(a, c3, I32))
+  let r3 = f.emit(0, Add(b, c4, I32))
+  let s01 = f.emit(0, Add(r0, r1, I32))
+  let s23 = f.emit(0, Add(r2, r3, I32))
+  let total = f.emit(0, Add(s01, s23, I32))
+  let _ = f.emit(0, Ret(Some(total)))
+
+  let vec_f = @pass.Pass::run(@pass.SlpPass::new(), f)
+  @ir.verify_function(vec_f)
+  let mut has_v128_add = false
+  let mut pack_count = 0
+  let mut lane_count = 0
+  for vid in vec_f.blocks[0].insts {
+    match vec_f.inst_at(vid) {
+      Add(_, _, V128) => has_v128_add = true
+      VecPack4(_, _, _, _) => pack_count += 1
+      VecLane(_, _) => lane_count += 1
+      _ => ()
+    }
+  }
+  @test.assert_eq(has_v128_add, true)
+  @test.assert_eq(pack_count, 2)
+  @test.assert_eq(lane_count, 4)
+  for pair in [(3, 5), (0, 0), (-7, 11)] {
+    @test.assert_eq(
+      @ir.eval_i32(vec_f, [pair.0, pair.1][:]),
+      @ir.eval_i32(f, [pair.0, pair.1][:]),
+    )
+  }
+}

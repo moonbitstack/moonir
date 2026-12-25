@@ -77,6 +77,8 @@ pub using @pass {type EGraphOptPass}
 
 pub using @ir {type ExternFunc}
 
+pub using @isa {type FrameState}
+
 pub using @ir {type Function}
 
 pub using @ir {type GlobalData}
@@ -121,7 +123,11 @@ pub using @sema {type SemaError}
 
 pub using @sema {type SemaType}
 
+pub using @pass {type SlpPass}
+
 pub using @ir {type SourceSpan}
+
+pub using @pass {type SroaPass}
 
 pub using @sema {type Symbol}
 

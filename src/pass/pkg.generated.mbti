@@ -86,6 +86,18 @@ pub struct SccpPass {
 pub fn SccpPass::new() -> Self
 pub impl Pass for SccpPass
 
+pub struct SlpPass {
+  dummy : Unit
+}
+pub fn SlpPass::new() -> Self
+pub impl Pass for SlpPass
+
+pub struct SroaPass {
+  dummy : Unit
+}
+pub fn SroaPass::new() -> Self
+pub impl Pass for SroaPass
+
 // Type aliases
 
 // Traits

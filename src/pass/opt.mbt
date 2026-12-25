@@ -36,6 +36,11 @@ fn remap_inst(inst : @ir.Inst, remap : Map[Int32, Int32]) -> @ir.Inst {
     Store(p, v) => Store(r(p), r(v))
     Call(callee~, args~, ty~) => Call(callee~, args=args.map(r), ty~)
     TailCall(callee~, args~, ty~) => TailCall(callee~, args=args.map(r), ty~)
+    Invoke(callee~, args~, normal~, unwind~, ty~) =>
+      Invoke(callee~, args=args.map(r), normal~, unwind~, ty~)
+    LandingPad(ty~) => LandingPad(ty~)
+    VecPack4(a, b, c, d) => VecPack4(r(a), r(b), r(c), r(d))
+    VecLane(v, lane) => VecLane(r(v), lane)
     Br(t) => Br(t)
     BrArgs(t, args) => BrArgs(t, args.map(r))
     CondBr(c, t1, t2) => CondBr(r(c), t1, t2)
@@ -447,7 +452,12 @@ fn is_effectful(inst : @ir.Inst) -> Bool {
     return true
   }
   match inst {
-    Store(_, _) | Call(..) | TailCall(..) | BlockParam(..) => true
+    Store(_, _)
+    | Call(..)
+    | TailCall(..)
+    | Invoke(..)
+    | LandingPad(..)
+    | BlockParam(..) => true
     _ => false
   }
 }
@@ -533,6 +543,7 @@ fn term_targets(inst : @ir.Inst) -> Array[Int32] {
   match inst {
     Br(t) | BrArgs(t, _) => [t]
     CondBr(_, t1, t2) | CondBrArgs(_, t1, _, t2, _) => [t1, t2]
+    Invoke(normal~, unwind~, ..) => [normal, unwind]
     _ => []
   }
 }
@@ -639,8 +650,13 @@ pub fn inline_small_functions(
       let mut has_call = false
       for vid in f.blocks[0].insts {
         match f.inst_at(vid) {
-          Call(..) | TailCall(..) | Alloca(_) | Load(_, _) | Store(_, _) =>
-            has_call = true
+          Call(..)
+          | TailCall(..)
+          | Invoke(..)
+          | LandingPad(..)
+          | Alloca(_)
+          | Load(_, _)
+          | Store(_, _) => has_call = true
           _ => ()
         }
       }
@@ -721,14 +737,216 @@ pub fn PassPipeline::o2() -> PassPipeline {
 }
 
 ///|
+
+///|
+/// Scalar Replacement of Aggregates (`SROA`): splits non-escaping single-block
+/// `Alloca(Struct(fields))` allocations into per-field scalar `Alloca` slots so
+/// `Mem2RegPass` can promote them into SSA registers.
+pub struct SroaPass {
+  dummy : Unit
+}
+
+///|
+pub fn SroaPass::new() -> SroaPass {
+  { dummy: (), }
+}
+
+///|
+pub impl Pass for SroaPass with fn name(_self) {
+  "sroa"
+}
+
+///|
+pub impl Pass for SroaPass with fn run(_self, func) {
+  let (out, remap) = new_func_shell(func)
+  let struct_allocs : Map[Int32, (Int32, Array[@ir.Type])] = Map([])
+  let escaped : Map[Int32, Bool] = Map([])
+  for b = 0; b < func.blocks.length(); b = b + 1 {
+    for vid in func.blocks[b].insts {
+      match func.inst_at(vid) {
+        Alloca(Struct(fields)) if !fields.is_empty() =>
+          struct_allocs[vid] = (b, fields)
+        Load(p, _) | Store(p, _) =>
+          match struct_allocs.get(p) {
+            Some((ab, _)) => if ab != b { escaped[p] = true }
+            None => ()
+          }
+        inst =>
+          for op in inst.operands() {
+            if struct_allocs.contains(op) {
+              escaped[op] = true
+            }
+          }
+      }
+    }
+  }
+  for b = 0; b < func.blocks.length(); b = b + 1 {
+    for vid in func.blocks[b].insts {
+      match struct_allocs.get(vid) {
+        Some((_, fields)) if !escaped.contains(vid) => {
+          let primary = out.emit(b, Alloca(fields[0]))
+          for i = 1; i < fields.length(); i = i + 1 {
+            let _ = out.emit(b, Alloca(fields[i]))
+          }
+          remap[vid] = primary
+        }
+        _ => {
+          let inst = remap_inst(func.inst_at(vid), remap)
+          remap[vid] = out.emit(b, inst)
+        }
+      }
+    }
+  }
+  out
+}
+
+///|
+fn slp_binop_kind(inst : @ir.Inst) -> (Int32, Int32, Int32)? {
+  match inst {
+    Add(a, b, I32) => Some((0, a, b))
+    Sub(a, b, I32) => Some((1, a, b))
+    Mul(a, b, I32) => Some((2, a, b))
+    BitAnd(a, b, I32) => Some((3, a, b))
+    BitOr(a, b, I32) => Some((4, a, b))
+    BitXor(a, b, I32) => Some((5, a, b))
+    _ => None
+  }
+}
+
+///|
+fn make_v128_binop(kind : Int32, va : Int32, vb : Int32) -> @ir.Inst {
+  match kind {
+    0 => Add(va, vb, V128)
+    1 => Sub(va, vb, V128)
+    2 => Mul(va, vb, V128)
+    3 => BitAnd(va, vb, V128)
+    4 => BitOr(va, vb, V128)
+    _ => BitXor(va, vb, V128)
+  }
+}
+
+///|
+/// Superword-Level Parallelism (`SLP`) auto-vectorizer: packs 4 independent
+/// isomorphic `I32` scalar binary operations within a basic block into a
+/// single `V128` 4-lane vector instruction (`VecPack4` + `Op(_, _, V128)` +
+/// `VecLane`) while preserving strict SSA dominance.
+pub struct SlpPass {
+  dummy : Unit
+}
+
+///|
+pub fn SlpPass::new() -> SlpPass {
+  { dummy: (), }
+}
+
+///|
+pub impl Pass for SlpPass with fn name(_self) {
+  "slp"
+}
+
+///|
+pub impl Pass for SlpPass with fn run(_self, func) {
+  let (out, remap) = new_func_shell(func)
+  for b = 0; b < func.blocks.length(); b = b + 1 {
+    let insts = func.blocks[b].insts
+    let n = insts.length()
+    let used_in_bundle : Array[Bool] = Array::make(n, false)
+    let deferred : Array[Bool] = Array::make(n, false)
+    // Maps anchor index i3 -> (kind, [idx0, idx1, idx2, idx3])
+    let bundles : Map[Int32, (Int32, Array[Int32])] = Map([])
+    for i0 = 0; i0 < n; i0 = i0 + 1 {
+      if used_in_bundle[i0] {
+        continue
+      }
+      match slp_binop_kind(func.inst_at(insts[i0])) {
+        Some((k0, _, _)) => {
+          let group : Array[Int32] = [i0]
+          let group_vids : Map[Int32, Bool] = Map([])
+          group_vids[insts[i0]] = true
+          let mut blocked = false
+          for j = i0 + 1; j < n && group.length() < 4; j = j + 1 {
+            // Stop scanning if any intermediate instruction consumes a grouped value
+            for op in func.inst_at(insts[j]).operands() {
+              if group_vids.contains(op) {
+                blocked = true
+                break
+              }
+            }
+            if blocked {
+              break
+            }
+            if !used_in_bundle[j] {
+              match slp_binop_kind(func.inst_at(insts[j])) {
+                Some((kj, _, _)) if kj == k0 => {
+                  group.push(j)
+                  group_vids[insts[j]] = true
+                }
+                _ => ()
+              }
+            }
+          }
+          if group.length() == 4 {
+            for m = 0; m < 4; m = m + 1 {
+              used_in_bundle[group[m]] = true
+              if m < 3 {
+                deferred[group[m]] = true
+              }
+            }
+            bundles[group[3]] = (k0, group)
+          }
+        }
+        None => ()
+      }
+    }
+    for i = 0; i < n; i = i + 1 {
+      if deferred[i] {
+        continue
+      }
+      match bundles.get(i) {
+        Some((kind, group)) => {
+          let vids : Array[Int32] = []
+          let as_ : Array[Int32] = []
+          let bs_ : Array[Int32] = []
+          for idx in group {
+            let vid = insts[idx]
+            vids.push(vid)
+            match slp_binop_kind(remap_inst(func.inst_at(vid), remap)) {
+              Some((_, a, b_op)) => {
+                as_.push(a)
+                bs_.push(b_op)
+              }
+              None => ()
+            }
+          }
+          let va = out.emit(b, VecPack4(as_[0], as_[1], as_[2], as_[3]))
+          let vb = out.emit(b, VecPack4(bs_[0], bs_[1], bs_[2], bs_[3]))
+          let vr = out.emit(b, make_v128_binop(kind, va, vb))
+          for lane = 0; lane < 4; lane = lane + 1 {
+            remap[vids[lane]] = out.emit(b, VecLane(vr, lane))
+          }
+        }
+        None => {
+          let vid = insts[i]
+          let inst = remap_inst(func.inst_at(vid), remap)
+          remap[vid] = out.emit(b, inst)
+        }
+      }
+    }
+  }
+  out
+}
+
+///|
 pub fn PassPipeline::o3() -> PassPipeline {
   PassPipeline::new(passes=[
+    SroaPass::new(),
     Mem2RegPass::new(),
     ConstFoldPass::new(),
     SccpPass::new(),
     GvnPass::new(),
     EGraphOptPass::new(),
     LicmPass::new(),
+    SlpPass::new(),
     ConstFoldPass::new(),
     DcePass::new(),
   ])

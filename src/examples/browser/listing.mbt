@@ -120,6 +120,26 @@ fn inst_rhs(
       }
       "tailcall @" + callee + "(" + parts.join(", ") + ") : " + type_label(ty)
     }
+    Invoke(callee~, args~, normal~, unwind~, ty~) => {
+      let parts : Array[String] = []
+      for a in args {
+        parts.push(v(a))
+      }
+      "invoke @" +
+      callee +
+      "(" +
+      parts.join(", ") +
+      ") to bb" +
+      normal.to_string() +
+      " unwind bb" +
+      unwind.to_string() +
+      " : " +
+      type_label(ty)
+    }
+    LandingPad(ty~) => "landingpad : " + type_label(ty)
+    VecPack4(a, b, c, d) =>
+      "vec.pack4 " + v(a) + ", " + v(b) + ", " + v(c) + ", " + v(d)
+    VecLane(vec, lane) => "vec.lane " + v(vec) + "[" + lane.to_string() + "]"
     GlobalAddr(name~) => "global.addr @" + name
     Alloca(ty) => "alloca " + type_label(ty)
     Load(ptr, ty) => "load " + v(ptr) + " : " + type_label(ty)

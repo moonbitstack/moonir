@@ -29,6 +29,14 @@ pub(all) struct CompiledModule {
   line_table : Array[(Int32, Int32)]
 }
 
+pub(all) struct FrameState {
+  func : String
+  block : Int32
+  pc : Int32
+  locals : Map[Int32, Int64]
+  reason : String
+}
+
 pub struct LoongArch64Backend {
   dummy : Unit
 }
@@ -60,8 +68,12 @@ pub(all) struct SymbolDef {
 type TieredJit
 pub fn TieredJit::call_i32(Self, String, ArrayView[Int32]) -> Int32 raise @vm.VmError
 pub fn TieredJit::compiled_of(Self, String) -> CompiledModule?
+pub fn TieredJit::deopt_count(Self) -> Int32
+pub fn TieredJit::deopt_to_vm(Self, FrameState, host? : &@vm.HostEnv) -> Int32 raise @vm.VmError
 pub fn TieredJit::is_tiered_up(Self, String) -> Bool
+pub fn TieredJit::last_deopt(Self) -> FrameState?
 pub fn TieredJit::new(@ir.Module, &CodegenBackend, tier_threshold? : Int32) -> Self raise @vm.VmError
+pub fn TieredJit::osr_enter(Self, String, Int32, Map[Int32, Int64], host? : &@vm.HostEnv) -> Int32 raise @vm.VmError
 
 pub struct X64Backend {
 }

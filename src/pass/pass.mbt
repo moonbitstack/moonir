@@ -29,6 +29,14 @@ pub fn compute_dominators(func : @ir.Function) -> Array[Int32] {
             preds[t2].push(b)
           }
         }
+        Invoke(normal~, unwind~, ..) => {
+          if normal >= 0 && normal < n {
+            preds[normal].push(b)
+          }
+          if unwind >= 0 && unwind < n {
+            preds[unwind].push(b)
+          }
+        }
         _ => ()
       }
     }

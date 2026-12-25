@@ -112,6 +112,17 @@ priv enum VmOp {
   StoreMem(ptr~ : Int32, val~ : Int32)
   Call(dst~ : Int32, callee~ : String, args~ : Array[Int32])
   TailCall(callee~ : String, args~ : Array[Int32])
+  Invoke(
+    dst~ : Int32,
+    callee~ : String,
+    args~ : Array[Int32],
+    normal_pc~ : Int32,
+    unwind_pc~ : Int32,
+  )
+  LandingPad(dst~ : Int32)
+  VecPack4(dst~ : Int32, a~ : Int32, b~ : Int32, c~ : Int32, d~ : Int32)
+  VecLane(dst~ : Int32, vec~ : Int32, lane~ : Int32)
+  VecBin(dst~ : Int32, kind~ : Int32, a~ : Int32, b~ : Int32)
   Jump(pc~ : Int32, moves~ : Array[(Int32, Int32)])
   JumpIf(
     cond~ : Int32,
@@ -127,6 +138,7 @@ priv enum VmOp {
 priv struct CompiledFunc {
   param_regs : Array[Int32]
   num_regs : Int32
+  block_start : Array[Int32]
   code : Array[VmOp]
 }
 
@@ -160,6 +172,12 @@ fn compile_ir_func(func : @ir.Function) -> CompiledFunc {
         ConstI32(c) => LoadConst(dst=vid, val=c.to_int64())
         ConstI64(c) => LoadConst(dst=vid, val=c)
         ConstF64(c) => LoadConst(dst=vid, val=c.to_int64())
+        Add(a, b2, V128) => VecBin(dst=vid, kind=0, a~, b=b2)
+        Sub(a, b2, V128) => VecBin(dst=vid, kind=1, a~, b=b2)
+        Mul(a, b2, V128) => VecBin(dst=vid, kind=2, a~, b=b2)
+        BitAnd(a, b2, V128) => VecBin(dst=vid, kind=3, a~, b=b2)
+        BitOr(a, b2, V128) => VecBin(dst=vid, kind=4, a~, b=b2)
+        BitXor(a, b2, V128) => VecBin(dst=vid, kind=5, a~, b=b2)
         Add(a, b2, _) => Add(dst=vid, a~, b=b2)
         Sub(a, b2, _) => Sub(dst=vid, a~, b=b2)
         Mul(a, b2, _) => Mul(dst=vid, a~, b=b2)
@@ -181,6 +199,11 @@ fn compile_ir_func(func : @ir.Function) -> CompiledFunc {
         GlobalAddr(..) => LoadConst(dst=vid, val=0L)
         Call(callee~, args~, ..) => Call(dst=vid, callee~, args~)
         TailCall(callee~, args~, ..) => TailCall(callee~, args~)
+        Invoke(callee~, args~, normal~, unwind~, ..) =>
+          Invoke(dst=vid, callee~, args~, normal_pc=normal, unwind_pc=unwind)
+        LandingPad(..) => LandingPad(dst=vid)
+        VecPack4(a, b2, c, d) => VecPack4(dst=vid, a~, b=b2, c~, d~)
+        VecLane(v, lane) => VecLane(dst=vid, vec=v, lane~)
         Br(t) => Jump(pc=t, moves=[])
         BrArgs(t, args) => {
           let moves : Array[(Int32, Int32)] = []
@@ -225,12 +248,21 @@ fn compile_ir_func(func : @ir.Function) -> CompiledFunc {
           f_pc=block_start[b2],
           f_moves~,
         )
+      Invoke(dst~, callee~, args~, normal_pc=bn, unwind_pc=bu) =>
+        Invoke(
+          dst~,
+          callee~,
+          args~,
+          normal_pc=block_start[bn],
+          unwind_pc=block_start[bu],
+        )
       other => other
     }
   }
   {
     param_regs: func.param_values.copy(),
     num_regs: func.arena.length() + 1,
+    block_start,
     code,
   }
 }
@@ -276,31 +308,27 @@ pub fn RegisterVm::remaining_fuel(self : RegisterVm) -> Int64 {
 }
 
 ///|
-fn RegisterVm::exec_func(
+fn RegisterVm::exec_loop(
   self : RegisterVm,
-  entry : String,
-  args : ArrayView[Int64],
+  start_name : String,
+  init_regs : Array[Int64],
+  start_pc : Int32,
   host : &HostEnv,
 ) -> Int64 raise VmError {
-  let mut cur_name = entry
-  let mut cur_args : Array[Int64] = []
-  for a in args {
-    cur_args.push(a)
-  }
+  let mut cur_name = start_name
+  let mut regs = init_regs
+  let mut pc = start_pc
   while true {
     let cf = match self.funcs.get(cur_name) {
       Some(f) => f
       None => raise VmError::UnknownFunction(cur_name)
     }
-    let regs : Array[Int64] = Array::make(cf.num_regs, 0L)
-    for i = 0; i < cf.param_regs.length(); i = i + 1 {
-      regs[cf.param_regs[i]] = if i < cur_args.length() {
-        cur_args[i]
-      } else {
-        0L
-      }
+    let vecs : Map[Int32, FixedArray[Int32]] = Map([])
+    let mut exc_code : Int64 = 0L
+    fn v4(id : Int32) -> FixedArray[Int32] {
+      vecs.get(id).unwrap_or([0, 0, 0, 0])
     }
-    let mut pc = 0
+
     let mut tail_called = false
     while !tail_called {
       if self.fuel_left <= 0L {
@@ -316,6 +344,32 @@ fn RegisterVm::exec_func(
         Nop => pc += 1
         LoadConst(dst~, val~) => {
           regs[dst] = val
+          pc += 1
+        }
+        VecPack4(dst~, a~, b~, c~, d~) => {
+          vecs[dst] = [
+            regs[a].to_int(),
+            regs[b].to_int(),
+            regs[c].to_int(),
+            regs[d].to_int(),
+          ]
+          pc += 1
+        }
+        VecLane(dst~, vec~, lane~) => {
+          regs[dst] = v4(vec)[lane & 3].to_int64()
+          pc += 1
+        }
+        VecBin(dst~, kind~, a~, b~) => {
+          let va = v4(a)
+          let vb = v4(b)
+          vecs[dst] = match kind {
+            0 => [va[0] + vb[0], va[1] + vb[1], va[2] + vb[2], va[3] + vb[3]]
+            1 => [va[0] - vb[0], va[1] - vb[1], va[2] - vb[2], va[3] - vb[3]]
+            2 => [va[0] * vb[0], va[1] * vb[1], va[2] * vb[2], va[3] * vb[3]]
+            3 => [va[0] & vb[0], va[1] & vb[1], va[2] & vb[2], va[3] & vb[3]]
+            4 => [va[0] | vb[0], va[1] | vb[1], va[2] | vb[2], va[3] | vb[3]]
+            _ => [va[0] ^ vb[0], va[1] ^ vb[1], va[2] ^ vb[2], va[3] ^ vb[3]]
+          }
           pc += 1
         }
         Add(dst~, a~, b~) => {
@@ -418,14 +472,70 @@ fn RegisterVm::exec_func(
           regs[dst] = res
           pc += 1
         }
+        Invoke(dst~, callee~, args~, normal_pc~, unwind_pc~) => {
+          let cargs : Array[Int64] = Array(capacity=args.length())
+          for a in args {
+            cargs.push(regs[a])
+          }
+          let outcome : Result[Int64, VmError] = Ok(
+            if self.funcs.contains(callee) {
+              self.exec_func(callee, cargs[:], host)
+            } else {
+              host.call_host(callee, cargs[:])
+            },
+          ) catch {
+            err => Err(err)
+          }
+          match outcome {
+            Ok(res) => {
+              regs[dst] = res
+              pc = normal_pc
+            }
+            Err(VmError::OutOfFuel) => raise VmError::OutOfFuel
+            Err(VmError::DivisionByZero) => {
+              exc_code = 1L
+              pc = unwind_pc
+            }
+            Err(VmError::Trap(_)) => {
+              exc_code = 2L
+              pc = unwind_pc
+            }
+            Err(VmError::HostFault(_)) => {
+              exc_code = 3L
+              pc = unwind_pc
+            }
+            Err(VmError::UnknownFunction(_)) => {
+              exc_code = 4L
+              pc = unwind_pc
+            }
+            Err(VmError::InvalidMemory(_)) => {
+              exc_code = 5L
+              pc = unwind_pc
+            }
+          }
+        }
+        LandingPad(dst~) => {
+          regs[dst] = exc_code
+          pc += 1
+        }
         TailCall(callee~, args~) => {
           let next_args : Array[Int64] = Array(capacity=args.length())
           for a in args {
             next_args.push(regs[a])
           }
           if self.funcs.contains(callee) {
+            let next_cf = self.funcs[callee]
+            let next_regs : Array[Int64] = Array::make(next_cf.num_regs, 0L)
+            for i = 0; i < next_cf.param_regs.length(); i = i + 1 {
+              next_regs[next_cf.param_regs[i]] = if i < next_args.length() {
+                next_args[i]
+              } else {
+                0L
+              }
+            }
             cur_name = callee
-            cur_args = next_args
+            regs = next_regs
+            pc = 0
             tail_called = true
           } else {
             return host.call_host(callee, next_args[:])
@@ -459,6 +569,52 @@ fn RegisterVm::exec_func(
     }
   }
   0L
+}
+
+///|
+fn RegisterVm::exec_func(
+  self : RegisterVm,
+  entry : String,
+  args : ArrayView[Int64],
+  host : &HostEnv,
+) -> Int64 raise VmError {
+  let cf = match self.funcs.get(entry) {
+    Some(f) => f
+    None => raise VmError::UnknownFunction(entry)
+  }
+  let regs : Array[Int64] = Array::make(cf.num_regs, 0L)
+  for i = 0; i < cf.param_regs.length(); i = i + 1 {
+    regs[cf.param_regs[i]] = if i < args.length() { args[i] } else { 0L }
+  }
+  self.exec_loop(entry, regs, 0, host)
+}
+
+///|
+/// Resume execution of `entry` at basic block `block` with pre-populated SSA
+/// register values `locals` (used by tiered JIT deoptimization and OSR).
+pub fn RegisterVm::resume_from(
+  self : RegisterVm,
+  entry : String,
+  block : @ir.BlockId,
+  locals : Map[@ir.ValueId, Int64],
+  host~ : &HostEnv = DefaultHostEnv::new(),
+) -> Int64 raise VmError {
+  self.fuel_left = self.config.fuel
+  let cf = match self.funcs.get(entry) {
+    Some(f) => f
+    None => raise VmError::UnknownFunction(entry)
+  }
+  if block < 0 || block >= cf.block_start.length() {
+    raise VmError::Trap("resume_from: invalid block id \{block}")
+  }
+  let regs : Array[Int64] = Array::make(cf.num_regs, 0L)
+  for entry_kv in locals {
+    let vid = entry_kv.0
+    if vid >= 0 && vid < regs.length() {
+      regs[vid] = entry_kv.1
+    }
+  }
+  self.exec_loop(entry, regs, cf.block_start[block], host)
 }
 
 ///|

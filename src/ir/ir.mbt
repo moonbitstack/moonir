@@ -87,6 +87,16 @@ pub(all) enum Inst {
   BlockParam(block~ : BlockId, index~ : Int32, ty~ : Type)
   Call(callee~ : String, args~ : Array[ValueId], ty~ : Type)
   TailCall(callee~ : String, args~ : Array[ValueId], ty~ : Type)
+  Invoke(
+    callee~ : String,
+    args~ : Array[ValueId],
+    normal~ : BlockId,
+    unwind~ : BlockId,
+    ty~ : Type,
+  )
+  LandingPad(ty~ : Type)
+  VecPack4(ValueId, ValueId, ValueId, ValueId)
+  VecLane(ValueId, Int32)
   GlobalAddr(name~ : String)
   Alloca(Type)
   Load(ValueId, Type)
@@ -120,7 +130,9 @@ pub fn Inst::result_type(self : Inst) -> Type {
     | CmpLe(_, _, _)
     | CmpGt(_, _, _)
     | CmpNe(_, _, _) => I32
-    Call(ty~, ..) | TailCall(ty~, ..) => ty
+    Call(ty~, ..) | TailCall(ty~, ..) | Invoke(ty~, ..) | LandingPad(ty~) => ty
+    VecPack4(_, _, _, _) => V128
+    VecLane(_, _) => I32
     Alloca(_) | GlobalAddr(..) => Ptr
     Load(_, ty) => ty
     Store(_, _)
@@ -140,6 +152,7 @@ pub fn Inst::is_terminator(self : Inst) -> Bool {
     | CondBr(_, _, _)
     | CondBrArgs(_, _, _, _, _)
     | TailCall(..)
+    | Invoke(..)
     | Ret(_) => true
     _ => false
   }
@@ -164,7 +177,9 @@ pub fn Inst::operands(self : Inst) -> Array[ValueId] {
     | CmpNe(a, b, _)
     | Store(a, b) => [a, b]
     Select(c, a, b, _) => [c, a, b]
-    Call(args~, ..) | TailCall(args~, ..) => args.copy()
+    Call(args~, ..) | TailCall(args~, ..) | Invoke(args~, ..) => args.copy()
+    VecPack4(a, b, c, d) => [a, b, c, d]
+    VecLane(v, _) => [v]
     BrArgs(_, args) => args.copy()
     CondBrArgs(c, _, a1, _, a2) => {
       let out : Array[ValueId] = [c]
@@ -362,6 +377,13 @@ pub fn verify_function(func : Function) -> Unit raise Refused {
           if t1 < 0 || t1 >= n_blocks || t2 < 0 || t2 >= n_blocks {
             raise Refused::InvalidBlock("cond branch target out of bounds")
           }
+        Invoke(normal~, unwind~, ..) =>
+          if normal < 0 ||
+            normal >= n_blocks ||
+            unwind < 0 ||
+            unwind >= n_blocks {
+            raise Refused::InvalidBlock("invoke target out of bounds")
+          }
         _ => ()
       }
     }
@@ -393,6 +415,20 @@ pub fn verify_function(func : Function) -> Unit raise Refused {
             raise Refused::TypeMismatch("arithmetic operand type mismatch")
           }
         }
+        VecPack4(a, b_op, c, d) =>
+          for x in [a, b_op, c, d] {
+            if func.inst_at(x).result_type() != Type::I32 {
+              raise Refused::TypeMismatch("vec_pack4 expects i32 lanes")
+            }
+          }
+        VecLane(v, lane) => {
+          if func.inst_at(v).result_type() != Type::V128 {
+            raise Refused::TypeMismatch("vec_lane expects v128 operand")
+          }
+          if lane < 0 || lane >= 4 {
+            raise Refused::InvalidOperand("vec_lane index out of range 0..3")
+          }
+        }
         Ret(Some(v)) => {
           let tv = func.inst_at(v).result_type()
           if tv != func.ret_type {
@@ -417,7 +453,11 @@ pub fn eval_i32(
 ) -> Int32 raise Refused {
   verify_function(func)
   let vals : Map[ValueId, Int32] = Map([])
+  let vecs : Map[ValueId, FixedArray[Int32]] = Map([])
   let mem : Array[Int32] = []
+  fn v4(id : ValueId) -> FixedArray[Int32] {
+    vecs.get(id).unwrap_or([0, 0, 0, 0])
+  }
   for i = 0; i < func.param_values.length(); i = i + 1 {
     vals[func.param_values[i]] = if i < args.length() { args[i] } else { 0 }
   }
@@ -429,6 +469,74 @@ pub fn eval_i32(
     for vid in blk.insts {
       match func.inst_at(vid) {
         ConstI32(c) => vals[vid] = c
+        VecPack4(a, b, c, d) =>
+          vecs[vid] = [
+            vals.get(a).unwrap_or(0),
+            vals.get(b).unwrap_or(0),
+            vals.get(c).unwrap_or(0),
+            vals.get(d).unwrap_or(0),
+          ]
+        VecLane(v, lane) => vals[vid] = v4(v)[lane & 3]
+        Add(a, b, V128) => {
+          let va = v4(a)
+          let vb = v4(b)
+          vecs[vid] = [
+            va[0] + vb[0],
+            va[1] + vb[1],
+            va[2] + vb[2],
+            va[3] + vb[3],
+          ]
+        }
+        Sub(a, b, V128) => {
+          let va = v4(a)
+          let vb = v4(b)
+          vecs[vid] = [
+            va[0] - vb[0],
+            va[1] - vb[1],
+            va[2] - vb[2],
+            va[3] - vb[3],
+          ]
+        }
+        Mul(a, b, V128) => {
+          let va = v4(a)
+          let vb = v4(b)
+          vecs[vid] = [
+            va[0] * vb[0],
+            va[1] * vb[1],
+            va[2] * vb[2],
+            va[3] * vb[3],
+          ]
+        }
+        BitAnd(a, b, V128) => {
+          let va = v4(a)
+          let vb = v4(b)
+          vecs[vid] = [
+            va[0] & vb[0],
+            va[1] & vb[1],
+            va[2] & vb[2],
+            va[3] & vb[3],
+          ]
+        }
+        BitOr(a, b, V128) => {
+          let va = v4(a)
+          let vb = v4(b)
+          vecs[vid] = [
+            va[0] | vb[0],
+            va[1] | vb[1],
+            va[2] | vb[2],
+            va[3] | vb[3],
+          ]
+        }
+        BitXor(a, b, V128) => {
+          let va = v4(a)
+          let vb = v4(b)
+          vecs[vid] = [
+            va[0] ^ vb[0],
+            va[1] ^ vb[1],
+            va[2] ^ vb[2],
+            va[3] ^ vb[3],
+          ]
+        }
         Add(a, b, _) =>
           vals[vid] = vals.get(a).unwrap_or(0) + vals.get(b).unwrap_or(0)
         Sub(a, b, _) =>
