@@ -2,6 +2,7 @@
 package "moonbitstack/moonir/wasm"
 
 import {
+  "moonbitlang/core/debug",
   "moonbitstack/moonir/ir",
 }
 
@@ -10,9 +11,41 @@ pub fn decode_wasm(BytesView) -> @ir.Module raise @ir.Refused
 
 pub fn emit_wasm(@ir.Module) -> Bytes raise @ir.Refused
 
+pub fn emit_wat(@ir.Module) -> String
+
+pub fn encode_ext_op(WasmExtOp) -> Bytes
+
+pub fn parse_wat(String) -> @ir.Module raise @ir.Refused
+
+pub fn reloop_function(@ir.Function) -> Array[WasmFlow]
+
 // Errors
 
 // Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) enum WasmExtOp {
+  SimdI32x4Add
+  SimdI32x4Sub
+  SimdI32x4Mul
+  SimdV128And
+  SimdV128Or
+  SimdV128Xor
+  ReturnCall(Int32)
+  TryTable(Int32)
+  StructNew(Int32)
+  ArrayNew(Int32)
+  RefI31
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum WasmFlow {
+  Block(label~ : String, body~ : Array[WasmFlow])
+  Loop(label~ : String, body~ : Array[WasmFlow])
+  If(cond~ : Int32, then_body~ : Array[WasmFlow], else_body~ : Array[WasmFlow])
+  Br(depth~ : Int32)
+  BrTable(cond~ : Int32, targets~ : Array[Int32], default_depth~ : Int32)
+  Leaf(block~ : Int32)
+}
 
 // Type aliases
 

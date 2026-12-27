@@ -2,41 +2,87 @@
 package "moonbitstack/moonir"
 
 import {
-  "moonbitstack/moonir/ir",
   "moonbitstack/moonir/isa",
+  "moonbitstack/moonir/llvm",
+  "moonbitstack/moonir/obj",
   "moonbitstack/moonir/pass",
   "moonbitstack/moonir/sema",
   "moonbitstack/moonir/vm",
+  "moonbitstack/moonir/wasm",
+  "moonbitstack/moonllvm/asm",
+  "moonbitstack/moonllvm/bitcode",
 }
 
 // Values
-pub fn allocate_registers(@ir.Function, num_regs? : Int32) -> @isa.RegAlloc
+pub fn allocate_registers(@moonbitstack/moonir/ir.Function, num_regs? : Int32) -> @isa.RegAlloc
+
+pub fn build_memory_ssa(@moonbitstack/moonir/ir.Function) -> @moonbitstack/moonir/ir.MemorySsa
 
 pub fn check_exhaustive(ArrayView[String], ArrayView[String], Bool) -> Array[String]
 
-pub fn compile_module(&@isa.CodegenBackend, @ir.Module) -> @isa.CompiledModule
+pub fn check_pass_refinement(@moonbitstack/moonir/ir.Function, @moonbitstack/moonir/ir.Function, inputs? : Array[Array[Int32]]) -> @pass.RefinementCert
 
-pub fn compute_dominators(@ir.Function) -> Array[Int32]
+pub fn compile_isle(Array[@isa.IsleRule], required_ops? : Array[String]) -> @isa.IsleTable
 
-pub fn decode_wasm(BytesView) -> @ir.Module raise @ir.Refused
+pub fn compile_module(&@isa.CodegenBackend, @moonbitstack/moonir/ir.Module) -> @isa.CompiledModule
+
+pub fn compute_dominators(@moonbitstack/moonir/ir.Function) -> Array[Int32]
+
+pub fn core_isle_ops() -> Array[String]
+
+pub fn decode_wasm(BytesView) -> @moonbitstack/moonir/ir.Module raise @moonbitstack/moonir/ir.Refused
+
+pub fn default_isle_rules() -> Array[@isa.IsleRule]
 
 pub fn emit_coff64(@isa.CompiledModule) -> Bytes
 
+pub fn emit_dwarf_info(@isa.CompiledModule) -> Bytes
+
 pub fn emit_dwarf_line(ArrayView[(Int32, Int32)]) -> Bytes
+
+pub fn emit_eh_frame(Int32) -> Bytes
 
 pub fn emit_elf64(@isa.CompiledModule) -> Bytes
 
-pub fn emit_llvm_ir(@ir.Module) -> String
+pub fn emit_llvm_bc(@moonbitstack/moonir/ir.Module) -> Bytes
+
+pub fn emit_llvm_ir(@moonbitstack/moonir/ir.Module) -> String
 
 pub fn emit_macho64(@isa.CompiledModule) -> Bytes
 
-pub fn emit_wasm(@ir.Module) -> Bytes raise @ir.Refused
+pub fn emit_smtlib_refinement(@pass.BvExpr, @pass.BvExpr) -> String
 
-pub fn eval_i32(@ir.Function, ArrayView[Int32]) -> Int32 raise @ir.Refused
+pub fn emit_wasm(@moonbitstack/moonir/ir.Module) -> Bytes raise @moonbitstack/moonir/ir.Refused
 
-pub fn eval_module_i32(@ir.Module, String, ArrayView[Int32], max_steps? : Int32) -> Int32 raise @ir.Refused
+pub fn emit_wat(@moonbitstack/moonir/ir.Module) -> String
 
-pub fn inline_small_functions(@ir.Module, max_insts? : Int32) -> @ir.Module
+pub fn encode_ext_op(@wasm.WasmExtOp) -> Bytes
+
+pub fn eval_i32(@moonbitstack/moonir/ir.Function, ArrayView[Int32]) -> Int32 raise @moonbitstack/moonir/ir.Refused
+
+pub fn eval_module_i32(@moonbitstack/moonir/ir.Module, String, ArrayView[Int32], max_steps? : Int32) -> Int32 raise @moonbitstack/moonir/ir.Refused
+
+pub fn inline_small_functions(@moonbitstack/moonir/ir.Module, max_insts? : Int32) -> @moonbitstack/moonir/ir.Module
+
+pub fn lift_cfg_to_regions(@moonbitstack/moonir/ir.Function) -> @moonbitstack/moonir/ir.Region
+
+pub fn lift_from_llvm(@moonbitstack/moonllvm/ir.Module) -> @moonbitstack/moonir/ir.Module
+
+pub fn link_executable(@isa.CompiledModule, format? : @obj.ExecFormat, entry_symbol? : String) -> Bytes
+
+pub fn lower_regions_to_cfg(String, Array[@moonbitstack/moonir/ir.Type], @moonbitstack/moonir/ir.Type, @moonbitstack/moonir/ir.Region) -> @moonbitstack/moonir/ir.Function
+
+pub fn lower_to_llvm(@moonbitstack/moonir/ir.Module) -> @moonbitstack/moonllvm/ir.Module
+
+pub fn parse_bc_to_ir(Bytes) -> @moonbitstack/moonir/ir.Module raise @bitcode.BitError
+
+pub fn parse_ll_to_ir(String) -> @moonbitstack/moonir/ir.Module raise @asm.AsmError
+
+pub fn parse_wat(String) -> @moonbitstack/moonir/ir.Module raise @moonbitstack/moonir/ir.Refused
+
+pub fn peephole_optimize(String) -> String
+
+pub fn reloop_function(@moonbitstack/moonir/ir.Function) -> Array[@wasm.WasmFlow]
 
 pub fn simplify_i32_egraph(ArrayView[(Int32, Int32)]) -> Int32
 
@@ -44,9 +90,13 @@ pub fn[D : @sema.Lattice] solve_dataflow(Array[Array[Int32]], Array[D], (Int32, 
 
 pub fn validate_llvm_ir(String) -> Bool
 
-pub fn verify_function(@ir.Function) -> Unit raise @ir.Refused
+pub fn verify_function(@moonbitstack/moonir/ir.Function) -> Unit raise @moonbitstack/moonir/ir.Refused
 
-pub fn verify_regalloc(@ir.Function, @isa.RegAlloc, num_regs? : Int32) -> Bool
+pub fn verify_regalloc(@moonbitstack/moonir/ir.Function, @isa.RegAlloc, num_regs? : Int32) -> Bool
+
+pub fn verify_rewrite_smt(@pass.BvExpr, @pass.BvExpr) -> @pass.RefinementCert
+
+pub fn wx_map_and_seal(Bytes) -> @isa.WxPage
 
 // Errors
 
@@ -55,9 +105,23 @@ pub fn verify_regalloc(@ir.Function, @isa.RegAlloc, num_regs? : Int32) -> Bool
 // Type aliases
 pub using @isa {type AArch64Backend}
 
-pub using @ir {type BasicBlock}
+pub using @pass {type AdcePass}
+
+pub using @pass {type AnalysisKey}
+
+pub using @moonbitstack/moonir/ir {type AtomicOp}
+
+pub using @moonbitstack/moonir/ir {type BasicBlock}
 
 pub type BlockId = Int32
+
+pub using @sema {type BorrowConflict}
+
+pub using @sema {type BorrowGraph}
+
+pub using @pass {type BvExpr}
+
+pub using @moonbitstack/moonir/ir {type CastKind}
 
 pub using @isa {type CompiledModule}
 
@@ -73,31 +137,63 @@ pub using @vm {type DebugSession}
 
 pub using @vm {type DefaultHostEnv}
 
+pub using @moonbitstack/moonir/ir {type DialectRegistry}
+
+pub using @pass {type DsePass}
+
 pub using @pass {type EGraphOptPass}
 
-pub using @ir {type ExternFunc}
+pub using @sema {type EffectSet}
+
+pub using @obj {type ExecFormat}
+
+pub using @moonbitstack/moonir/ir {type ExternFunc}
 
 pub using @isa {type FrameState}
 
-pub using @ir {type Function}
+pub using @moonbitstack/moonir/ir {type Function}
 
-pub using @ir {type GlobalData}
+pub using @moonbitstack/moonir/ir {type GlobalData}
 
 pub using @pass {type GvnPass}
 
-pub using @ir {type Inst}
+pub using @vm {type InlineCache}
+
+pub using @moonbitstack/moonir/ir {type Inst}
 
 pub using @sema {type IntervalDomain}
 
+pub using @isa {type IslePattern}
+
+pub using @isa {type IsleRule}
+
+pub using @isa {type IsleTable}
+
+pub using @pass {type IvsrPass}
+
 pub using @sema {type KnownBitsDomain}
+
+pub using @isa {type LatencyModel}
 
 pub using @pass {type LicmPass}
 
+pub using @isa {type ListScheduler}
+
+pub using @llvm {type LlvmBackend}
+
+pub using @sema {type Loan}
+
 pub using @isa {type LoongArch64Backend}
+
+pub using @pass {type LoopUnrollPass}
 
 pub using @pass {type Mem2RegPass}
 
-pub using @ir {type Module}
+pub using @moonbitstack/moonir/ir {type MemToken}
+
+pub using @moonbitstack/moonir/ir {type MemorySsa}
+
+pub using @moonbitstack/moonir/ir {type Module}
 
 pub using @pass {type PassConfig}
 
@@ -105,9 +201,17 @@ pub using @pass {type PassPipeline}
 
 pub using @sema {type QueryDb}
 
-pub using @ir {type Refused}
+pub using @pass {type RefinementCert}
+
+pub using @moonbitstack/moonir/ir {type Refused}
 
 pub using @isa {type RegAlloc}
+
+pub using @moonbitstack/moonir/ir {type Region}
+
+pub using @moonbitstack/moonir/ir {type RegionOp}
+
+pub using @sema {type RegionVar}
 
 pub using @vm {type RegisterVm}
 
@@ -123,9 +227,11 @@ pub using @sema {type SemaError}
 
 pub using @sema {type SemaType}
 
+pub using @vm {type ShadowFrame}
+
 pub using @pass {type SlpPass}
 
-pub using @ir {type SourceSpan}
+pub using @moonbitstack/moonir/ir {type SourceSpan}
 
 pub using @pass {type SroaPass}
 
@@ -137,9 +243,11 @@ pub using @sema {type SymbolKind}
 
 pub using @sema {type TaintDomain}
 
+pub using @pass {type TcoPass}
+
 pub using @isa {type TieredJit}
 
-pub using @ir {type Type}
+pub using @moonbitstack/moonir/ir {type Type}
 
 pub using @sema {type Unifier}
 
@@ -149,9 +257,21 @@ pub using @vm {type VmConfig}
 
 pub using @vm {type VmError}
 
+pub using @wasm {type WasmExtOp}
+
+pub using @wasm {type WasmFlow}
+
+pub using @isa {type WxPage}
+
+pub using @isa {type WxState}
+
 pub using @isa {type X64Backend}
 
+pub using @pass {trait Analysis}
+
 pub using @isa {trait CodegenBackend}
+
+pub using @moonbitstack/moonir/ir {trait DialectOp}
 
 pub using @vm {trait HostEnv}
 

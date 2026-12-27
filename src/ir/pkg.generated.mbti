@@ -8,9 +8,15 @@ import {
 }
 
 // Values
+pub fn build_memory_ssa(Function) -> MemorySsa
+
 pub fn eval_i32(Function, ArrayView[Int32]) -> Int32 raise Refused
 
 pub fn eval_module_i32(Module, String, ArrayView[Int32], max_steps? : Int32) -> Int32 raise Refused
+
+pub fn lift_cfg_to_regions(Function) -> Region
+
+pub fn lower_regions_to_cfg(String, Array[Type], Type, Region) -> Function
 
 pub fn verify_function(Function) -> Unit raise Refused
 
@@ -26,12 +32,45 @@ pub(all) suberror Refused {
 pub impl Show for Refused
 
 // Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) enum AtomicOp {
+  Add
+  Sub
+  And
+  Or
+  Xor
+  Xchg
+}
+
 pub struct BasicBlock {
   id : Int32
   name : String
   insts : Array[Int32]
 }
 pub fn BasicBlock::new(Int32, String) -> Self
+
+#derive(Eq, @debug.Debug)
+pub(all) enum CastKind {
+  SExt
+  ZExt
+  Trunc
+  SiToFp
+  UiToFp
+  FpToSi
+  FpToUi
+  FpExt
+  FpTrunc
+  Bitcast
+  PtrToInt
+  IntToPtr
+}
+
+pub struct DialectRegistry {
+  ops : Map[String, &DialectOp]
+}
+pub fn DialectRegistry::lookup(Self, String, String) -> &DialectOp?
+pub fn DialectRegistry::new() -> Self
+pub fn DialectRegistry::register(Self, &DialectOp) -> Unit
 
 pub(all) struct ExternFunc {
   name : String
@@ -69,42 +108,79 @@ pub(all) enum Inst {
   Param(index~ : Int32, ty~ : Type)
   ConstI32(Int32)
   ConstI64(Int64)
+  ConstF32(Float)
   ConstF64(Double)
   Add(Int32, Int32, Type)
   Sub(Int32, Int32, Type)
   Mul(Int32, Int32, Type)
   Div(Int32, Int32, Type)
+  UDiv(Int32, Int32, Type)
+  Rem(Int32, Int32, Type)
+  URem(Int32, Int32, Type)
   BitAnd(Int32, Int32, Type)
   BitOr(Int32, Int32, Type)
   BitXor(Int32, Int32, Type)
   Shl(Int32, Int32, Type)
   Shr(Int32, Int32, Type)
+  LShr(Int32, Int32, Type)
   CmpLt(Int32, Int32, Type)
   CmpEq(Int32, Int32, Type)
   CmpLe(Int32, Int32, Type)
   CmpGt(Int32, Int32, Type)
   CmpNe(Int32, Int32, Type)
+  CmpULt(Int32, Int32, Type)
+  CmpULe(Int32, Int32, Type)
+  Cast(CastKind, Int32, Type)
   Select(Int32, Int32, Int32, Type)
   BlockParam(block~ : Int32, index~ : Int32, ty~ : Type)
   Call(callee~ : String, args~ : Array[Int32], ty~ : Type)
+  CallIndirect(callee~ : Int32, args~ : Array[Int32], ty~ : Type)
   TailCall(callee~ : String, args~ : Array[Int32], ty~ : Type)
   Invoke(callee~ : String, args~ : Array[Int32], normal~ : Int32, unwind~ : Int32, ty~ : Type)
   LandingPad(ty~ : Type)
   VecPack4(Int32, Int32, Int32, Int32)
   VecLane(Int32, Int32)
   GlobalAddr(name~ : String)
+  GetElemPtr(base~ : Int32, index~ : Int32, elem_ty~ : Type)
   Alloca(Type)
   Load(Int32, Type)
   Store(Int32, Int32)
+  AtomicLoad(ptr~ : Int32, ty~ : Type)
+  AtomicStore(ptr~ : Int32, val~ : Int32)
+  AtomicRmw(op~ : AtomicOp, ptr~ : Int32, val~ : Int32, ty~ : Type)
+  MemDef(token~ : MemToken, prev~ : MemToken, cause~ : Int32)
+  MemUse(token~ : MemToken, load~ : Int32)
+  MemPhi(token~ : MemToken, inputs~ : Array[MemToken])
+  Custom(dialect~ : String, op~ : String, args~ : Array[Int32], ty~ : Type)
   Br(Int32)
   BrArgs(Int32, Array[Int32])
   CondBr(Int32, Int32, Int32)
   CondBrArgs(Int32, Int32, Array[Int32], Int32, Array[Int32])
+  Switch(val~ : Int32, cases~ : Array[(Int32, Int32)], default~ : Int32)
   Ret(Int32?)
 }
+pub fn Inst::custom(&DialectOp, Array[Int32]) -> Self
 pub fn Inst::is_terminator(Self) -> Bool
 pub fn Inst::operands(Self) -> Array[Int32]
 pub fn Inst::result_type(Self) -> Type
+pub fn Inst::term_targets(Self) -> Array[Int32]
+
+#derive(Eq, @debug.Debug)
+pub(all) struct MemToken {
+  version : Int32
+  block : Int32
+}
+pub fn MemToken::new(Int32, Int32) -> Self
+
+pub(all) struct MemorySsa {
+  entry_token : MemToken
+  block_live_in : Array[MemToken]
+  block_live_out : Array[MemToken]
+  defs : Map[Int32, (MemToken, MemToken)]
+  uses : Map[Int32, MemToken]
+  phis : Map[Int32, (MemToken, Array[MemToken])]
+  version_count : Int32
+}
 
 pub struct Module {
   name : String
@@ -117,6 +193,20 @@ pub fn Module::add_function(Self, Function) -> Unit
 pub fn Module::add_global(Self, GlobalData) -> Unit
 pub fn Module::find_function(Self, String) -> Function?
 pub fn Module::new(String) -> Self
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Region {
+  ops : Array[RegionOp]
+}
+pub fn Region::new(ops? : Array[RegionOp]) -> Self
+
+#derive(Eq, @debug.Debug)
+pub(all) enum RegionOp {
+  Leaf(Inst)
+  IfRegion(cond~ : Int32, then_body~ : Region, else_body~ : Region)
+  LoopRegion(cond~ : Int32, body~ : Region)
+  BlockRegion(label~ : String, body~ : Region)
+}
 
 #derive(Eq, @debug.Debug)
 pub(all) struct SourceSpan {
@@ -138,6 +228,7 @@ pub(all) enum Type {
   Struct(Array[Type])
   Void
 }
+pub fn Type::byte_size(Self) -> Int32
 
 // Type aliases
 pub type BlockId = Int32
@@ -145,3 +236,10 @@ pub type BlockId = Int32
 pub type ValueId = Int32
 
 // Traits
+pub(open) trait DialectOp {
+  fn dialect_name(Self) -> String
+  fn op_name(Self) -> String
+  fn result_type(Self) -> Type
+  fn verify_args(Self, ArrayView[Type]) -> Bool
+  fn lower_to_ir(Self, Function, Int32, ArrayView[Int32]) -> Int32
+}

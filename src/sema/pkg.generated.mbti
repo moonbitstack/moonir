@@ -22,6 +22,38 @@ pub impl Show for SemaError
 
 // Types and methods
 #derive(Eq, @debug.Debug)
+pub(all) struct BorrowConflict {
+  kind : String
+  place : String
+  point : String
+  loan_id : Int32
+}
+
+pub struct BorrowGraph {
+  db : DatalogDb
+  loans : Array[Loan]
+  regions : Array[RegionVar]
+  mut next_loan_id : Int32
+  mut next_region_id : Int32
+  moves : Array[(String, String)]
+  uses : Array[(String, String)]
+  mut_borrows : Array[(Int32, String, String)]
+  invalidations : Array[(String, String)]
+  escapes : Array[(Int32, String)]
+}
+pub fn BorrowGraph::add_cfg_edge(Self, String, String) -> Unit
+pub fn BorrowGraph::add_subset(Self, RegionVar, RegionVar) -> Unit
+pub fn BorrowGraph::check(Self) -> Array[BorrowConflict]
+pub fn BorrowGraph::fresh_region(Self, String) -> RegionVar
+pub fn BorrowGraph::invalidate_place(Self, String, String) -> Unit
+pub fn BorrowGraph::issue_loan(Self, String, RegionVar, String, mutable? : Bool) -> Loan
+pub fn BorrowGraph::mark_escape(Self, Loan, String) -> Unit
+pub fn BorrowGraph::mark_region_live(Self, RegionVar, String) -> Unit
+pub fn BorrowGraph::new() -> Self
+pub fn BorrowGraph::record_move(Self, String, String) -> Unit
+pub fn BorrowGraph::record_use(Self, String, String) -> Unit
+
+#derive(Eq, @debug.Debug)
 pub(all) enum ConstDomain {
   Bottom
   Const(Int64)
@@ -39,6 +71,17 @@ pub fn DatalogDb::facts(Self, String) -> Array[(String, String)]
 pub fn DatalogDb::has_fact(Self, String, String, String) -> Bool
 pub fn DatalogDb::new() -> Self
 pub fn DatalogDb::run_fixpoint(Self) -> Int32
+
+#derive(Eq, @debug.Debug)
+pub(all) struct EffectSet {
+  effects : Array[String]
+  row_var : String?
+}
+pub fn EffectSet::has(Self, String) -> Bool
+pub fn EffectSet::of(Array[String], row_var? : String) -> Self
+pub fn EffectSet::pure() -> Self
+pub fn EffectSet::unify(Self, Self) -> Self raise SemaError
+pub fn EffectSet::union(Self, Self) -> Self
 
 #derive(Eq, @debug.Debug)
 pub(all) enum IntervalDomain {
@@ -64,11 +107,25 @@ pub fn KnownBitsDomain::from_const(UInt64) -> Self
 pub fn KnownBitsDomain::is_bit_known(Self, Int32) -> Bool
 pub impl Lattice for KnownBitsDomain
 
+#derive(Eq, @debug.Debug)
+pub(all) struct Loan {
+  id : Int32
+  place : String
+  mutable : Bool
+  issued_at : String
+}
+
 type QueryDb[V]
 pub fn[V] QueryDb::new() -> Self[V]
 pub fn[V] QueryDb::query(Self[V], String, () -> V) -> (V, Bool)
 pub fn[V] QueryDb::revision(Self[V]) -> Int64
 pub fn[V] QueryDb::set_input(Self[V], String, String) -> Unit
+
+#derive(Eq, @debug.Debug)
+pub(all) struct RegionVar {
+  id : Int32
+  name : String
+}
 
 type ScopeGraph
 pub fn ScopeGraph::add_import(Self, Int32, Int32) -> Unit

@@ -1,5 +1,6 @@
 import {
   "moonbitlang/core/buffer",
+  "moonbitlang/core/debug",
   "moonbitstack/moonir/ir",
   "moonbitstack/moonir/pass",
   "moonbitstack/moonir/vm",
@@ -8,3 +9,7 @@ import {
 import {
   "moonbitlang/core/test",
 } for "test"
+
+options(
+  targets: { "mmap.mbt": [ "not", "native" ], "mmap.native.mbt": [ "native" ] },
+)

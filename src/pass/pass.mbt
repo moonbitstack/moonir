@@ -1,3 +1,6 @@
+// Copyright 2026 Leo Cheng
+// SPDX-License-Identifier: Apache-2.0
+
 ///|
 /// Open mid-end IR optimisation pass contract.
 pub(open) trait Pass {
@@ -6,143 +9,18 @@ pub(open) trait Pass {
 }
 
 ///|
-/// Compute immediate dominators for each block in `func` (entry = 0).
-pub fn compute_dominators(func : @ir.Function) -> Array[Int32] {
-  let n = func.blocks.length()
-  let idom = Array::make(n, -1)
-  if n == 0 {
-    return idom
-  }
-  idom[0] = 0
-  let preds : Array[Array[Int32]] = Array::makei(n, fn(_) { [] })
-  for b = 0; b < n; b = b + 1 {
-    let blk = func.blocks[b]
-    if blk.insts.length() > 0 {
-      let last = func.inst_at(blk.insts[blk.insts.length() - 1])
-      match last {
-        Br(t) | BrArgs(t, _) => if t >= 0 && t < n { preds[t].push(b) }
-        CondBr(_, t1, t2) | CondBrArgs(_, t1, _, t2, _) => {
-          if t1 >= 0 && t1 < n {
-            preds[t1].push(b)
-          }
-          if t2 >= 0 && t2 < n {
-            preds[t2].push(b)
-          }
-        }
-        Invoke(normal~, unwind~, ..) => {
-          if normal >= 0 && normal < n {
-            preds[normal].push(b)
-          }
-          if unwind >= 0 && unwind < n {
-            preds[unwind].push(b)
-          }
-        }
-        _ => ()
-      }
-    }
-  }
-  for b = 1; b < n; b = b + 1 {
-    if preds[b].length() > 0 {
-      idom[b] = preds[b][0]
-    }
-  }
-  idom
+/// Open mid-end analysis contract keyed by name for cache invalidation.
+pub(open) trait Analysis {
+  fn analysis_name(Self) -> String
+  fn analyze(Self, @ir.Function) -> Int32
 }
 
 ///|
-#derive(Eq, Hash, @debug.Debug)
-enum AlgOp {
-  Sym(Int32)
-  Zero
-  One
-  Add
-  Mul
-}
-
-///|
-/// Peephole algebraic simplification using moonstl/egraph equality saturation.
-pub fn simplify_i32_egraph(expr_vals : ArrayView[(Int32, Int32)]) -> Int32 {
-  let eg : @egraph.EGraph[AlgOp] = @egraph.EGraph::new()
-  let mut count = 0
-  for pair in expr_vals {
-    let a = eg.add(@egraph.ENode::leaf(AlgOp::Sym(pair.0)))
-    let z = eg.add(@egraph.ENode::leaf(AlgOp::Zero))
-    let sum = eg.add(@egraph.ENode::{ op: AlgOp::Add, children: [a, z], })
-    let _ = eg.union(sum, a)
-    let one = eg.add(@egraph.ENode::leaf(AlgOp::One))
-    let prod = eg.add(@egraph.ENode::{ op: AlgOp::Mul, children: [a, one], })
-    let _ = eg.union(prod, a)
-    count = count + 1
-  }
-  eg.rebuild()
-  let _ = count
-  eg.class_count()
-}
-
-///|
-pub struct ConstFoldPass {}
-
-///|
-pub fn ConstFoldPass::new() -> ConstFoldPass {
-  ConstFoldPass::{ }
-}
-
-///|
-pub impl Pass for ConstFoldPass with fn name(_self) {
-  "const_fold"
-}
-
-///|
-pub impl Pass for ConstFoldPass with fn run(_self, func) {
-  let out = @ir.Function::new(func.name, func.params, func.ret_type)
-  let remap : Map[@ir.ValueId, @ir.ValueId] = Map([])
-  for i = 0; i < func.param_values.length(); i = i + 1 {
-    remap[func.param_values[i]] = out.param_values[i]
-  }
-  let consts : Map[@ir.ValueId, Int32] = Map([])
-  for bi = 0; bi < func.blocks.length(); bi = bi + 1 {
-    let ob = if bi == 0 { 0 } else { out.add_block(func.blocks[bi].name) }
-    for vid in func.blocks[bi].insts {
-      let inst = func.inst_at(vid)
-      let folded : @ir.Inst = match inst {
-        ConstI32(c) => {
-          consts[vid] = c
-          ConstI32(c)
-        }
-        Add(a, b, I32) =>
-          match (consts.get(a), consts.get(b)) {
-            (Some(ca), Some(cb)) => {
-              let v = ca + cb
-              consts[vid] = v
-              ConstI32(v)
-            }
-            _ => Add(remap.get(a).unwrap_or(a), remap.get(b).unwrap_or(b), I32)
-          }
-        Sub(a, b, I32) =>
-          match (consts.get(a), consts.get(b)) {
-            (Some(ca), Some(cb)) => {
-              let v = ca - cb
-              consts[vid] = v
-              ConstI32(v)
-            }
-            _ => Sub(remap.get(a).unwrap_or(a), remap.get(b).unwrap_or(b), I32)
-          }
-        Mul(a, b, I32) =>
-          match (consts.get(a), consts.get(b)) {
-            (Some(ca), Some(cb)) => {
-              let v = ca * cb
-              consts[vid] = v
-              ConstI32(v)
-            }
-            _ => Mul(remap.get(a).unwrap_or(a), remap.get(b).unwrap_or(b), I32)
-          }
-        Ret(Some(v)) => Ret(Some(remap.get(v).unwrap_or(v)))
-        _ => inst
-      }
-      remap[vid] = out.emit(ob, folded)
-    }
-  }
-  out
+/// Typed analysis cache entry invalidated when a pass mutates a function.
+pub(all) struct AnalysisKey {
+  name : String
+  version : Int32
+  value : Int32
 }
 
 ///|
@@ -165,4 +43,153 @@ pub fn PassPipeline::run(
     cur = p.run(cur)
   }
   cur
+}
+
+///|
+pub fn PassPipeline::o0() -> PassPipeline {
+  PassPipeline::new(passes=[])
+}
+
+///|
+pub fn PassPipeline::o1() -> PassPipeline {
+  PassPipeline::new(passes=[
+    Mem2RegPass::new(),
+    ConstFoldPass::new(),
+    DcePass::new(),
+  ])
+}
+
+///|
+pub fn PassPipeline::o2() -> PassPipeline {
+  PassPipeline::new(passes=[
+    Mem2RegPass::new(),
+    ConstFoldPass::new(),
+    SccpPass::new(),
+    GvnPass::new(),
+    EGraphOptPass::new(),
+    LicmPass::new(),
+    DsePass::new(),
+    AdcePass::new(),
+    DcePass::new(),
+  ])
+}
+
+///|
+pub fn PassPipeline::o3() -> PassPipeline {
+  PassPipeline::new(passes=[
+    SroaPass::new(),
+    Mem2RegPass::new(),
+    ConstFoldPass::new(),
+    SccpPass::new(),
+    GvnPass::new(),
+    EGraphOptPass::new(),
+    LicmPass::new(),
+    IvsrPass::new(),
+    LoopUnrollPass::new(),
+    SlpPass::new(),
+    TcoPass::new(),
+    ConstFoldPass::new(),
+    DsePass::new(),
+    AdcePass::new(),
+    DcePass::new(),
+  ])
+}
+
+///|
+/// Declarative pass pipeline configuration resolved via `@moonknob`.
+#derive(Eq, @debug.Debug)
+pub(all) struct PassConfig {
+  mem2reg : Bool
+  const_fold : Bool
+  sccp : Bool
+  gvn : Bool
+  egraph : Bool
+  licm : Bool
+  dce : Bool
+}
+
+///|
+pub fn PassConfig::default() -> PassConfig {
+  {
+    mem2reg: true,
+    const_fold: true,
+    sccp: true,
+    gvn: true,
+    egraph: true,
+    licm: true,
+    dce: true,
+  }
+}
+
+///|
+#callsite(autofill(loc))
+pub fn PassConfig::resolve(
+  config~ : PassConfig = PassConfig::default(),
+  mem2reg? : Bool,
+  const_fold? : Bool,
+  sccp? : Bool,
+  gvn? : Bool,
+  egraph? : Bool,
+  licm? : Bool,
+  dce? : Bool,
+  wins~ : @moonknob.Wins = Extra,
+  clash~ : @moonknob.OnClash[PassConfig] = Ignore,
+  loc~ : SourceLoc,
+) -> PassConfig {
+  let names : Array[String] = []
+  let pick = fn(name : String, base_v : Bool, over : Bool?) -> Bool {
+    match over {
+      Some(v) => {
+        names.push(name)
+        match wins {
+          Extra => v
+          Base => base_v
+        }
+      }
+      None => base_v
+    }
+  }
+  let merged : PassConfig = {
+    mem2reg: pick("mem2reg", config.mem2reg, mem2reg),
+    const_fold: pick("const_fold", config.const_fold, const_fold),
+    sccp: pick("sccp", config.sccp, sccp),
+    gvn: pick("gvn", config.gvn, gvn),
+    egraph: pick("egraph", config.egraph, egraph),
+    licm: pick("licm", config.licm, licm),
+    dce: pick("dce", config.dce, dce),
+  }
+  clash.settle(
+    config,
+    merged,
+    names,
+    "PassConfig::resolve: config and arguments",
+    loc~,
+  )
+}
+
+///|
+pub fn PassPipeline::from_config(cfg : PassConfig) -> PassPipeline {
+  let passes : Array[&Pass] = []
+  if cfg.mem2reg {
+    passes.push(Mem2RegPass::new())
+  }
+  if cfg.const_fold {
+    passes.push(ConstFoldPass::new())
+  }
+  if cfg.sccp {
+    passes.push(SccpPass::new())
+  }
+  if cfg.gvn {
+    passes.push(GvnPass::new())
+  }
+  if cfg.egraph {
+    passes.push(EGraphOptPass::new())
+  }
+  if cfg.licm {
+    passes.push(LicmPass::new())
+  }
+  if cfg.dce {
+    passes.push(DcePass::new())
+  }
+  PassPipeline::new(passes~)
 }

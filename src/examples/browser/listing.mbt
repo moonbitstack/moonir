@@ -177,6 +177,32 @@ fn inst_rhs(
     }
     Ret(Some(x)) => "ret " + v(x)
     Ret(None) => "ret void"
+    ConstF32(c) => "const.f32 " + c.to_string()
+    UDiv(a, b, ty) => "udiv." + type_label(ty) + " " + v(a) + ", " + v(b)
+    Rem(a, b, ty) => "rem." + type_label(ty) + " " + v(a) + ", " + v(b)
+    URem(a, b, ty) => "urem." + type_label(ty) + " " + v(a) + ", " + v(b)
+    LShr(a, b, ty) => "lshr." + type_label(ty) + " " + v(a) + ", " + v(b)
+    CmpULt(a, b, ty) => "cmp.ult." + type_label(ty) + " " + v(a) + ", " + v(b)
+    CmpULe(a, b, ty) => "cmp.ule." + type_label(ty) + " " + v(a) + ", " + v(b)
+    Cast(_, x, ty) => "cast." + type_label(ty) + " " + v(x)
+    CallIndirect(callee~, ..) => "call_indirect " + v(callee)
+    GetElemPtr(base~, index~, elem_ty~) =>
+      "gep." + type_label(elem_ty) + " " + v(base) + ", " + v(index)
+    AtomicLoad(ptr~, ty~) => "atomic.load." + type_label(ty) + " " + v(ptr)
+    AtomicStore(ptr~, val~) => "atomic.store " + v(ptr) + ", " + v(val)
+    AtomicRmw(ptr~, val~, ty~, ..) =>
+      "atomic.rmw." + type_label(ty) + " " + v(ptr) + ", " + v(val)
+    MemDef(token~, prev~, ..) =>
+      "mem.def m" +
+      token.version.to_string() +
+      " <- m" +
+      prev.version.to_string()
+    MemUse(token~, load~) =>
+      "mem.use m" + token.version.to_string() + " " + v(load)
+    MemPhi(token~, ..) => "mem.phi m" + token.version.to_string()
+    Custom(dialect~, op~, ..) => "custom " + dialect + "." + op
+    Switch(val~, default~, ..) =>
+      "switch " + v(val) + " default bb" + default.to_string()
   }
 }
 

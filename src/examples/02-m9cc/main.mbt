@@ -51,7 +51,7 @@ fn main {
   // 4. Emit .wasm, .ll, 4-ISA assembly, and native ELF64/Mach-O64/COFF64 objects
   try {
     let wasm = @wasm.emit_wasm(mod)
-    let ll = @ll.emit_llvm_ir(mod)
+    let ll = @llvm.emit_llvm_ir(mod)
     let x64_cm = @isa.compile_module(@isa.X64Backend::new(), mod)
     let elf = @obj.emit_elf64(x64_cm)
     let macho = @obj.emit_macho64(

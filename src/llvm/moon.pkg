@@ -1,0 +1,10 @@
+import {
+  "moonbitstack/moonir/ir",
+  "moonbitstack/moonir/isa",
+  "moonbitstack/moonllvm",
+  "moonbitstack/moonllvm/ir" @llir,
+}
+
+import {
+  "moonbitlang/core/test",
+} for "test"

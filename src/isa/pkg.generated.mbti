@@ -2,6 +2,7 @@
 package "moonbitstack/moonir/isa"
 
 import {
+  "moonbitlang/core/debug",
   "moonbitstack/moonir/ir",
   "moonbitstack/moonir/vm",
 }
@@ -9,9 +10,19 @@ import {
 // Values
 pub fn allocate_registers(@ir.Function, num_regs? : Int32) -> RegAlloc
 
+pub fn compile_isle(Array[IsleRule], required_ops? : Array[String]) -> IsleTable
+
 pub fn compile_module(&CodegenBackend, @ir.Module) -> CompiledModule
 
+pub fn core_isle_ops() -> Array[String]
+
+pub fn default_isle_rules() -> Array[IsleRule]
+
+pub fn peephole_optimize(String) -> String
+
 pub fn verify_regalloc(@ir.Function, RegAlloc, num_regs? : Int32) -> Bool
+
+pub fn wx_map_and_seal(Bytes) -> WxPage
 
 // Errors
 
@@ -36,6 +47,50 @@ pub(all) struct FrameState {
   locals : Map[Int32, Int64]
   reason : String
 }
+
+#derive(Eq, @debug.Debug)
+pub(all) enum IslePattern {
+  Op(String)
+  AddConst
+  MulPow2
+  LoadOffset
+  Vec4Op(String)
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct IsleRule {
+  name : String
+  pattern : IslePattern
+  priority : Int32
+  action : String
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct IsleTable {
+  rules : Array[IsleRule]
+  missing_ops : Array[String]
+  overlaps : Array[(String, String)]
+}
+pub fn IsleTable::is_exhaustive(Self) -> Bool
+pub fn IsleTable::select(Self, String) -> String?
+
+#derive(Eq, @debug.Debug)
+pub(all) struct LatencyModel {
+  alu : Int32
+  mul : Int32
+  div : Int32
+  load : Int32
+  store : Int32
+  call : Int32
+}
+pub fn LatencyModel::default() -> Self
+pub fn LatencyModel::latency_of(Self, @ir.Inst) -> Int32
+
+pub struct ListScheduler {
+  model : LatencyModel
+}
+pub fn ListScheduler::new(model? : LatencyModel) -> Self
+pub fn ListScheduler::schedule(Self, @ir.Function, Int32) -> Array[Int32]
 
 pub struct LoongArch64Backend {
   dummy : Unit
@@ -74,6 +129,22 @@ pub fn TieredJit::is_tiered_up(Self, String) -> Bool
 pub fn TieredJit::last_deopt(Self) -> FrameState?
 pub fn TieredJit::new(@ir.Module, &CodegenBackend, tier_threshold? : Int32) -> Self raise @vm.VmError
 pub fn TieredJit::osr_enter(Self, String, Int32, Map[Int32, Int64], host? : &@vm.HostEnv) -> Int32 raise @vm.VmError
+pub fn TieredJit::wx_page_of(Self, String) -> WxPage?
+
+pub struct WxPage {
+  bytes : Bytes
+  mut state : WxState
+}
+pub fn WxPage::from_code(Bytes) -> Self
+pub fn WxPage::is_executable(Self) -> Bool
+pub fn WxPage::is_writable(Self) -> Bool
+pub fn WxPage::seal_executable(Self) -> Unit
+
+#derive(Eq, @debug.Debug)
+pub(all) enum WxState {
+  Writable
+  Executable
+}
 
 pub struct X64Backend {
 }

@@ -66,11 +66,11 @@ PACKAGES = [
         "blurb": "Bidirectional WebAssembly binary layer: emits standard modules from SSA and lifts binaries back to SSA.",
     },
     {
-        "slug": "ll",
-        "title": "ll",
-        "dir": "src/ll",
-        "path": "moonbitstack/moonir/ll",
-        "blurb": "Zero-dependency textual LLVM IR emitter and structural validator.",
+        "slug": "llvm",
+        "title": "llvm",
+        "dir": "src/llvm",
+        "path": "moonbitstack/moonir/llvm",
+        "blurb": "Pure MoonBit bidirectional bridge between moonir.Module and @moonllvm.Module (Phi/BlockParam lowering and lifting, .ll/.bc emit, CodegenBackend adapter).",
     },
     {
         "slug": "isa",
@@ -85,13 +85,6 @@ PACKAGES = [
         "dir": "src/obj",
         "path": "moonbitstack/moonir/obj",
         "blurb": "Native object writers for ELF64, Mach-O 64 and PE-COFF64, plus DWARF v5 line-table emission.",
-    },
-    {
-        "slug": "drivers-llvm",
-        "title": "drivers/llvm",
-        "dir": "src/drivers/llvm",
-        "path": "moonbitstack/moonir/drivers/llvm",
-        "blurb": "Lifetime-scoped context, module and typed IR builder over the shared SSA core, in the shape of inkwell.",
     },
     {
         "slug": "laws",

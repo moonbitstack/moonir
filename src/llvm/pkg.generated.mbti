@@ -1,0 +1,36 @@
+// Generated file, DON'T EDIT IT
+package "moonbitstack/moonir/llvm"
+
+import {
+  "moonbitstack/moonir/isa",
+  "moonbitstack/moonllvm/asm",
+  "moonbitstack/moonllvm/bitcode",
+}
+
+// Values
+pub fn emit_llvm_bc(@moonbitstack/moonir/ir.Module) -> Bytes
+
+pub fn emit_llvm_ir(@moonbitstack/moonir/ir.Module) -> String
+
+pub fn lift_from_llvm(@moonbitstack/moonllvm/ir.Module) -> @moonbitstack/moonir/ir.Module
+
+pub fn lower_to_llvm(@moonbitstack/moonir/ir.Module) -> @moonbitstack/moonllvm/ir.Module
+
+pub fn parse_bc_to_ir(Bytes) -> @moonbitstack/moonir/ir.Module raise @bitcode.BitError
+
+pub fn parse_ll_to_ir(String) -> @moonbitstack/moonir/ir.Module raise @asm.AsmError
+
+pub fn validate_llvm_ir(String) -> Bool
+
+// Errors
+
+// Types and methods
+pub struct LlvmBackend {
+  triple : String
+}
+pub fn LlvmBackend::new(triple? : String) -> Self
+pub impl @isa.CodegenBackend for LlvmBackend
+
+// Type aliases
+
+// Traits

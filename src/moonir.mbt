@@ -1,16 +1,27 @@
 ///|
 pub using @ir {
+  build_memory_ssa,
   eval_i32,
   eval_module_i32,
+  lift_cfg_to_regions,
+  lower_regions_to_cfg,
   verify_function,
+  trait DialectOp,
+  type AtomicOp,
   type BasicBlock,
   type BlockId,
+  type CastKind,
+  type DialectRegistry,
   type ExternFunc,
   type Function,
   type GlobalData,
   type Inst,
+  type MemToken,
+  type MemorySsa,
   type Module,
   type Refused,
+  type Region,
+  type RegionOp,
   type SourceSpan,
   type Type,
   type ValueId,
@@ -18,21 +29,33 @@ pub using @ir {
 
 ///|
 pub using @pass {
+  check_pass_refinement,
   compute_dominators,
+  emit_smtlib_refinement,
   inline_small_functions,
   simplify_i32_egraph,
+  verify_rewrite_smt,
+  trait Analysis,
   trait Pass,
+  type AdcePass,
+  type AnalysisKey,
+  type BvExpr,
   type ConstFoldPass,
   type DcePass,
+  type DsePass,
   type EGraphOptPass,
   type GvnPass,
+  type IvsrPass,
   type LicmPass,
+  type LoopUnrollPass,
   type Mem2RegPass,
   type PassConfig,
   type PassPipeline,
+  type RefinementCert,
   type SccpPass,
   type SlpPass,
   type SroaPass,
+  type TcoPass,
 }
 
 ///|
@@ -40,11 +63,16 @@ pub using @sema {
   check_exhaustive,
   solve_dataflow,
   trait Lattice,
+  type BorrowConflict,
+  type BorrowGraph,
   type ConstDomain,
   type DatalogDb,
+  type EffectSet,
   type IntervalDomain,
   type KnownBitsDomain,
+  type Loan,
   type QueryDb,
+  type RegionVar,
   type ScopeGraph,
   type SemaError,
   type SemaType,
@@ -59,34 +87,75 @@ pub using @vm {
   trait HostEnv,
   type DebugSession,
   type DefaultHostEnv,
+  type InlineCache,
   type RegisterVm,
+  type ShadowFrame,
   type VmConfig,
   type VmError,
 }
 
 ///|
-pub using @wasm {decode_wasm, emit_wasm}
+pub using @wasm {
+  decode_wasm,
+  emit_wasm,
+  emit_wat,
+  encode_ext_op,
+  parse_wat,
+  reloop_function,
+  type WasmExtOp,
+  type WasmFlow,
+}
 
 ///|
-pub using @ll {emit_llvm_ir, validate_llvm_ir}
+pub using @llvm {
+  emit_llvm_bc,
+  emit_llvm_ir,
+  lift_from_llvm,
+  lower_to_llvm,
+  parse_bc_to_ir,
+  parse_ll_to_ir,
+  validate_llvm_ir,
+  type LlvmBackend,
+}
 
 ///|
 pub using @isa {
   allocate_registers,
   compile_module,
+  compile_isle,
+  core_isle_ops,
+  default_isle_rules,
+  peephole_optimize,
   verify_regalloc,
+  wx_map_and_seal,
   trait CodegenBackend,
   type AArch64Backend,
   type CompiledModule,
   type FrameState,
+  type IslePattern,
+  type IsleRule,
+  type IsleTable,
+  type LatencyModel,
+  type ListScheduler,
   type LoongArch64Backend,
   type RegAlloc,
   type Reloc,
   type RiscV64Backend,
   type SymbolDef,
   type TieredJit,
+  type WxPage,
+  type WxState,
   type X64Backend,
 }
 
 ///|
-pub using @obj {emit_coff64, emit_dwarf_line, emit_elf64, emit_macho64}
+pub using @obj {
+  emit_coff64,
+  emit_dwarf_info,
+  emit_dwarf_line,
+  emit_eh_frame,
+  emit_elf64,
+  emit_macho64,
+  link_executable,
+  type ExecFormat,
+}

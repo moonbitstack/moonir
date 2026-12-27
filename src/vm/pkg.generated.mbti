@@ -4,6 +4,7 @@ package "moonbitstack/moonir/vm"
 import {
   "moonbitlang/core/debug",
   "moonbitstack/moonir/ir",
+  "moonbitstack/moonknob",
 }
 
 // Values
@@ -36,19 +37,41 @@ pub fn DefaultHostEnv::register(Self, String, (ArrayView[Int64]) -> Int64 raise 
 pub fn DefaultHostEnv::safepoint_hits(Self) -> Int32
 pub impl HostEnv for DefaultHostEnv
 
+#derive(Eq, @debug.Debug)
+pub(all) struct InlineCache {
+  mut shape_tag : Int32
+  mut target_pc : Int32
+  mut hits : Int32
+  mut misses : Int32
+}
+pub fn InlineCache::new() -> Self
+pub fn InlineCache::probe(Self, Int32) -> Int32?
+pub fn InlineCache::update(Self, Int32, Int32) -> Unit
+
 type RegisterVm
 pub fn RegisterVm::call_i32(Self, String, ArrayView[Int32], host? : &HostEnv) -> Int32 raise VmError
 pub fn RegisterVm::call_i64(Self, String, ArrayView[Int64], host? : &HostEnv) -> Int64 raise VmError
+pub fn RegisterVm::gc_roots(Self) -> Array[ShadowFrame]
 pub fn RegisterVm::new(@ir.Module, config? : VmConfig) -> Self raise VmError
 pub fn RegisterVm::remaining_fuel(Self) -> Int64
 pub fn RegisterVm::resume_from(Self, String, Int32, Map[Int32, Int64], host? : &HostEnv) -> Int64 raise VmError
 
-pub struct VmConfig {
+#derive(Eq, @debug.Debug)
+pub(all) struct ShadowFrame {
+  func : String
+  root_slots : Array[Int32]
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct VmConfig {
   fuel : Int64
   safepoint_interval : Int32
   mem_words : Int32
 }
+pub fn VmConfig::default() -> Self
 pub fn VmConfig::new(fuel? : Int64, safepoint_interval? : Int32, mem_words? : Int32) -> Self
+#callsite(autofill(loc))
+pub fn VmConfig::resolve(config? : Self, fuel? : Int64, safepoint_interval? : Int32, mem_words? : Int32, wins? : @moonknob.Wins, clash? : @moonknob.OnClash[Self], loc~ : SourceLoc) -> Self
 
 // Type aliases
 

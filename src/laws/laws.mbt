@@ -1,3 +1,6 @@
+// Copyright 2026 Leo Cheng
+// SPDX-License-Identifier: Apache-2.0
+
 ///|
 /// SSA block index stays strictly within [0, num_blocks - 1].
 pub fn law_ssa_block_index_valid(
@@ -90,4 +93,56 @@ pub fn law_fuel_monotone_decrement(
 } {
   let next = fuel - 1
   next < fuel && next >= 0
+}
+
+///|
+/// Predecessor branch argument count matches target block parameter arity.
+pub fn law_block_param_arity_match(
+  arg_count : Int32,
+  param_count : Int32,
+) -> Bool where {
+  proof_require: arg_count >= 0 && arg_count == param_count,
+  proof_ensure: res => res,
+} {
+  arg_count == param_count
+}
+
+///|
+/// W^X memory page invariant: a page is never simultaneously writable and executable.
+pub fn law_wx_page_mutual_exclusion(
+  writable : Bool,
+  executable : Bool,
+) -> Bool where {
+  proof_require: !(writable && executable),
+  proof_ensure: res => res,
+} {
+  !(writable && executable)
+}
+
+///|
+/// Relocation patch window [offset, offset + width) stays strictly inside .text.
+pub fn law_reloc_patch_in_bounds(
+  offset : Int32,
+  width : Int32,
+  code_len : Int32,
+) -> Bool where {
+  proof_require: offset >= 0 &&
+  width >= 1 &&
+  code_len >= width &&
+  offset <= code_len - width,
+  proof_ensure: res => res,
+} {
+  offset >= 0 && offset + width <= code_len
+}
+
+///|
+/// MemorySSA live-in version at any basic block entry is unique and non-negative.
+pub fn law_memssa_single_live_def(
+  version_a : Int32,
+  version_b : Int32,
+) -> Bool where {
+  proof_require: version_a >= 0 && version_a == version_b,
+  proof_ensure: res => res,
+} {
+  version_a >= 0 && version_a == version_b
 }

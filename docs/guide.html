@@ -312,7 +312,7 @@ x64 = .globl add2 | add2: | .entry: |   addl %ecx, %eax |   ret | </pre>
             <span class="chapter-no" aria-hidden="true">07</span>
             <h2>Tier up the JIT and drive the builder</h2>
           </header>
-          <p><code>TieredJit</code> runs a function on the interpreter until the call count reaches its threshold, then promotes it to a compiled tier; <code>is_tiered_up</code> reports when that happened. The <code>drivers/llvm</code> package offers an <code>inkwell</code>-style builder over the same IR core: create a context, open a module, add a typed function, emit values through a builder, then verify or print the textual IR.</p>
+          <p><code>TieredJit</code> runs a function on the interpreter until the call count reaches its threshold, then promotes it to a compiled tier; <code>is_tiered_up</code> reports when that happened. The <code>llvm</code> package lowers the same IR core directly to <code>moonbitstack/moonllvm</code> with zero C-FFI: emit textual LLVM IR, validate it, or encode binary bitcode bytes.</p>
           <div class="code-frame">
             <div class="frame-bar"><span class="frame-left">Chapter 07 &middot; jit_builder.mbt</span><button class="copy-btn" type="button" data-copy>Copy</button></div>
             <pre data-lang="mbt">let m = @moonir.Module::new("jit")
@@ -325,21 +325,16 @@ let a = try! jit.call_i32("add2", [1, 2][:])
 let b = try! jit.call_i32("add2", [3, 4][:])
 let c = try! jit.call_i32("add2", [5, 6][:])
 println("tiered: " + a.to_string() + ", " + b.to_string() + ", " + c.to_string() + " up=" + jit.is_tiered_up("add2").to_string())
-let ctx = @llvm.LlvmContext::create()
-let lm = ctx.create_module("builder")
-let g = lm.add_function("inc", [I32], I32)
-let builder = ctx.create_builder(g)
-let one = builder.build_const_i32(1)
-let inc = builder.build_int_add(g.param(0), one)
-let _ = builder.build_ret(Some(inc))
-println("llvm_builder_ok = " + lm.verify().to_string() + ", modules = " + ctx.module_count().to_string())</pre>
+let ll_text = @llvm.emit_llvm_ir(m)
+let bc = @llvm.emit_llvm_bc(m)
+println("llvm_ok = " + @llvm.validate_llvm_ir(ll_text).to_string() + ", bc_bytes = " + bc.length().to_string())</pre>
           </div>
           <div class="out-frame">
             <div class="frame-bar is-out"><span class="frame-left">Printout &middot; native run</span></div>
             <pre data-lang="text">tiered: 3, 7, 11 up=true
-llvm_builder_ok = true, modules = 1</pre>
+llvm_ok = true, bc_bytes = 126</pre>
           </div>
-          <div class="callout"><strong>Next stop.</strong> The <a href="./workbench.html">workbench</a> runs the same pipeline in your browser with editable decks and pass switches; the <a href="./api.html">API reference</a> lists every exported declaration across all eleven packages.</div>
+          <div class="callout"><strong>Next stop.</strong> The <a href="./workbench.html">workbench</a> runs the same pipeline in your browser with editable decks and pass switches; the <a href="./api.html">API reference</a> lists every exported declaration across all ten packages.</div>
         </section>
       </div>
     </div>

@@ -386,7 +386,7 @@ def check_pages() -> None:
         re.search(r'<pre[^>]*data-lang="mbt"', index) is not None,
         "index.html: missing compile-checked code block",
     )
-    for name in ("moonir", "sema", "pass", "vm", "wasm", "ll", "isa", "obj", "drivers/llvm", "laws"):
+    for name in ("moonir", "sema", "pass", "vm", "wasm", "llvm", "isa", "obj", "laws"):
         require(f'href="./api.html#pkg-{name.replace("/", "-")}"' in index, f"index.html: missing ledger link for {name}")
 
     guide = read(DOCS / "guide.html")
@@ -422,7 +422,7 @@ def check_pages() -> None:
     require('id="api-filter"' in api, "api.html: missing reference filter")
     require("assets/api.js" in api, "api.html: missing api script")
     require('class="api-band"' in api, "api.html: missing reference bands")
-    for pkg in ("moonir", "ir", "sema", "pass", "vm", "wasm", "ll", "isa", "obj", "drivers-llvm", "laws"):
+    for pkg in ("moonir", "ir", "sema", "pass", "vm", "wasm", "llvm", "isa", "obj", "laws"):
         require(f'id="pkg-{pkg}"' in api, f"api.html: missing package section {pkg}")
 
 

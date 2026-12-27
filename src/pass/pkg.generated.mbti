@@ -8,17 +8,51 @@ import {
 }
 
 // Values
+pub fn check_pass_refinement(@ir.Function, @ir.Function, inputs? : Array[Array[Int32]]) -> RefinementCert
+
 pub fn compute_dominators(@ir.Function) -> Array[Int32]
+
+pub fn emit_smtlib_refinement(BvExpr, BvExpr) -> String
 
 pub fn inline_small_functions(@ir.Module, max_insts? : Int32) -> @ir.Module
 
 pub fn simplify_i32_egraph(ArrayView[(Int32, Int32)]) -> Int32
 
+pub fn verify_rewrite_smt(BvExpr, BvExpr) -> RefinementCert
+
 // Errors
 
 // Types and methods
+pub struct AdcePass {
+  dummy : Unit
+}
+pub fn AdcePass::new() -> Self
+pub impl Pass for AdcePass
+
 #derive(Eq, Hash, @debug.Debug)
 type AlgOp
+
+pub(all) struct AnalysisKey {
+  name : String
+  version : Int32
+  value : Int32
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum BvExpr {
+  Var(String)
+  Const(Int32)
+  Add(BvExpr, BvExpr)
+  Sub(BvExpr, BvExpr)
+  Mul(BvExpr, BvExpr)
+  And(BvExpr, BvExpr)
+  Or(BvExpr, BvExpr)
+  Xor(BvExpr, BvExpr)
+  Shl(BvExpr, BvExpr)
+  Shr(BvExpr, BvExpr)
+}
+pub fn BvExpr::eval(Self, Map[String, Int32]) -> Int32
+pub fn BvExpr::to_smtlib(Self) -> String
 
 pub struct ConstFoldPass {
 }
@@ -30,6 +64,12 @@ pub struct DcePass {
 }
 pub fn DcePass::new() -> Self
 pub impl Pass for DcePass
+
+pub struct DsePass {
+  dummy : Unit
+}
+pub fn DsePass::new() -> Self
+pub impl Pass for DsePass
 
 pub struct EGraphOptPass {
   dummy : Unit
@@ -43,11 +83,23 @@ pub struct GvnPass {
 pub fn GvnPass::new() -> Self
 pub impl Pass for GvnPass
 
+pub struct IvsrPass {
+  dummy : Unit
+}
+pub fn IvsrPass::new() -> Self
+pub impl Pass for IvsrPass
+
 pub struct LicmPass {
   dummy : Unit
 }
 pub fn LicmPass::new() -> Self
 pub impl Pass for LicmPass
+
+pub struct LoopUnrollPass {
+  factor : Int32
+}
+pub fn LoopUnrollPass::new(factor? : Int32) -> Self
+pub impl Pass for LoopUnrollPass
 
 pub struct Mem2RegPass {
   dummy : Unit
@@ -80,6 +132,14 @@ pub fn PassPipeline::o2() -> Self
 pub fn PassPipeline::o3() -> Self
 pub fn PassPipeline::run(Self, @ir.Function) -> @ir.Function
 
+#derive(Eq, @debug.Debug)
+pub(all) struct RefinementCert {
+  proved : Bool
+  smtlib : String
+  counterexample : Array[(String, Int32)]
+  reason : String
+}
+
 pub struct SccpPass {
   dummy : Unit
 }
@@ -98,9 +158,20 @@ pub struct SroaPass {
 pub fn SroaPass::new() -> Self
 pub impl Pass for SroaPass
 
+pub struct TcoPass {
+  dummy : Unit
+}
+pub fn TcoPass::new() -> Self
+pub impl Pass for TcoPass
+
 // Type aliases
 
 // Traits
+pub(open) trait Analysis {
+  fn analysis_name(Self) -> String
+  fn analyze(Self, @ir.Function) -> Int32
+}
+
 pub(open) trait Pass {
   fn name(Self) -> String
   fn run(Self, @ir.Function) -> @ir.Function

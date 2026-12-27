@@ -2,6 +2,8 @@
 package "moonbitstack/moonir/laws"
 
 // Values
+pub fn law_block_param_arity_match(Int32, Int32) -> Bool
+
 pub fn law_elf64_header_size(Int32) -> Bool
 
 pub fn law_entry_self_dominates(Int32) -> Bool
@@ -12,11 +14,17 @@ pub fn law_leb128_min_size(Int32) -> Bool
 
 pub fn law_live_interval_disjoint(Int32, Int32, Int32, Int32) -> Bool
 
+pub fn law_memssa_single_live_def(Int32, Int32) -> Bool
+
 pub fn law_regalloc_bounds(Int32, Int32) -> Bool
+
+pub fn law_reloc_patch_in_bounds(Int32, Int32, Int32) -> Bool
 
 pub fn law_ssa_block_index_valid(Int32, Int32) -> Bool
 
 pub fn law_wasm_header_len(Int32) -> Bool
+
+pub fn law_wx_page_mutual_exclusion(Bool, Bool) -> Bool
 
 // Errors
 
