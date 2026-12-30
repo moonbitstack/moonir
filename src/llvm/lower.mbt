@@ -155,7 +155,7 @@ pub fn lower_to_llvm(mod : @ir.Module) -> @llir.Module {
         let rty = lower_type(inst.result_type())
         let emit_val = fn(kind : @llir.InstKind, ty : @llir.LlvmType) {
           let id = lf.fresh_id()
-          lb.push(@llir.Inst::new(kind, ty~, result=Some(id)))
+          lb.push(@llir.Inst::new(kind, ty~, result=id))
           val_map[vid] = @llir.Local(id, ty)
         }
         match lower_bin_kind(inst) {
@@ -266,7 +266,7 @@ pub fn lower_to_llvm(mod : @ir.Module) -> @llir.Module {
                   [],
                 ),
                 ty=t,
-                result=Some(id),
+                result=id,
               ),
             )
             lb.push(@llir.Inst::new(@llir.Ret(Some(@llir.Local(id, t)))))

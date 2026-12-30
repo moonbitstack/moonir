@@ -36,13 +36,13 @@ description = "Portable SSA compiler intermediate representation, MLIR regions, 
 
 import {
   "moonbitstack/moongraph@0.5.0",
-  "moonbitstack/moonknob@0.5.0",
-  "moonbitstack/moonllvm@0.0.1",
-  "moonbitstack/moonnum@0.7.0",
-  "moonbitstack/moonpsec@0.5.0",
-  "moonbitstack/moonstl@0.8.0",
+  "moonbitstack/moonknob@0.5.1",
+  "moonbitstack/moonllvm@0.1.0",
+  "moonbitstack/moonnum@0.7.1",
+  "moonbitstack/moonpsec@0.5.1",
+  "moonbitstack/moonstl@0.8.1",
   "moonbitstack/moonsync@0.4.0",
-  "moonbitstack/moonvar@0.5.0",
+  "moonbitstack/moonvar@0.6.0",
 }
 
 source = "src"
